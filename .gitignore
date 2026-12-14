@@ -4,3 +4,5 @@ runs/*/out.txt
 runs/*/err.txt
 runs/*/segs.tmp
 runs/cross_old/
+seg_t*
+runs/chk_*/
