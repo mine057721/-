@@ -1,2 +1,5 @@
 seg
-runs/
+runs/*/*.png
+runs/*/out.txt
+runs/*/err.txt
+runs/*/segs.tmp
