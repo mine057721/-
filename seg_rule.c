@@ -38,6 +38,10 @@ static Seg *S; static int nS=0, capS=0;
 typedef struct{double px,py,dx,dy; int s,r;} Pert;   // symbolic perturbation of the line a segment was drawn on
 static Pert *P;
 static void addSeg(double a,double b,double c,double d){ if(nS==capS){capS=capS?capS*2:1024;S=realloc(S,capS*sizeof(Seg));P=realloc(P,capS*sizeof(Pert));} P[nS]=(Pert){0,0,0,0,0,0}; S[nS++]=(Seg){a,b,c,d}; }
+// identical-segment test (images of one segment under the group agree to ~1e-15; distinct segments can be much closer than 1e-3)
+#ifndef DUPTOL
+#define DUPTOL 1e-8
+#endif
 #ifndef TOL
 #define TOL 1e-9
 #endif
@@ -118,7 +122,11 @@ static void buildArms(){
 static int (*imgS)[24]; static unsigned char (*flipS)[24]; static int capI=0;
 static int GM=4, NGR=8; static double GC[12]={1,0,-1,0}, GS_[12]={0,1,0,-1}; static double WTAN=1.0;
 static void setGroup(int m){ GM=m; NGR=2*m; for(int k=0;k<m;k++){ long double a=2.0L*3.14159265358979323846264338327950288L*k/m; GC[k]=(double)cosl(a); GS_[k]=(double)sinl(a); }
-  if(m==4){ double c[4]={1,0,-1,0}, sn[4]={0,1,0,-1}; for(int k=0;k<4;k++){GC[k]=c[k];GS_[k]=sn[k];} }
+  // snap to exact values so that every group element maps the lattice of images consistently:
+  // 0, +-1/2, +-1 exactly, and every irrational value of the same magnitude shares one correctly-rounded double
+  for(int k=0;k<m;k++){ double*v[2]={&GC[k],&GS_[k]}; for(int q=0;q<2;q++){ double x=*v[q], ax=fabs(x);
+      if(ax<1e-15) *v[q]=0; else if(fabs(ax-0.5)<1e-15) *v[q]=copysign(0.5,x); else if(fabs(ax-1)<1e-15) *v[q]=copysign(1.0,x);
+      else { for(int j=0;j<m;j++){ double y=fabs(GC[j]); if(fabs(y-ax)<1e-15){ *v[q]=copysign(y,x); break; } y=fabs(GS_[j]); if(fabs(y-ax)<1e-15){ *v[q]=copysign(y,x); break; } } } } }
   WTAN=(double)tanl(3.14159265358979323846264338327950288L/m); }
 static inline void gmap(int g,double x,double y,double*X,double*Y){ int k=g%GM; double a=GC[k]*x-GS_[k]*y, b=GS_[k]*x+GC[k]*y; if(g>=GM) a=-a; *X=a; *Y=b; }
 static void buildSym(){
@@ -344,13 +352,13 @@ static int step(){
   if(DEBUG){ fprintf(stderr,"best %d entries %d\n",best,nl); for(int a=0;a<nl;a++) fprintf(stderr,"  %.6f %.6f %.6f %.6f  sc %.6f%+d band %.5f\n",list[a].a[0],list[a].a[1],list[a].a[2],list[a].a[3],list[a].score,list[a].score1,list[a].omax-list[a].omin); }
   int added=0; Seg*acc=malloc(sizeof(Seg)*(nl+1)); Pert*accp=malloc(sizeof(Pert)*(nl+1)); int na=0;
   for(int a=0;a<nl;a++){ Ent*t=&list[a]; double cx=(t->a[0]+t->a[2])/2, cy=(t->a[1]+t->a[3])/2, dx=t->a[2]-t->a[0], dy=t->a[3]-t->a[1]; int dup=0;
-    for(int k=0;k<na;k++){ double ox=(acc[k].x1+acc[k].x2)/2, oy=(acc[k].y1+acc[k].y2)/2; double cr=dx*(acc[k].y2-acc[k].y1)-dy*(acc[k].x2-acc[k].x1); if(hypot(cx-ox,cy-oy)<1e-4 && fabs(cr)<1e-4){dup=1;break;} }
+    for(int k=0;k<na;k++){ double ox=(acc[k].x1+acc[k].x2)/2, oy=(acc[k].y1+acc[k].y2)/2; double cr=dx*(acc[k].y2-acc[k].y1)-dy*(acc[k].x2-acc[k].x1); if(hypot(cx-ox,cy-oy)<DUPTOL && fabs(cr)<DUPTOL){dup=1;break;} }
     if(!dup){ accp[na]=t->pt; acc[na++]=(Seg){t->a[0],t->a[1],t->a[2],t->a[3]}; } }
   for(int k=0;k<na;k++){ for(int g=0;g<(WEDGE?NGR:1);g++){ double p[4]={acc[k].x1,acc[k].y1,acc[k].x2,acc[k].y2}, q[4];
       for(int e2=0;e2<2;e2++){ double X,Y; gmap(g,p[2*e2],p[2*e2+1],&X,&Y); q[2*e2]=X; q[2*e2+1]=Y; }
       int dup=0; double qmx=(q[0]+q[2])/2, qmy=(q[1]+q[3])/2;
-      GRID_FOR(&gS,qmx,qmy,0.01,s){ double a=fabs(S[s].x1-q[0])+fabs(S[s].y1-q[1])+fabs(S[s].x2-q[2])+fabs(S[s].y2-q[3]), b=fabs(S[s].x1-q[2])+fabs(S[s].y1-q[3])+fabs(S[s].x2-q[0])+fabs(S[s].y2-q[1]); if(a<4e-3||b<4e-3){dup=1;break;} } GRID_END
-      if(!dup) for(int s=prevNS;s<nS;s++){ double a=fabs(S[s].x1-q[0])+fabs(S[s].y1-q[1])+fabs(S[s].x2-q[2])+fabs(S[s].y2-q[3]), b=fabs(S[s].x1-q[2])+fabs(S[s].y1-q[3])+fabs(S[s].x2-q[0])+fabs(S[s].y2-q[1]); if(a<4e-3||b<4e-3){dup=1;break;} }
+      GRID_FOR(&gS,qmx,qmy,0.01,s){ double a=fabs(S[s].x1-q[0])+fabs(S[s].y1-q[1])+fabs(S[s].x2-q[2])+fabs(S[s].y2-q[3]), b=fabs(S[s].x1-q[2])+fabs(S[s].y1-q[3])+fabs(S[s].x2-q[0])+fabs(S[s].y2-q[1]); if(a<DUPTOL||b<DUPTOL){dup=1;break;} } GRID_END
+      if(!dup) for(int s=prevNS;s<nS;s++){ double a=fabs(S[s].x1-q[0])+fabs(S[s].y1-q[1])+fabs(S[s].x2-q[2])+fabs(S[s].y2-q[3]), b=fabs(S[s].x1-q[2])+fabs(S[s].y1-q[3])+fabs(S[s].x2-q[0])+fabs(S[s].y2-q[1]); if(a<DUPTOL||b<DUPTOL){dup=1;break;} }
       if(!dup){ addSeg(q[0],q[1],q[2],q[3]); Pert z=accp[k]; int det=(g>=GM)?-1:1; double X,Y,U,V; gmap(g,z.px,z.py,&X,&Y); gmap(g,z.dx,z.dy,&U,&V); P[nS-1]=(Pert){X,Y,U,V,det*z.s,det*z.r}; added++; } } }
   free(acc); free(accp); free(list); free(M.tab);
   bestCnt=best; return added;
@@ -360,7 +368,8 @@ int main(int argc,char**argv){
   int steps=argc>1?atoi(argv[1]):500; double tlimit=argc>2?atof(argv[2]):1e9; FULL=argc>3?atoi(argv[3]):0; if(getenv("NOWEDGE")) WEDGE=0; setGroup(getenv("SYMM")?atoi(getenv("SYMM")):4); if(getenv("DEBUG")) DEBUG=atoi(getenv("DEBUG"));
   FILE*f=fopen("segs.txt","r"); int done=0;
   if(f){ int ns; if(fscanf(f,"%d %d",&done,&ns)==2){ for(int i=0;i<ns;i++){double a,b,c,d,e1,e2,e3,e4; int s1,r1; if(fscanf(f,"%lf %lf %lf %lf %lf %lf %lf %lf %d %d",&a,&b,&c,&d,&e1,&e2,&e3,&e4,&s1,&r1)!=10) break; addSeg(a,b,c,d); P[nS-1]=(Pert){e1,e2,e3,e4,s1,r1};} } fclose(f); }
-  if(nS==0){ int m=getenv("START")?atoi(getenv("START")):0; if(m>0){ for(int q=0;q<m;q++){ double a=M_PI*q/m; addSeg(-cos(a),-sin(a),cos(a),sin(a)); } } else { addSeg(0,-1,0,1); addSeg(-1,0,1,0); } done=1; }
+  if(nS==0){ int m=getenv("START")?atoi(getenv("START")):0; if(m>0){ for(int q=0;q<m;q++){ if(WEDGE && GM==2*m){ double a,b,c,d; gmap(q,-1,0,&a,&b); gmap(q,1,0,&c,&d); addSeg(a,b,c,d); }   // exact images of the first segment under the enforced group
+      else { double a=M_PI*q/m; addSeg(-cos(a),-sin(a),cos(a),sin(a)); } } } else { addSeg(0,-1,0,1); addSeg(-1,0,1,0); } done=1; }
   prevNS=nS;
   double t0=omp_get_wtime(); FILE*lg=fopen("log.txt","a");
   while(done<steps){ double ts=omp_get_wtime(); long db=dirtyCells, eb=evalBases; int a=step(); done++; double el=omp_get_wtime()-t0;
