@@ -1,64 +1,66 @@
 #!/bin/bash
 # 산을 다시 만드는 순서를 한곳에 모았다.  실행: tools/make.sh <할 일> [인자]
 #
-#   tex                       재질 그림: 낙엽, 흙, 자갈, 나무껍질, 바위, 판자, 물결 (Blender, 몇 분)
-#   plants                    나무, 덤불, 풀, 바위의 모양
-#   land                      layout.py 의 지형부터 장면까지. 길이나 물, 심는 자리를 고치면 이것을 돌린다 (20초쯤)
-#   trees                     멀리 있는 나무에 쓸 그림 (Blender)
-#   bake  [가까이] [멀리]      나무 그늘 전부 (Blender, 12분쯤). 숫자는 선명도 배율
-#   patch x0,z0,x1,z1         그 네모 안의 그늘만 다시 (30초쯤). 땅을 조금 고쳤을 때
-#   walk                      길을 끝까지 걸어 보는 시험
-#   shot  <앞이름> <이름,x,z,yaw,pitch[,night]>...   정해 둔 자리에서 사진 찍기
+#   prog                      셈하는 프로그램 둘을 짓는다: terrain.cpp (물이 산을 깎는 셈), bake.cpp (그늘 셈, Embree 4 가 필요하다)
+#   tex                       재질 그림: 낙엽, 흙, 자갈, 이끼, 나무껍질, 바위, 새잎, 꽃, 잔디 (Blender, 한 시간쯤)
+#   plants                    나무, 덤불, 풀, 바위의 모양과, 멀리 있는 나무에 쓸 그림 (Blender, 10분쯤)
+#   world                     산의 큰 모양: 열여섯 칸의 길과 물길, 깎인 골짜기 (3분쯤)
+#   land                      땅의 삼각형, 동굴과 절벽 같은 특별한 자리, 심기, 걸을 수 있는 곳, 먼 산, 종이 지도 (10분쯤)
+#   light [빠르기] [칸...]     그늘 굽기. 1 이 완성(컴퓨터에 따라 한 시간쯤), 8 은 시험(6분쯤). 칸 번호를 주면 그 칸만
+#   scene [plants world segs scene]     위의 결과를 Godot 파일로 옮긴다 (1분 안쪽). 재질이나 장면만 고쳤으면 scene 만
+#   walk                      산을 처음부터 끝까지 걸어 보는 시험
+#   shot  <앞이름> <이름,@칸[,돌림,고개[,night]]>...     사진 찍기 (자세한 것은 shots.gd)
 #   web                       웹에 올릴 파일을 build/web 에 만든다
 #
-# 처음부터 전부 만들 때는 tex, plants, trees, land, bake 순서로. 중간 결과는 build/work 에 쌓인다.
-# 필요한 것: Godot 4.7 (웹 내보내기 틀 포함), Blender 5.2, python (numpy scipy pillow), 화면 없는 컴퓨터라면 xvfb
+# 처음부터 전부 만들 때는 위에 적힌 순서대로. 중간 결과는 build/work 에 쌓인다.
+# 필요한 것: Godot 4.7 (웹 내보내기 틀 포함), Blender 5.2, g++, Embree 4, python (numpy scipy pillow), 화면 없는 컴퓨터라면 xvfb
 set -e
-T=$(cd "$(dirname "$0")" && pwd); GAME=$(dirname "$T")
-GODOT=${GODOT:-godot}; BLENDER=${BLENDER:-blender}; PY=${PY:-python3}; WORK=${WORK:-$GAME/build/work}; TEX=${TEX:-$GAME/mountain/tex}
-export PYTHONDONTWRITEBYTECODE=1; mkdir -p "$WORK/geo" "$WORK/tex" "$WORK/log" "$GAME/build"; touch "$GAME/build/.gdignore"
+T=$(cd "$(dirname "$0")" && pwd); GAME=$(dirname "$T"); cd "$T"
+GODOT=${GODOT:-godot}; BLENDER=${BLENDER:-blender}; PY=${PY:-python3}; EMBREE=${EMBREE:-/usr}; TEX=$GAME/mountain/tex
+export WORK=${WORK:-$GAME/build/work}; export TERRAIN=${TERRAIN:-$WORK/terrain} BAKE=${BAKE:-$WORK/bake} TEXOUT=${TEXOUT:-$WORK/tex} PYTHONDONTWRITEBYTECODE=1
+GEO=$WORK/geo; PLANT=$WORK/plants; ONE=$WORK/first; LIGHT=${LIGHT:-$WORK/light}; mkdir -p "$GEO" "$PLANT" "$ONE" "$TEXOUT" "$WORK/log" "$WORK/out" "$GAME/build"; touch "$GAME/build/.gdignore"
 
 screen() { if [ -n "$DISPLAY" ]; then "$@"; else xvfb-run -a -s "-screen 0 1920x1080x24" "$@"; fi; }
-quiet() { grep -vE "[Ll]eaked|~Dependency|never freed|still in use|cleanup \(|clear \(|PagedAllocator|Utilities|shader_gles3|V-Sync|Godot Engine|OpenGL API|^ *$" || true; }
+quiet() { grep -vE "[Ll]eaked|~Dependency|never freed|still in use|cleanup \(|clear \(|PagedAllocator|Utilities|shader_gles3|V-Sync|_free_rids|Godot Engine|OpenGL API|^ *$" || true; }
 blend() { local log="$WORK/log/$1.txt"; shift; "$BLENDER" -b "$@" > "$log" 2>&1 || true; ! grep -A6 "Traceback" "$log"; }      # Blender 는 오류가 나도 조용히 끝난다
-import() { "$PY" "$T/set_import.py" "$TEX"; "$GODOT" --headless --path "$GAME" --import 2>&1 | grep -E "ERROR|WARN" || true; }
-bake() { blend "bake_$1_$2" -t "$4" --python "$T/bake_light.py" -- "$WORK/geo" "$WORK/tex" "$1" "$2" "$3" $5; }
+import() { "$GODOT" --headless --path "$GAME" --import 2>&1 | grep -E "ERROR|WARN" || true; "$PY" set_import.py "$TEX"; "$GODOT" --headless --path "$GAME" --import 2>&1 | grep -E "ERROR|WARN" || true; }
 shot() { screen "$GODOT" --path "$GAME" --rendering-driver opengl3 --audio-driver Dummy --resolution "${RES:-1280x720}" --script res://tools/shots.gd -- "$@" 2>&1 | quiet; }
 
 main() {      # 함수에 담아 두면, 오래 도는 동안 이 파일을 고쳐도 탈이 없다
 local what=$1; shift || true
-[ -z "$what" ] || [ -d "$GAME/.godot" ] || import      # 막 내려받은 폴더면 Godot 이 먼저 한 번 훑어야 한다
+[ -z "$what" ] || [ "$what" = prog ] || [ -d "$GAME/.godot" ] || import      # 막 내려받은 폴더면 Godot 이 먼저 한 번 훑어야 한다
 case $what in
+prog)
+  g++ -O3 -march=native -std=c++17 terrain.cpp -o "$TERRAIN"
+  g++ -O3 -march=native -std=c++17 bake.cpp "-I$EMBREE/include" "-L$EMBREE/lib" "-Wl,-rpath,$EMBREE/lib" -lembree4 -ltbb -lpthread -o "$BAKE" ;;
 tex)
-  for w in litter soil pebble leaves needles; do blend "ground_$w" -t 2 --python "$T/render_ground.py" -- "$WORK/tex" $w 1024 & done
-  "$PY" "$T/make_textures.py" "$WORK/tex"; wait
-  "$PY" "$T/pack_textures.py" "$WORK/tex" "$TEX" ground cards; import ;;
-plants) "$PY" "$T/plants.py" "$WORK/geo" ;;
+  "$PY" make_textures.py "$TEXOUT"
+  for w in litter soil pebble needle turf gravel moss leaves needles young bloom fir; do blend "ground_$w" --python render_ground.py -- "$TEXOUT" $w 1024; done
+  for i in 0 1; do blend "lawn_$i" --python render_lawn.py -- "$TEXOUT" $i/2 & done; wait
+  "$PY" pack_textures.py "$TEXOUT" "$TEX" ground barks cards lawn; import ;;
+plants)
+  "$PY" plants.py "$PLANT"; "$PY" plants.py "$ONE" > /dev/null
+  for w in a n; do for i in 0 1; do blend "trees_$w$i" -t 2 --python render_trees.py -- "$PLANT" "$TEXOUT" $w $i/2 & done; wait; done
+  "$PY" pack_textures.py "$TEXOUT" "$TEX" trees clumps; import ;;
+world) "$PY" world.py build ;;
 land)
-  rm -f "$WORK"/geo/{terrain,wood}_*.npz
-  "$PY" "$T/build.py" "$WORK/geo"; "$PY" "$T/to_godot.py" "$WORK/geo" "$WORK/tex"
-  screen "$GODOT" --path "$GAME" --rendering-driver opengl3 --audio-driver Dummy --script res://tools/make_scene.gd -- "$WORK/geo" 2>&1 | quiet ;;
-trees)
-  for w in a n; do blend "trees_$w" -t 2 --python "$T/render_trees.py" -- "$WORK/geo" "$WORK/tex" $w & done; wait
-  "$PY" "$T/pack_textures.py" "$WORK/tex" "$TEX" cards; import ;;
-bake)
-  n=${1:-1}; f=${2:-1}; rm -f "$WORK"/tex/light_*_at_*.png
-  (bake near sun $n 2; bake far sun $f 2; bake far crown $f 2) & (bake near crown $n 2; bake far sky $f 2) & wait
-  bake near sky "$("$PY" -c "print($n * .5)")" 4
-  "$PY" "$T/pack_textures.py" "$WORK/tex" "$TEX" light; import ;;
-patch)
-  rm -f "$WORK"/tex/light_*_at_*.png
-  for w in sun crown sky; do bake near $w 1 1 "$1" & done; (for w in sun crown sky; do bake far $w 1 1 "$1"; done) & wait
-  "$PY" "$T/pack_textures.py" "$WORK/tex" "$TEX" light; import ;;
-walk)
-  "$PY" -c "import sys, json; sys.path.insert(0, '$T'); import numpy as np, layout as L; z = np.arange(12, -197.5, -1.); json.dump(np.stack([L.path_x(z), z], 1).tolist(), open('$WORK/line.json', 'w'))"
-  "$GODOT" --headless --path "$GAME" --script res://tools/walk_test.gd -- "$WORK/line.json" "$WORK/walked.csv" 2>&1 | quiet ;;
+  rm -f "$GEO"/*.npz "$ONE"/{terrain,wood}_*.npz
+  "$PY" build.py "$ONE"; "$PY" first.py "$ONE" "$GEO"      # 첫 칸의 다리와 저수지
+  "$PY" ground.py "$GEO"; "$PY" places.py "$GEO"
+  "$PY" far.py "$GEO" "$TEXOUT" & "$PY" forest.py "$GEO" "$ONE/instances.npz"; wait
+  "$PY" walk.py "$GEO" "$ONE/walk.npz"; "$PY" make_map.py "$TEXOUT" "$TEXOUT/paper_map.png"
+  cp "$TEXOUT"/{cliff_n,map_a,map_b,paper_map}.png "$TEX"; import ;;
+light) "$PY" light.py "$GEO" "$PLANT" "$TEXOUT" "$LIGHT" "$@" ;;
+scene)
+  "$PY" to_godot.py "$GEO" "$PLANT" "$TEXOUT" "$LIGHT" "$WORK/out" "$GAME/mountain/seg"
+  screen "$GODOT" --path "$GAME" --rendering-driver opengl3 --audio-driver Dummy --script res://tools/make_scene.gd -- "$WORK/out" "$@" 2>&1 | quiet ;;
+walk) "$GODOT" --headless --path "$GAME" --script res://tools/walk_test.gd -- "$WORK/walked.csv" 2>&1 | quiet ;;
 shot) shot "$@" ;;
 web)
   mkdir -p "$WORK/export"; "$GODOT" --headless --path "$GAME" --export-release Web "$WORK/export/index.html" 2>&1 | grep -E "ERROR|WARNING" || true
-  RES=1280x900 shot "$WORK/start_" day,0,3,0,1 night,0,3,0,3,night
-  "$PY" "$T/pack_web.py" "$WORK/export" "$GAME/build/web" "$WORK/start_day.png" "$WORK/start_night.png" ;;
-*) sed -n '2,16s/^# \{0,1\}//p' "$0" ;;
+  RES=1280x900 shot "$WORK/start_" day,@1 night,@1,0,0,night
+  "$PY" pack_web.py "$WORK/export" "$GAME/build/web" "$WORK/start_day.png" "$WORK/start_night.png" ;;
+*) sed -n '2,19s/^# \{0,1\}//p' "$0" ;;
 esac
 }
 main "$@"; exit

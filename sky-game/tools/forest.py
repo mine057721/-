@@ -207,6 +207,9 @@ if __name__ == "__main__":
         elif k[:4] in ("sapl", "shru"): a[:, 15] = 1
         s = W.path_uv(a[:, 3].astype(float), a[:, 11].astype(float))[1]; keep[k] = a; INST[k] = [(a, W.seg_of(s))]
     POOL = Pool(4); TP = trees(keep["trees"]); small(TP); rocks(); leaves(); POOL.close(); tot = np.zeros(17, int)
+    for k in INST:                                   # 위쪽 칸은 하늘이 트여서, 길에 바짝 붙은 진달래가 눈앞을 가린다
+        if k[:6] == "azalea":
+            for i, (a, s) in enumerate(INST[k]): u, q = W.path_uv(a[:, 3].astype(float), a[:, 11].astype(float)); m = (s < 13) | (np.abs(u) > W.half(q) + 1.05); INST[k][i] = (a[m], s[m])
     for g in range(1, 17):
         o = {k: np.concatenate([a[s == g] for a, s in v]) for k, v in INST.items()}; o = {k: v for k, v in o.items() if len(v)}; np.savez(os.path.join(OUT, f"scatter_{g:02d}.npz"), **o); tot[g] = sum(map(len, o.values()))
     print("칸마다", tot[1:].tolist(), "모두", tot.sum())

@@ -32,7 +32,7 @@ POOL = (-13.55, -166.25, 1.12); POOL_Y = 20.26              # 샘 웅덩이: x, 
 POOL_IN = np.array([[-8.5, -164.9, 21.26], [-12.35, -166.0, POOL_Y + .13]])      # 길에서 샘으로 내려가는 샛길
 SUN = np.array([.77, .62, .20]); SUN /= np.linalg.norm(SUN)
 ZS, ZE = 100, -240                   # 길을 셈하는 z 범위
-X0, X1, Z0, Z1 = -75, 93, -235, 90   # 땅의 범위. 빛 지도의 범위는 bake_light.py 와 common.gdshaderinc 에 있다
+X0, X1, Z0, Z1 = -75, 93, -235, 90   # 땅의 범위. 첫 칸만 만들던 때의 것
 
 
 def smooth(a, b, x):

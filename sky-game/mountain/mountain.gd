@@ -69,14 +69,19 @@ func go(i: int, fade := true) -> void:
 	var v := w.spots[i]
 	var p := w.path[w.spot_at[i]]
 	walker.position = p                               # 땅이 올라오기 전에는 길의 높이에 둔다
-	while not segments.hurry(p):
+	var vp := get_viewport()
+	vp.disable_3d = true                              # 가려 둔 동안은 산을 그리지 않는다. 그만큼 빨리 올라온다
+	while not segments.hurry(p, 24000 if fade else 120000):
 		await get_tree().process_frame
+	vp.disable_3d = false
 	walker.stand(v.x, v.y, v.z, v.w)
 	scatter.refresh(walker.cam, true)
+	look(1e3)                                         # 눈은 이미 그곳의 밝기에 익어 있다
 	walker.frozen = false
 	_going = false
 	if fade:
-		await get_tree().process_frame
+		for k in 2:
+			await get_tree().process_frame
 		var tw := create_tween()
 		tw.tween_property(veil, "color:a", 0.0, 0.5)
 		await tw.finished

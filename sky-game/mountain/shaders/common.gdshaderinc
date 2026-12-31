@@ -103,11 +103,11 @@ vec3 moonlit(vec3 c) {
 }
 
 // 먼 하늘가로 갈수록 공기가 환해진다 (sky.gdshader 의 하늘가와 같은 값)
-const float HORIZON = 1.42;
+const vec2 HORIZON = vec2(1.42, 1.38);     // 낮, 밤
 
 vec3 fogged(vec3 c, vec3 p, vec3 cam) {
-	float far = smoothstep(150.0, 1800.0, distance(p, cam)) * (1.0 - g_air.z);
-	return moonlit(mix(c, air_color(normalize(p - cam)) * mix(1.0, HORIZON, far), fog_amount(p, cam)));
+	float far = smoothstep(150.0, 1800.0, distance(p, cam));
+	return moonlit(mix(c, air_color(normalize(p - cam)) * mix(1.0, mix(HORIZON.x, HORIZON.y, g_air.z), far), fog_amount(p, cam)));
 }
 
 // 접선 없이 화면 미분으로 노멀맵을 입힌다

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>산 둘러보기</title>
-<meta name="claude:search" content="겨울 산길을 직접 걸어 다니며 둘러보는 3D 화면이에요. 판자와 통나무 계단이 깔린 한국 산길, 양옆의 참나무와 소나무 숲, 저수지, 개울, 샘이 있고 낮과 밤을 바꿀 수 있어요. 공포게임 《하늘과 같은 자》의 배경 시험판이에요. 산책 시뮬레이터, 워킹 시뮬레이터, Godot 웹 게임.">
+<meta name="claude:search" content="봄 산을 저수지에서 정상까지 직접 걸어 올라가며 둘러보는 3D 화면이에요. 진달래 핀 한국 산길을 따라 참나무 숲, 소나무 숲, 돌무더기 비탈, 작은 동굴, 계곡, 암벽, 꽃이 핀 평원, 둥근 풀밭, 바위 능선이 이어지고, 지도에서 자리를 골라 옮겨 다니거나 낮과 밤을 바꿀 수 있어요. 공포게임 《하늘과 같은 자》의 배경 시험판이에요. 산책 시뮬레이터, 워킹 시뮬레이터, Godot 웹 게임.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Song+Myung&display=swap">
 <style>
@@ -39,9 +39,9 @@ main.busy #load{display:block}
 <main id="start">
   <header>
     <h1>산 둘러보기</h1>
-    <p>《하늘과 같은 자》 배경 시험판이에요. 산 전체의 16분의 1쯤 되는 구간을 걸어 볼 수 있어요. <span id="mb"></span>쯤 내려받으니 와이파이에서 여는 게 좋아요.</p>
+    <p>《하늘과 같은 자》 배경 시험판이에요. 저수지에서 정상까지 봄 산 전체를 걸어 볼 수 있어요. 처음에 <span id="mb"></span>쯤 내려받고 걷는 동안 다음 구간을 이어서 받으니, 와이파이에서 여는 게 좋아요.</p>
   </header>
-  <button data-night="0"><img src="day.jpg" alt="낮의 산길. 가운데 통나무 계단이 있고 오른쪽 나무 사이로 저수지가 보여요."><b>낮에 걷기</b></button>
+  <button data-night="0"><img src="day.jpg" alt="낮의 봄 산길. 가운데 통나무 계단이 있고 길옆에 진달래가 피어 있어요."><b>낮에 걷기</b></button>
   <button data-night="1"><img src="night.jpg" alt="같은 자리의 밤. 달빛만 비치는 산길이에요."><b>밤에 걷기</b></button>
   <div id="load"><i></i></div>
 </main>
@@ -52,7 +52,8 @@ main.busy #load{display:block}
 const SIZES = /*SIZES*/{};                       // 파일마다 크기(바이트). tools/pack_web.py 가 채운다
 const PARTS = ['engine-1.wasm', 'engine-2.wasm']; // 엔진이 커서 둘로 나눠 두고, 받을 때 이어 붙인다
 const $ = s => document.querySelector(s), start = $('#start'), say = $('#say'), bar = $('#load i');
-const total = Object.values(SIZES).reduce((a, b) => a + b, 0), MB = n => Math.round(n / 1048576);
+const FIRST = Object.keys(SIZES).filter(n => !n.startsWith('seg/') || n === 'seg/01.json');      // 처음에 받는 것. 나머지 칸은 걷는 동안 받는다
+const total = FIRST.reduce((a, n) => a + SIZES[n], 0), MB = n => Math.round(n / 1048576);
 $('#mb').textContent = MB(total) + 'MB';
 const touch = matchMedia('(pointer: coarse)').matches;
 let timer;
@@ -66,7 +67,7 @@ const step = n => {
   bar.style.width = k * 100 + '%';
   tell(k < 1 ? `산을 불러오는 중이에요. ${MB(got)} / ${MB(total)}MB` : '나무를 심는 중이에요');
 };
-const open = async u => { const r = await fetch0(u); if (!r.ok) throw new Error(u + ' ' + r.status); return r; };
+const open = async (u, o) => { const r = await fetch0(u, o); if (!r.ok) throw new Error(u + ' ' + r.status); return r; };
 const load = async u => {
   const rd = (await open(u)).body.getReader(), parts = [];
   for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); step(value.length); }
@@ -77,7 +78,7 @@ const load = async u => {
 const fetch0 = window.fetch.bind(window);
 window.fetch = (u, o) => {
   if (!String(u.url || u).endsWith('engine.wasm')) return fetch0(u, o);
-  return Promise.all(PARTS.map(open)).then(rs => {
+  return Promise.all(PARTS.map(n => open(n))).then(rs => {
     let i = 0, rd = rs[0].body.getReader();
     return new Response(new ReadableStream({
       async pull(c) {
@@ -92,11 +93,24 @@ window.fetch = (u, o) => {
   });
 };
 
-// game.json 에 적힌 장면, 코드, 모양 파일들을 Godot 이 읽는 묶음(PCK) 하나로 이어 붙인다
-function pack(g) {
-  const enc = new TextEncoder(), pad = (n, k) => Math.ceil(n / k) * k;
-  const unb64 = s => { const t = atob(s), a = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) a[i] = t.charCodeAt(i); return a; };
-  const fs = g.files.map(f => ({ name: enc.encode(f.path), data: f.text === undefined ? unb64(f.base64) : enc.encode(f.text), md5: f.md5, order: f.order }));
+// game.json 과 seg/NN.json 에는 한 줄에 파일 하나씩 적혀 있다. 받는 대로 한 줄씩 풀고, 다 모이면 Godot 이 읽는 묶음(PCK) 하나로 이어 붙인다
+const enc = new TextEncoder(), pad = (n, k) => Math.ceil(n / k) * k;
+const unb64 = Uint8Array.fromBase64 ? s => Uint8Array.fromBase64(s) : s => { const t = atob(s), a = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) a[i] = t.charCodeAt(i); return a; };
+async function pack(u, seen, signal) {
+  const rd = (await open(u, { signal })).body.getReader(), dec = new TextDecoder(), fs = [];
+  let g, row = [];
+  const line = t => {
+    if (!g) g = JSON.parse(t + ']}');
+    else if (t[0] === '{') { const f = JSON.parse(t.replace(/,$/, '')); fs.push({ name: enc.encode(f.path), data: f.text === undefined ? unb64(f.base64) : enc.encode(f.text), md5: f.md5, order: f.order }); }
+  };
+  for (;;) {
+    const { done, value } = await rd.read();
+    if (done) break;
+    const [first, ...more] = dec.decode(value, { stream: true }).split('\n');
+    row.push(first);
+    for (const t of more) { line(row.join('')); row = [t]; }
+    seen(value.length);
+  }
   let at = g.base;
   for (const f of fs) { f.at = at; at = pad(at + f.data.length, g.align); }
   const dir = at, dirs = fs.slice().sort((a, b) => a.order - b.order), size = dir + 4 + dirs.reduce((n, f) => n + 4 + pad(f.name.length, 4) + 36, 0);
@@ -110,7 +124,35 @@ function pack(g) {
     for (let i = 0; i < 16; i++) out[p + 16 + i] = parseInt(f.md5.substr(i * 2, 2), 16);
     p += 36;
   }
-  return out;
+  return { ids: g.ids, data: out };
+}
+
+// 산은 열여섯 칸이다. Godot(mountain/segments.gd)이 필요한 칸을 달라고 하면 하나씩 받아서 /segNN.pck 로 놓아 준다
+const seg = k => 'seg/' + String(k).padStart(2, '0'), queue = [], part = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+let engine, now = null;
+window.mountainWant = (k, first) => { if (!queue.includes(k)) first ? queue.unshift(k) : queue.push(k); part[k] = part[k] || 0; if (!now) haul(); };
+window.mountainGot = k => part[k] || 0;
+window.mountainDrop = k => { const i = queue.indexOf(k); if (i >= 0) queue.splice(i, 1); if (now && now.k === k) now.stop.abort(); delete part[k]; };
+async function haul() {
+  while (queue.length) {
+    const k = queue[0], stop = new AbortController(); now = { k, stop };
+    for (let fail = 0; queue.includes(k); ) {
+      let n = 0;
+      try {
+        const got = await pack(seg(k) + '.json', b => { n += b; part[k] = Math.min(n / SIZES[seg(k) + '.json'], .99); }, stop.signal);
+        if (stop.signal.aborted) break;
+        engine.copyToFS('/' + seg(k).replace('/', '') + '.pck', got.data.buffer); queue.splice(queue.indexOf(k), 1); delete part[k];
+        if (fail > 1) tell('다시 연결됐어요.', 3000);
+      }
+      catch (e) {
+        if (stop.signal.aborted) break;
+        console.warn(e); part[k] = 0;
+        if (++fail === 2) tell('다음 구간을 받지 못하고 있어요. 인터넷 연결을 확인해 주세요. 계속 다시 받아 볼게요.', 9000);
+        await wait(Math.min(1000 * 2 ** fail, 15000));
+      }
+    }
+  }
+  now = null;
 }
 
 async function go(b) {
@@ -119,24 +161,24 @@ async function go(b) {
   const missing = Engine.getMissingFeatures({ threads: false });
   if (missing.length) return tell('이 브라우저에서는 3D 화면을 띄울 수 없어요. 크롬이나 사파리 최신판에서 열어 주세요.');
   tell('산을 불러오는 중이에요');
-  const engine = new Engine({ canvas: $('#canvas'), executable: 'engine', canvasResizePolicy: 2, focusCanvas: true, unloadAfterInit: true });
+  engine = new Engine({ canvas: $('#canvas'), executable: 'engine', canvasResizePolicy: 2, focusCanvas: true, unloadAfterInit: true });
   window.onMountainReady = () => {
     if (start.classList.contains('gone')) return;
     start.classList.add('gone');
     setTimeout(() => start.remove(), 1000);
-    tell(touch ? '왼쪽을 끌면 걷고, 오른쪽을 끌면 둘러봐요. 끝까지 밀면 달려요. 오른쪽 위 단추는 낮과 밤이에요.'
-               : 'WASD로 걷고 마우스로 둘러봐요. 화면을 한 번 클릭하면 마우스가 고정돼요. Shift는 달리기, N은 낮과 밤, Esc는 마우스 풀기예요.', 11000);
+    tell(touch ? '왼쪽을 끌면 걷고, 오른쪽을 끌면 둘러봐요. 끝까지 밀면 달려요. 오른쪽 위 단추는 낮과 밤, 그리고 지도예요. 지도에서 자리를 누르면 그리로 옮겨 가요.'
+               : 'WASD로 걷고 마우스로 둘러봐요. 화면을 한 번 클릭하면 마우스가 고정돼요. Shift는 달리기, M은 지도, N은 낮과 밤, Esc는 마우스 풀기예요. 지도에서 자리를 누르면 그리로 옮겨 가요.', 13000);
     $('#canvas').focus();
   };
   try {
-    const pics = Object.keys(SIZES).filter(n => n.startsWith('tex/'));
-    const [game, ...tex] = await Promise.all([load('game.json'), ...pics.map(load), engine.init('engine')]);
-    const g = JSON.parse(new TextDecoder().decode(game));
+    const pics = FIRST.filter(n => n.startsWith('tex/'));
+    const [game, one, ...tex] = await Promise.all([pack('game.json', step), pack('seg/01.json', step), ...pics.map(load), engine.init('engine')]);
     pics.forEach((n, i) => engine.preloadFile(tex[i].buffer, '/' + n));
-    engine.preloadFile(new TextEncoder().encode(JSON.stringify(g.ids)).buffer, '/tex/ids.json');
-    engine.preloadFile(pack(g).buffer, 'mountain.pck');
+    engine.preloadFile(enc.encode(JSON.stringify(game.ids)).buffer, '/tex/ids.json');
+    engine.preloadFile(one.data.buffer, '/seg01.pck');
+    engine.preloadFile(game.data.buffer, 'mountain.pck');
     await engine.start({ args: ['--main-pack', 'mountain.pck', '--audio-driver', 'Dummy', '--'].concat(b.dataset.night === '1' ? ['night'] : []) });
-    setTimeout(window.onMountainReady, 20000);
+    setTimeout(window.onMountainReady, 90000);      // 신호가 끝내 오지 않더라도 화면은 연다
   }
   catch (e) { stuck(e); }
 }

@@ -51,6 +51,7 @@ func view_camera() -> Camera3D:
 
 ## 어느 칸에 있는지 보고, 보일 칸과 내릴 칸을 정한다
 func locate(p: Vector3) -> void:
+	_detail(p)
 	at_path = world.nearest(p)
 	var s := world.segment_of(at_path)
 	if s == here:
@@ -68,6 +69,16 @@ func locate(p: Vector3) -> void:
 			_asked.erase(k)
 			JavaScriptBridge.get_interface("window").mountainDrop(k)
 			DirAccess.remove_absolute(PACK % k)
+
+
+## 엔진은 네모의 모서리까지의 거리로 얼마나 성긴 모양을 쓸지 고른다. 땅 네모는 커서, 그대로 두면 발밑까지 성겨진다.
+## 가장 가까운 점까지의 거리로 고르게 바로잡는다
+func _detail(p: Vector3) -> void:
+	for n: Node3D in _nodes.values():
+		for m: MeshInstance3D in n.get_children():
+			var b: AABB = m.get_aabb()
+			var far := (p - b.position).abs().max((p - b.end).abs()).length()
+			m.lod_bias = far / maxf(p.distance_to(p.clamp(b.position, b.end)), 0.5)
 
 
 func wanted() -> Array:
@@ -186,6 +197,7 @@ func hurry(p: Vector3, usec := 12000) -> bool:
 	var done := work(until)
 	if not settled():
 		return false
+	if done: _detail(p)
 	while Time.get_ticks_usec() < until:
 		if light.step(Vector2(p.x, p.z), true):
 			return done and (all_settled() or OS.has_feature("web"))

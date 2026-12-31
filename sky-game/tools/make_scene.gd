@@ -28,7 +28,9 @@ func surface(out: ArrayMesh, p: Dictionary, m: Material) -> void:
 	if p.has("tail"):
 		a[Mesh.ARRAY_CUSTOM0] = by(p.tail).to_float32_array()
 		flag |= Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
-	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, flag)
+	var lods := {}                                    # 멀어지면 삼각형이 적은 모양으로 저절로 바뀐다: 어긋난 크기(m) -> 삼각형
+	for q: Array in p.get("lods", []): lods[q[0]] = by(q[1]).to_int32_array()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], lods, flag)
 	out.surface_set_material(out.get_surface_count() - 1, m)
 
 

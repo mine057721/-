@@ -1,8 +1,9 @@
 """npz 들을 Godot 이 읽을 한 파일(geo.bin + geo.json)로 모은다. 실행: python to_godot.py <땅 폴더> <식물 폴더> <그림 폴더> <빛 폴더> <출력 폴더> <게임의 seg 폴더>
  빛 조각은 webp 그림 그대로 이름만 .light 로 바꿔 게임의 칸 폴더에 넣는다 (Godot 이 그림으로 가져오지 않게)
  geo.json = {plants: 식물 모양, world: 늘 떠 있는 것(먼 산, 숲 그림, 길), segs: 칸마다의 땅과 심은 것}. 숫자 덩어리는 geo.bin 의 [시작, 길이]"""
-import glob, json, os, re, shutil, sys
-import numpy as np
+import ctypes, glob, json, os, re, shutil, sys
+import meshoptimizer as mo, numpy as np
+from meshoptimizer._loader import lib
 from scipy.ndimage import gaussian_filter
 import world as W
 from plants import KINDS
@@ -15,7 +16,17 @@ def put(a, t):
     b = np.ascontiguousarray(a).astype(t).tobytes(); r = [pos, len(b)]; blob.write(b); pos += len(b); return r
 
 
-def surf(v, n, uv, c, i, uv2=None, tail=None, fix=True):
+_z, _p = ctypes.c_size_t, ctypes.c_void_p; lib.meshopt_simplifyWithAttributes.argtypes = [_p, _p, _z, _p, _z, _z, _p, _z, _p, _z, _p, _z, ctypes.c_float, ctypes.c_uint, _p]; lib.meshopt_simplifyWithAttributes.restype = _z      # 이 파이썬 꾸러미가 빠뜨린 선언
+def simpler(v, i, attr, border):
+    """멀리서 그릴 성긴 모양들: [어긋난 크기(m), 삼각형]. 땅의 높낮이뿐 아니라 재질이 바뀌는 자리(attr: 1 만큼 다르면 몇 m 어긋난 셈인지 곱해 둔 값)도 지킨다"""
+    out = []; last = i.size; w = np.full(attr.shape[1], 1 / np.ptp(v, 0).max(), "f4"); attr = np.ascontiguousarray(attr, "f4")
+    for e in (.04, .10, .25, .60):
+        t = np.empty(i.size, "u4"); n = mo.simplify_with_attributes(t, i.astype("u4").ravel(), v, attr, w, target_index_count=0, target_error=e, options=mo.SIMPLIFY_ERROR_ABSOLUTE | (mo.SIMPLIFY_LOCK_BORDER if border else mo.SIMPLIFY_PRUNE))
+        if 0 < n < last * .75: out.append([e, put(t[:n], "<i4")]); last = n
+    return out
+
+
+def surf(v, n, uv, c, i, uv2=None, tail=None, fix=True, far=None):
     """한 면. tail 은 꼭짓점마다의 벡터 (CUSTOM0). 바이트나 반정밀도로 담으면 웹용 그리기 방식(gl_compatibility)이 뒤의 값을 못 읽어서 온전한 실수로 담는다"""
     i = np.array(i); v = np.asarray(v, "f4"); n = np.asarray(n, "f4"); s = {}
     if fix:                                          # Godot 은 시계 방향이 앞면
@@ -26,6 +37,7 @@ def surf(v, n, uv, c, i, uv2=None, tail=None, fix=True):
     if c is not None: s["c"] = put(np.clip(g(c), 0, 1), "<f4")
     if uv2 is not None: s["uv2"] = put(g(uv2), "<f4")
     if tail is not None: s["tail"] = put(g(tail), "<f4")
+    if far is not None: s["lods"] = simpler(v[u], i, np.concatenate([n[u] * 2, g(far)], 1), border=True)
     return s
 
 
@@ -72,7 +84,7 @@ for g in range(1, 17):
         d = np.load(f); c = d["c"] * np.array([.7, .7, .7, 1]) if m in ("wood", "log") else d["c"]; tris += len(d["i"]); uv2 = None; uv = d["uv"] if m != "step" else None
         if m == "ground": e = d["c2"] if "c2" in d else np.zeros((len(d["v"]), 4)); uv, uv2 = np.clip(e[:, :2], 0, 1), np.clip(e[:, 2:], 0, 1)      # (솔잎, 풀), (암반, 마사토)
         if m == "rockface": l = np.load(f"{LIGHT}/face_{k}.npz")["l"]; l = gaussian_filter(l.reshape(104, -1, 3), (.8, .8, 0)).reshape(-1, 3) if "cliff" in k else l; uv, uv2 = l[:, :2], np.stack([l[:, 2], l[:, 2] * 0], 1)
-        q["meshes"][k] = {"mat": m, "s": surf(d["v"], d["n"], uv, c, d["i"], uv2, tail=d["tail"] if "tail" in d else None)}
+        far = {"ground": lambda: np.concatenate([c, uv, uv2], 1) * 15, "rockface": lambda: np.concatenate([c, uv, uv2], 1) * 15}.get(m); q["meshes"][k] = {"mat": m, "s": surf(d["v"], d["n"], uv, c, d["i"], uv2, tail=d["tail"] if "tail" in d else None, far=far and far())}
     z = S[g]; sm = [k for k in names if k in z]; a, t = grouped(neat(np.concatenate([z[k] for k in sm])), np.concatenate([np.full(len(z[k]), names.index(k)) for k in sm]), 8.); q["small"], q["small_groups"] = put(full(a), "<f4"), put(t, "<i4")
     a = z["trees"]; a = neat(a[a[:, 15] < 5]); a, t = grouped(a, np.zeros(len(a)), 8.); q["trees"], q["tree_groups"] = put(full(a), "<f4"), put(t, "<i4")
     m = WK["at"][:, 0] == g; h = WK["h"][m]; lo = np.floor(h.min((1, 2))); assert (h.max((1, 2)) - lo).max() < 65; q["walk_at"] = put(WK["at"][m][:, 1:], "<i4"); q["walk_base"] = put(lo, "<f4"); q["walk_h"] = put(np.round((h - lo[:, None, None]) * 1000), "<u2"); q["walk_ok"] = put(WK["ok"][m], "u1")

@@ -104,7 +104,7 @@ void fragment() {
 	}
 	vec3 n = normalize(gn + vec3(nn.x, 0.0, -nn.y));
 	// 깎인 비탈과 계단 앞면은 옆에서 본 무늬로 덮는다 (위에서 내려 입힌 무늬는 길게 늘어진다)
-	float riser = smoothstep(0.48, 0.30, abs(fn.y)) * smoothstep(0.25, 0.55, max(COLOR.r, UV2.y)), st = max(smoothstep(0.79, 0.65, wn.y + (m2.b - 0.5) * 0.10), riser);
+	float riser = smoothstep(0.48, 0.30, abs(fn.y)) * smoothstep(0.25, 0.55, max(COLOR.r, UV2.y)) * (1.0 - slab), st = max(smoothstep(0.79, 0.65, wn.y + (m2.b - 0.5) * 0.10), riser);
 	if (st > 0.01) {
 		vec3 sn = riser > 0.5 ? fn : gn;
 		bool ex = abs(sn.x) > abs(sn.z);

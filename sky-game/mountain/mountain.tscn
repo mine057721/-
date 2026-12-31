@@ -240,158 +240,158 @@ reflected_light_source = 1
 tonemap_mode = 4
 tonemap_white = 6.0
 
-[node name="Mountain" type="Node3D" unique_id=1186887604]
+[node name="Mountain" type="Node3D" unique_id=1878768]
 script = ExtResource("1_d2uro")
 
-[node name="Far" type="Node3D" parent="." unique_id=1223232911]
+[node name="Far" type="Node3D" parent="." unique_id=496298113]
 
-[node name="far0" type="MeshInstance3D" parent="Far" unique_id=2107749686]
+[node name="far0" type="MeshInstance3D" parent="Far" unique_id=5422061]
 layers = 3
 cast_shadow = 0
 mesh = ExtResource("2_rh0hv")
 
-[node name="far1" type="MeshInstance3D" parent="Far" unique_id=1479979800]
+[node name="far1" type="MeshInstance3D" parent="Far" unique_id=1925916744]
 layers = 3
 cast_shadow = 0
 mesh = ExtResource("3_pv6ip")
 
-[node name="far2" type="MeshInstance3D" parent="Far" unique_id=1041779549]
+[node name="far2" type="MeshInstance3D" parent="Far" unique_id=553494343]
 layers = 3
 cast_shadow = 0
 mesh = ExtResource("4_4o175")
 
-[node name="far3" type="MeshInstance3D" parent="Far" unique_id=2134767731]
+[node name="far3" type="MeshInstance3D" parent="Far" unique_id=1333288401]
 layers = 3
 cast_shadow = 0
 mesh = ExtResource("5_ha047")
 
-[node name="far4" type="MeshInstance3D" parent="Far" unique_id=142315034]
+[node name="far4" type="MeshInstance3D" parent="Far" unique_id=2030980208]
 layers = 3
 cast_shadow = 0
 mesh = ExtResource("6_nlsyy")
 
-[node name="far5" type="MeshInstance3D" parent="Far" unique_id=1413599622]
+[node name="far5" type="MeshInstance3D" parent="Far" unique_id=1759531371]
 layers = 3
 cast_shadow = 0
 mesh = ExtResource("7_vv2h0")
 
-[node name="far6" type="MeshInstance3D" parent="Far" unique_id=707323632]
+[node name="far6" type="MeshInstance3D" parent="Far" unique_id=1654778459]
 layers = 3
 cast_shadow = 0
 mesh = ExtResource("8_widhi")
 
-[node name="far7" type="MeshInstance3D" parent="Far" unique_id=1232580937]
+[node name="far7" type="MeshInstance3D" parent="Far" unique_id=843037015]
 layers = 3
 cast_shadow = 0
 mesh = ExtResource("9_0hvgl")
 
-[node name="far8" type="MeshInstance3D" parent="Far" unique_id=668714259]
+[node name="far8" type="MeshInstance3D" parent="Far" unique_id=2029219808]
 layers = 3
 cast_shadow = 0
 mesh = ExtResource("10_kxqja")
 
-[node name="far9" type="MeshInstance3D" parent="Far" unique_id=838641488]
+[node name="far9" type="MeshInstance3D" parent="Far" unique_id=1383386635]
 layers = 3
 cast_shadow = 0
 mesh = ExtResource("11_1k5ad")
 
-[node name="water_lake" type="MeshInstance3D" parent="Far" unique_id=1421748381]
+[node name="water_lake" type="MeshInstance3D" parent="Far" unique_id=1248690085]
 material_override = ExtResource("12_sdstt")
 cast_shadow = 0
 mesh = ExtResource("13_28hxl")
 
-[node name="mirror_ground" type="MeshInstance3D" parent="Far" unique_id=1834161268]
+[node name="mirror_ground" type="MeshInstance3D" parent="Far" unique_id=995310988]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("14_kyjbt")
 
-[node name="Coarse" type="Node3D" parent="." unique_id=1494759640]
+[node name="Coarse" type="Node3D" parent="." unique_id=1634531788]
 
-[node name="c01" type="MeshInstance3D" parent="Coarse" unique_id=2004305514]
+[node name="c01" type="MeshInstance3D" parent="Coarse" unique_id=1806607340]
 layers = 3
 cast_shadow = 0
 mesh = ExtResource("15_8vng5")
 
-[node name="c02" type="MeshInstance3D" parent="Coarse" unique_id=1155001799]
+[node name="c02" type="MeshInstance3D" parent="Coarse" unique_id=1209189127]
 layers = 3
 cast_shadow = 0
 mesh = ExtResource("16_gsj74")
 
-[node name="c03" type="MeshInstance3D" parent="Coarse" unique_id=2060056516]
+[node name="c03" type="MeshInstance3D" parent="Coarse" unique_id=640041126]
 layers = 3
 cast_shadow = 0
 mesh = ExtResource("17_8f1t4")
 
-[node name="c04" type="MeshInstance3D" parent="Coarse" unique_id=1937215435]
+[node name="c04" type="MeshInstance3D" parent="Coarse" unique_id=1599543471]
 layers = 3
 cast_shadow = 0
 mesh = ExtResource("18_m3pqr")
 
-[node name="c05" type="MeshInstance3D" parent="Coarse" unique_id=931725872]
+[node name="c05" type="MeshInstance3D" parent="Coarse" unique_id=1705360397]
 layers = 3
 cast_shadow = 0
 mesh = ExtResource("19_jm1bc")
 
-[node name="c06" type="MeshInstance3D" parent="Coarse" unique_id=1494545115]
+[node name="c06" type="MeshInstance3D" parent="Coarse" unique_id=1385112979]
 layers = 3
 cast_shadow = 0
 mesh = ExtResource("20_gd27f")
 
-[node name="c07" type="MeshInstance3D" parent="Coarse" unique_id=262903851]
+[node name="c07" type="MeshInstance3D" parent="Coarse" unique_id=260010414]
 layers = 3
 cast_shadow = 0
 mesh = ExtResource("21_qoih8")
 
-[node name="c08" type="MeshInstance3D" parent="Coarse" unique_id=541501871]
+[node name="c08" type="MeshInstance3D" parent="Coarse" unique_id=1121754014]
 layers = 3
 cast_shadow = 0
 mesh = ExtResource("22_yfuvr")
 
-[node name="c09" type="MeshInstance3D" parent="Coarse" unique_id=284768081]
+[node name="c09" type="MeshInstance3D" parent="Coarse" unique_id=1377825815]
 layers = 3
 cast_shadow = 0
 mesh = ExtResource("23_ai30t")
 
-[node name="c10" type="MeshInstance3D" parent="Coarse" unique_id=548315071]
+[node name="c10" type="MeshInstance3D" parent="Coarse" unique_id=1634836915]
 layers = 3
 cast_shadow = 0
 mesh = ExtResource("24_1x20c")
 
-[node name="c11" type="MeshInstance3D" parent="Coarse" unique_id=1216169946]
+[node name="c11" type="MeshInstance3D" parent="Coarse" unique_id=1795515017]
 layers = 3
 cast_shadow = 0
 mesh = ExtResource("25_4iegd")
 
-[node name="c12" type="MeshInstance3D" parent="Coarse" unique_id=1529407746]
+[node name="c12" type="MeshInstance3D" parent="Coarse" unique_id=1560393365]
 layers = 3
 cast_shadow = 0
 mesh = ExtResource("26_fu30t")
 
-[node name="c13" type="MeshInstance3D" parent="Coarse" unique_id=2001626872]
+[node name="c13" type="MeshInstance3D" parent="Coarse" unique_id=1912752320]
 layers = 3
 cast_shadow = 0
 mesh = ExtResource("27_ul3pn")
 
-[node name="c14" type="MeshInstance3D" parent="Coarse" unique_id=1101982030]
+[node name="c14" type="MeshInstance3D" parent="Coarse" unique_id=218633512]
 layers = 3
 cast_shadow = 0
 mesh = ExtResource("28_4g62j")
 
-[node name="c15" type="MeshInstance3D" parent="Coarse" unique_id=1860210934]
+[node name="c15" type="MeshInstance3D" parent="Coarse" unique_id=903360107]
 layers = 3
 cast_shadow = 0
 mesh = ExtResource("29_b0oq2")
 
-[node name="c16" type="MeshInstance3D" parent="Coarse" unique_id=1839119782]
+[node name="c16" type="MeshInstance3D" parent="Coarse" unique_id=501274403]
 layers = 3
 cast_shadow = 0
 mesh = ExtResource("30_yivf4")
 
-[node name="Light" type="Node" parent="." unique_id=1538364975]
+[node name="Light" type="Node" parent="." unique_id=282644424]
 script = ExtResource("31_lo0db")
 materials = Array[ShaderMaterial]([ExtResource("32_82ryj"), ExtResource("33_lf2up"), ExtResource("34_pwycs"), ExtResource("35_nibqu"), ExtResource("36_7ej5i"), ExtResource("37_44kmh"), ExtResource("38_bvfa3"), ExtResource("39_a8u6s"), ExtResource("40_xirpo"), ExtResource("12_sdstt"), ExtResource("41_insdf"), ExtResource("42_n2adb"), ExtResource("43_k577l"), ExtResource("44_bnwr8"), ExtResource("45_edwmy"), ExtResource("46_domtd"), ExtResource("47_qim0t"), ExtResource("48_43opd"), ExtResource("49_8trqu"), ExtResource("50_ri84n"), ExtResource("51_gpj20"), ExtResource("52_1sng5"), ExtResource("53_r1b5x"), ExtResource("54_1eiug"), ExtResource("55_hj8bs"), ExtResource("56_c3acn"), ExtResource("57_7lj7b"), ExtResource("58_vhypx"), ExtResource("59_xeq0b"), ExtResource("60_gfn62"), ExtResource("61_7rvj2"), ExtResource("62_grr47"), ExtResource("63_jt860"), ExtResource("64_kbl27"), ExtResource("65_nh0q3"), ExtResource("66_tnplm"), ExtResource("67_30ama"), ExtResource("68_q5sra"), ExtResource("69_45anh"), ExtResource("70_vvlav"), ExtResource("71_2cqte"), ExtResource("72_sruty"), ExtResource("73_8d6ro"), ExtResource("74_el77x"), ExtResource("75_3wrw0"), ExtResource("76_gj7lm"), ExtResource("77_hmvhh"), ExtResource("78_mu00x"), ExtResource("79_75k3n"), ExtResource("80_4rvpe"), ExtResource("81_8lcsr"), ExtResource("82_doymj"), ExtResource("83_acdlw"), ExtResource("84_gkfh8"), ExtResource("85_j8oyp"), ExtResource("86_vek61"), ExtResource("87_hme47")])
 
-[node name="Scatter" type="Node3D" parent="." unique_id=40317249]
+[node name="Scatter" type="Node3D" parent="." unique_id=735470431]
 script = ExtResource("88_5airo")
 world = ExtResource("89_mitdm")
 meshes = {
@@ -531,47 +531,47 @@ far_material = ExtResource("85_j8oyp")
 mirror_material = ExtResource("86_vek61")
 clump_material = ExtResource("87_hme47")
 
-[node name="Segments" type="Node3D" parent="." unique_id=796494928 node_paths=PackedStringArray("scatter", "light", "coarse")]
+[node name="Segments" type="Node3D" parent="." unique_id=1834568212 node_paths=PackedStringArray("scatter", "light", "coarse")]
 script = ExtResource("221_d5arb")
 world = ExtResource("89_mitdm")
 scatter = NodePath("../Scatter")
 light = NodePath("../Light")
 coarse = NodePath("../Coarse")
 
-[node name="World" type="WorldEnvironment" parent="." unique_id=3448762]
+[node name="World" type="WorldEnvironment" parent="." unique_id=1662543651]
 environment = SubResource("Environment_5yxmg")
 
-[node name="Walker" type="Node3D" parent="." unique_id=1376355194 node_paths=PackedStringArray("ground", "scatter")]
+[node name="Walker" type="Node3D" parent="." unique_id=1923445723 node_paths=PackedStringArray("ground", "scatter")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0063178325, 2.622589, 1.9999906)
 script = ExtResource("223_sslsd")
 ground = NodePath("../Segments")
 scatter = NodePath("../Scatter")
 
-[node name="Camera" type="Camera3D" parent="Walker" unique_id=1782550775]
+[node name="Camera" type="Camera3D" parent="Walker" unique_id=13930647]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.58, 0)
 cull_mask = 1
 fov = 62.0
 near = 0.1
 far = 9500.0
 
-[node name="Mirror" type="SubViewport" parent="." unique_id=1735818065]
+[node name="Mirror" type="SubViewport" parent="." unique_id=576350509]
 size = Vector2i(640, 360)
 
-[node name="Camera" type="Camera3D" parent="Mirror" unique_id=1186664944]
+[node name="Camera" type="Camera3D" parent="Mirror" unique_id=1132528645]
 cull_mask = 2
 near = 0.1
 far = 9500.0
 
-[node name="UI" type="CanvasLayer" parent="." unique_id=1566734594]
+[node name="UI" type="CanvasLayer" parent="." unique_id=195726200]
 
-[node name="Veil" type="ColorRect" parent="UI" unique_id=1982510720]
+[node name="Veil" type="ColorRect" parent="UI" unique_id=1436178261]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.02, 0.025, 0.03, 1)
 
-[node name="Hud" type="Control" parent="UI" unique_id=1006188278 node_paths=PackedStringArray("walker", "mountain")]
+[node name="Hud" type="Control" parent="UI" unique_id=778823885 node_paths=PackedStringArray("walker", "mountain")]
 texture_filter = 4
 layout_mode = 3
 anchors_preset = 15
