@@ -1,19 +1,18 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://mountain/shaders/far_tree.gdshader" id="1_lhcrc"]
-[ext_resource type="Texture2D" path="res://mountain/tex/light_far.png" id="2_y5qku"]
-[ext_resource type="Texture2D" path="res://mountain/tex/light_near.png" id="3_s51ow"]
-[ext_resource type="Texture2D" path="res://mountain/tex/trees_a.png" id="4_1cnk0"]
-[ext_resource type="Texture2D" path="res://mountain/tex/trees_n.png" id="5_mp6bk"]
+[ext_resource type="Shader" path="res://mountain/shaders/far_tree.gdshader" id="1_i2e3i"]
+[ext_resource type="Texture2D" path="res://mountain/tex/map_b.png" id="2_lhcrc"]
+[ext_resource type="Texture2D" path="res://mountain/tex/trees_a.png" id="3_y5qku"]
+[ext_resource type="Texture2D" path="res://mountain/tex/trees_n.png" id="4_s51ow"]
 
 [resource]
 render_priority = -10
-shader = ExtResource("1_lhcrc")
-shader_parameter/light_near = ExtResource("3_s51ow")
-shader_parameter/light_far = ExtResource("2_y5qku")
-shader_parameter/trees_a = ExtResource("4_1cnk0")
-shader_parameter/trees_n = ExtResource("5_mp6bk")
-shader_parameter/size = PackedVector2Array(7.184449, 12.334174, 4.9044766, 10.927327, 8.4643, 13.439111, 5.1782513, 9.417797, 5.6918073, 11.301289, 5.920276, 9.268847, 6.1236362, 12.629244)
+shader = ExtResource("1_i2e3i")
+shader_parameter/map_b = ExtResource("2_lhcrc")
+shader_parameter/trees_a = ExtResource("3_y5qku")
+shader_parameter/trees_n = ExtResource("4_s51ow")
+shader_parameter/size = PackedVector2Array(7.6187, 12.6258545, 5.5305333, 11.294565, 9.018216, 13.737501, 5.8383923, 9.603995, 5.6918073, 11.301289, 5.920276, 9.268847, 6.1236362, 12.629244, 6.014829, 8.381929, 6.8248115, 18.298758, 5.288717, 15.230071, 6.7503614, 4.137025, 3.6868365, 3.1573675, 4.7788076, 5.55243, 4.6225452, 4.1460886, 3.7339878, 8.779418, 2.8612478, 1.8630142)
 shader_parameter/near_from = 27.0
 shader_parameter/near_to = 34.0
-shader_parameter/mesh_max_u = 28.0
+shader_parameter/far_from = 190.0
+shader_parameter/far_to = 230.0

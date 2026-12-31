@@ -1,81 +1,125 @@
 shader_type spatial;
 render_mode unshaded, skip_vertex_transform;
-// 산바닥. 꼭짓점 색 = (흙, 자갈, 젖음, 이끼)
+// 산바닥. 꼭짓점 색 = (흙, 자갈, 젖음, 이끼), UV 와 UV2 = (솔잎, 풀), (암반, 마사토)
 #include "common.gdshaderinc"
 
-uniform sampler2D litter_a : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2D litter_n : repeat_enable, filter_linear_mipmap;
-uniform sampler2D soil_a : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2D soil_n : repeat_enable, filter_linear_mipmap;
-uniform sampler2D pebble_a : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2D pebble_n : repeat_enable, filter_linear_mipmap;
+uniform sampler2DArray ground_a : source_color, repeat_enable, filter_linear_mipmap_anisotropic;   // 0 낙엽 1 흙 2 자갈 3 솔잎 4 풀 5 암반 6 마사토 7 이끼
+uniform sampler2DArray ground_n : repeat_enable, filter_linear_mipmap;
 uniform sampler2D masks : repeat_enable, filter_linear_mipmap;
 
 varying vec3 wp;
 varying vec3 wn;
+varying vec4 c2;
 
 void vertex() {
 	vec4 p = MODEL_MATRIX * vec4(VERTEX, 1.0);
 	wp = p.xyz;
 	wn = NORMAL;
+	c2 = vec4(UV, UV2);
 	VERTEX = (VIEW_MATRIX * p).xyz;
 }
 
-vec3 flat_bump(vec3 n, vec2 t) {   // 위에서 내려 입힌 노멀맵 (u=x, v=z)
-	return normalize(n + vec3(t.x, 0.0, -t.y));
-}
+vec4 col(float i, vec2 uv, vec2 dx, vec2 dy) { return textureGrad(ground_a, vec3(uv, i), dx, dy); }
+vec2 nor(float i, vec2 uv, vec2 dx, vec2 dy) { return textureGrad(ground_n, vec3(uv, i), dx, dy).xy * 2.0 - 1.0; }
 
 void fragment() {
-	vec2 p = wp.xz;
+	vec2 p = wp.xz, dx = dFdx(p), dy = dFdy(p);
 	vec3 m1 = texture(masks, p / 13.0).rgb, m2 = texture(masks, p.yx / 3.7 + 0.31).rgb;
-
-	// 낙엽: 같은 무늬가 되풀이돼 보이지 않게 두 방향으로 깔고 섞는다
 	const mat2 R = mat2(vec2(0.78, 0.6258), vec2(-0.6258, 0.78));
-	vec2 u1 = p / 1.5, u2 = (R * p) / 1.62 + 0.37;
-	vec4 l1 = texture(litter_a, u1), l2 = texture(litter_a, u2);
-	float k = smoothstep(-0.12, 0.12, (m1.g - 0.5) * 1.6 + (m2.g - 0.5) * 0.8 + (l2.a - l1.a) * 0.5);
-	vec4 c = mix(l1, l2, k);
-	vec2 nn = mix(texture(litter_n, u1).xy * 2.0 - 1.0, (texture(litter_n, u2).xy * 2.0 - 1.0), k);
-	c.rgb *= vec3(0.80, 0.765, 0.69) * mix(0.72, 1.16, smoothstep(0.2, 0.8, m1.b * 0.6 + m2.g * 0.4));
-	c.rgb = mix(c.rgb, c.rgb * vec3(0.86, 0.90, 0.95), smoothstep(0.5, 0.8, m1.g) * 0.7);
+	vec2 u1 = p / 1.5, d1x = dx / 1.5, d1y = dy / 1.5, u2 = (R * p) / 1.62 + 0.37, d2x = (R * dx) / 1.62, d2y = (R * dy) / 1.62;
+	float mixk = (m1.g - 0.5) * 1.6 + (m2.g - 0.5) * 0.8, stain = mix(0.72, 1.16, smoothstep(0.2, 0.8, m1.b * 0.6 + m2.g * 0.4));
 
+	// 바닥은 낙엽이거나 솔잎. 같은 무늬가 되풀이돼 보이지 않게 두 방향으로 깔고 섞는다
+	float pin = smoothstep(0.30, 0.70, c2.x + (m2.b - 0.5) * 0.5);
+	vec4 c = vec4(0.0);
+	vec2 nn = vec2(0.0);
+	if (pin < 0.99) {
+		vec4 l1 = col(0.0, u1, d1x, d1y), l2 = col(0.0, u2, d2x, d2y);
+		float k = smoothstep(-0.12, 0.12, mixk + (l2.a - l1.a) * 0.5);
+		c = mix(l1, l2, k);
+		nn = mix(nor(0.0, u1, d1x, d1y), nor(0.0, u2, d2x, d2y), k);
+		c.rgb *= vec3(0.80, 0.765, 0.69) * stain;
+		c.rgb = mix(c.rgb, c.rgb * vec3(0.86, 0.90, 0.95), smoothstep(0.5, 0.8, m1.g) * 0.7);
+	}
+	if (pin > 0.01) {
+		float k = smoothstep(-0.25, 0.25, mixk);
+		vec4 s = mix(col(3.0, u1, d1x, d1y), col(3.0, u2, d2x, d2y), k);
+		vec2 b = mix(nor(3.0, u1, d1x, d1y), nor(3.0, u2, d2x, d2y), k);
+		s.rgb *= vec3(1.02, 0.92, 0.84) * stain;
+		c = pin > 0.99 ? s : mix(c, s, pin);
+		nn = mix(nn, b, pin);
+	}
+	// 풀
+	if (c2.y > 0.02) {
+		vec4 s = mix(col(4.0, u1, d1x, d1y), col(4.0, u2, d2x, d2y), smoothstep(-0.25, 0.25, mixk));
+		float a = smoothstep(-0.16, 0.16, c2.y * 1.3 - 0.48 + (s.a - c.a) * 0.35 + (m2.b - 0.5) * 0.35);
+		c = mix(c, vec4(s.rgb * mix(vec3(0.80, 0.78, 0.66), vec3(0.92, 1.02, 0.74), m1.g) * mix(0.78, 1.10, m2.g), s.a), a);
+		nn = mix(nn, nor(4.0, u1, d1x, d1y), a);
+	}
 	// 흙
 	if (COLOR.r > 0.01) {
-		vec4 s = texture(soil_a, p / 1.5 + m1.gb * 0.12);
+		vec2 u = u1 + m1.gb * 0.12;
+		vec4 s = col(1.0, u, d1x, d1y);
 		float a = smoothstep(-0.16, 0.16, COLOR.r * 1.35 - 0.12 - c.a * 0.72 - (m2.b - 0.5) * 0.35);
 		c = mix(c, vec4(s.rgb * vec3(0.88, 0.77, 0.63) * mix(0.70, 1.08, m2.g), s.a), a);
-		nn = mix(nn, texture(soil_n, p / 1.5 + m1.gb * 0.12).xy * 2.0 - 1.0, a);
+		nn = mix(nn, nor(1.0, u, d1x, d1y), a);
+	}
+	// 마사토
+	if (c2.w > 0.01) {
+		vec4 s = col(6.0, u2, d2x, d2y);
+		float a = smoothstep(-0.18, 0.18, c2.w * 1.4 - 0.45 - (c.a - 0.4) * 0.5 - (m2.b - 0.5) * 0.45);
+		c = mix(c, vec4(s.rgb * vec3(0.98, 0.90, 0.78) * mix(0.78, 1.08, m2.g), s.a), a);
+		nn = mix(nn, nor(6.0, u2, d2x, d2y), a);
 	}
 	// 자갈
 	if (COLOR.g > 0.01) {
-		vec4 s = texture(pebble_a, p / 1.35);
+		vec2 u = p / 1.35;
+		vec4 s = col(2.0, u, dx / 1.35, dy / 1.35);
 		float a = smoothstep(-0.14, 0.14, COLOR.g * 1.3 - 0.45 + (s.a - c.a) * 0.55);
 		c = mix(c, vec4(s.rgb * vec3(0.82, 0.76, 0.68), s.a), a);
-		nn = mix(nn, texture(pebble_n, p / 1.35).xy * 2.0 - 1.0, a);
+		nn = mix(nn, nor(2.0, u, dx / 1.35, dy / 1.35), a);
 	}
-	vec3 n = flat_bump(normalize(wn), nn);
-	// 깎인 비탈은 옆에서 본 흙으로 덮는다 (위에서 내려 입힌 무늬는 길게 늘어진다)
+	// 드러난 암반
+	float slab = 0.0;
+	if (c2.z > 0.02) {
+		vec2 u = p / 2.3, v = (R * p) / 7.1;
+		vec4 s = col(5.0, u, dx / 2.3, dy / 2.3);
+		float big = dot(col(5.0, v, (R * dx) / 7.1, (R * dy) / 7.1).rgb, vec3(0.3333));
+		slab = smoothstep(-0.10, 0.10, c2.z * 1.25 - 0.55 + (m2.g - 0.5) * 0.5 + (m1.b - 0.5) * 0.3);
+		c = mix(c, vec4(s.rgb * vec3(0.88, 0.85, 0.79) * (0.45 + big * 1.15) * mix(0.72, 1.05, m2.b), 0.6), slab);
+		nn = mix(nn, nor(5.0, u, dx / 2.3, dy / 2.3) * 0.9, slab);
+	}
+	vec3 gn = normalize(wn), n = normalize(gn + vec3(nn.x, 0.0, -nn.y));
+	// 깎인 비탈은 옆에서 본 무늬로 덮는다 (위에서 내려 입힌 무늬는 길게 늘어진다)
 	float st = smoothstep(0.86, 0.74, wn.y + (m2.b - 0.5) * 0.08);
 	if (st > 0.01) {
-		vec2 q = (abs(wn.x) > abs(wn.z) ? wp.zy : wp.xy) / 1.5;
-		vec4 s = texture(soil_a, q);
-		vec2 b = texture(soil_n, q).xy * 2.0 - 1.0;
-		c = mix(c, vec4(s.rgb * vec3(0.84, 0.72, 0.58) * mix(0.62, 1.05, m2.g), s.a), st);
-		n = normalize(mix(n, normalize(normalize(wn) + (abs(wn.x) > abs(wn.z) ? vec3(0.0, b.y, b.x) : vec3(b.x, b.y, 0.0)) * 0.9), st));
+		bool ex = abs(wn.x) > abs(wn.z);
+		vec2 q = (ex ? wp.zy : wp.xy) / 1.5, qx = dFdx(ex ? wp.zy : wp.xy) / 1.5, qy = dFdy(ex ? wp.zy : wp.xy) / 1.5;
+		float hard = step(0.5, slab);
+		vec4 s = col(mix(1.0, 5.0, hard), q, qx, qy);
+		vec2 b = nor(mix(1.0, 5.0, hard), q, qx, qy);
+		c = mix(c, vec4(s.rgb * mix(vec3(0.84, 0.72, 0.58), vec3(0.62, 0.60, 0.56), hard) * mix(0.62, 1.05, m2.g), s.a), st);
+		n = normalize(mix(n, normalize(gn + (ex ? vec3(0.0, b.y, b.x) : vec3(b.x, b.y, 0.0)) * 0.9), st));
 	}
 	// 이끼와 물기
 	float moss = COLOR.a * smoothstep(0.35, 0.75, m2.b + n.y * 0.25 - 0.1);
-	c.rgb = mix(c.rgb, c.rgb * vec3(0.75, 1.05, 0.42), moss * 0.7);
+	if (moss > 0.02) {
+		vec4 s = col(7.0, u1, d1x, d1y);
+		float a = smoothstep(0.30, 0.62, moss + (s.a - c.a) * 0.30);
+		c.rgb = mix(c.rgb, c.rgb * vec3(0.75, 1.05, 0.42), moss * 0.6);
+		c.rgb = mix(c.rgb, s.rgb * vec3(1.05, 1.0, 0.70) * mix(0.55, 1.0, m1.b), a * 0.85);
+		n = normalize(mix(n, normalize(gn + vec3(nor(7.0, u1, d1x, d1y) * vec2(1.0, -1.0), 0.0).xzy), a * 0.85));
+	}
 	float wet = COLOR.b;
 	c.rgb *= mix(1.0, 0.42, wet);
 
 	vec3 L = light_at(p);
 	vec3 v = normalize(CAMERA_POSITION_WORLD - wp);
-	vec3 col = lit(c.rgb, n, L.r, L.g);
+	vec3 o = lit(c.rgb, n, L.r, L.g);
 	if (wet > 0.02) {
 		float f = 0.03 + 0.45 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
 		vec3 h = normalize(v + g_sun_dir);
-		col += wet * (g_fog * f * L.g + g_sun * L.r * pow(max(dot(n, h), 0.0), 60.0) * 0.35);
+		o += wet * (g_fog * f * L.g + g_sun * L.r * pow(max(dot(n, h), 0.0), 60.0) * 0.35);
 	}
-	ALBEDO = fogged(col, wp, CAMERA_POSITION_WORLD);
+	ALBEDO = fogged(o, wp, CAMERA_POSITION_WORLD);
 }

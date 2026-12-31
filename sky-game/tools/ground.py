@@ -144,7 +144,7 @@ def strips():
     wide = hw + .30; X = P[:, None, 0] + R[:, None, 0] * us * wide[:, None]; Z = P[:, None, 1] + R[:, None, 1] * us * wide[:, None]; y, o = W.height(X.ravel(), Z.ravel(), True); y = y.reshape(X.shape); py = W.path_y(S)[:, None]; au = np.abs(us)[None] * wide[:, None]
     Y = W.tread(S)[:, None] + .016 * gnoise(X, Z, .50, 11) + .008 * gnoise(X, Z, .18, 12); st = W.stepped(S)[:, None]; Y = np.where(st, Y, Y + .035 * gnoise(X, Z, 1.6, 13) - .045 * smooth(1, .2, au / hw[:, None]))
     k = smooth(hw[:, None] - .12, hw[:, None] + .28, au); Y = Y * (1 - k) + (y - .035) * k
-    br = smooth(W.BROOK.at("w", o["tb"]) + 1.1, W.BROOK.at("w", o["tb"]) + .5, o["db"]).reshape(X.shape); br = np.maximum(br, (smooth(.60, .3, o["dt"]) * smooth(0, 5, o["tt"])).reshape(X.shape)); Y = Y - .30 * br      # 물을 건너는 자리에서는 띠를 가라앉힌다
+    br = smooth(W.BROOK.at("w", o["tb"]) + 1.1, W.BROOK.at("w", o["tb"]) + .5, o["db"]).reshape(X.shape); br = np.maximum(br, (smooth(.60, .3, o["dt"]) * smooth(0, 5, o["tt"])).reshape(X.shape)); Y = Y * (1 - br) + (y - .14) * br      # 물을 건너는 자리에서는 띠를 땅 밑으로 가라앉힌다
     f1 = o["first"].reshape(X.shape); V = np.stack([X, Y, Z], -1); nz = gnoise(X, Z, .95, 13) + .7 * gnoise(X, Z, .34, 14); e = np.abs(us)[None]; soil = np.clip(1.02 - .55 * smooth(.35, 1.0, nz * .5 + .45 * e ** 3 + .28), 0, 1)
     zero = np.zeros(X.size); N0 = np.tile([0., 1, 0], (X.size, 1)); C, D = cover(X.ravel(), Z.ravel(), Y.ravel(), N0, o); C = C.reshape(*X.shape, 4); D = D.reshape(*X.shape, 4); t = (smooth(hw[:, None] + .15, hw[:, None] - .1, au))[..., None]; C[..., 0] = C[..., 0] * (1 - t[..., 0]) + soil * t[..., 0]; sg = W.seg_of(S); mo = smooth(24, 32, mr); C[..., 0] *= (.5 + .5 * mo)[:, None]; D[..., 2] *= np.where(st, .25, 1)
     for g in range(1, 17):

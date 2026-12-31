@@ -1,19 +1,17 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://mountain/shaders/bark.gdshader" id="1_awpvo"]
-[ext_resource type="Texture2D" path="res://mountain/tex/oak_a.png" id="2_qlam7"]
-[ext_resource type="Texture2D" path="res://mountain/tex/oak_n.png" id="3_3dptq"]
-[ext_resource type="Texture2D" path="res://mountain/tex/light_far.png" id="4_0lrj3"]
-[ext_resource type="Texture2D" path="res://mountain/tex/light_near.png" id="5_brd8g"]
-[ext_resource type="Texture2D" path="res://mountain/tex/masks.png" id="6_6fnm3"]
+[ext_resource type="Shader" path="res://mountain/shaders/bark.gdshader" id="1_ia40x"]
+[ext_resource type="Texture2D" path="res://mountain/tex/oak_a.png" id="2_awpvo"]
+[ext_resource type="Texture2D" path="res://mountain/tex/oak_n.png" id="3_qlam7"]
+[ext_resource type="Texture2D" path="res://mountain/tex/map_b.png" id="4_3dptq"]
+[ext_resource type="Texture2D" path="res://mountain/tex/masks.png" id="5_0lrj3"]
 
 [resource]
 render_priority = 0
-shader = ExtResource("1_awpvo")
-shader_parameter/light_near = ExtResource("5_brd8g")
-shader_parameter/light_far = ExtResource("4_0lrj3")
-shader_parameter/bark_a = ExtResource("2_qlam7")
-shader_parameter/bark_n = ExtResource("3_3dptq")
-shader_parameter/masks = ExtResource("6_6fnm3")
+shader = ExtResource("1_ia40x")
+shader_parameter/map_b = ExtResource("4_3dptq")
+shader_parameter/bark_a = ExtResource("2_awpvo")
+shader_parameter/bark_n = ExtResource("3_qlam7")
+shader_parameter/masks = ExtResource("5_0lrj3")
 shader_parameter/pine = 0.0
 shader_parameter/stretch = 0.5

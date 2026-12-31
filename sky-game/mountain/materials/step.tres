@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://mountain/shaders/step.gdshader" id="1_vtsv3"]
+[ext_resource type="Texture2D" path="res://mountain/tex/map_b.png" id="2_gpq0k"]
+[ext_resource type="Texture2D" path="res://mountain/tex/masks.png" id="3_iadrb"]
+[ext_resource type="Texture2D" path="res://mountain/tex/oak_a.png" id="4_iv4mt"]
+[ext_resource type="Texture2D" path="res://mountain/tex/oak_n.png" id="5_ivqcj"]
+[ext_resource type="Texture2D" path="res://mountain/tex/rock_a.png" id="6_eaf8i"]
+[ext_resource type="Texture2D" path="res://mountain/tex/rock_n.png" id="7_y815g"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_vtsv3")
+shader_parameter/map_b = ExtResource("2_gpq0k")
+shader_parameter/kind = 0
+shader_parameter/rock_a = ExtResource("6_eaf8i")
+shader_parameter/rock_n = ExtResource("7_y815g")
+shader_parameter/oak_a = ExtResource("4_iv4mt")
+shader_parameter/oak_n = ExtResource("5_ivqcj")
+shader_parameter/masks = ExtResource("3_iadrb")

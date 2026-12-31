@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Material" path="res://mountain/materials/bloom_edge.tres" id="1_2pgye"]
+[ext_resource type="Shader" path="res://mountain/shaders/card.gdshader" id="2_68i02"]
+[ext_resource type="Texture2D" path="res://mountain/tex/map_b.png" id="3_i3h8h"]
+[ext_resource type="Texture2D" path="res://mountain/tex/bloom_a.png" id="4_i05wm"]
+
+[resource]
+render_priority = 0
+next_pass = ExtResource("1_2pgye")
+shader = ExtResource("2_68i02")
+shader_parameter/map_b = ExtResource("3_i3h8h")
+shader_parameter/tex = ExtResource("4_i05wm")
+shader_parameter/cut = 0.45
+shader_parameter/through = 0.45
+shader_parameter/fallen = 0.0
+shader_parameter/fade_from = 1000.0
+shader_parameter/fade_to = 1001.0
+shader_parameter/sway = 0.001
+shader_parameter/bud = 0.0
+shader_parameter/ground = 0.0
+shader_parameter/tint = Vector3(1, 1, 1)

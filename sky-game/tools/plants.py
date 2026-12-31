@@ -368,9 +368,10 @@ def sprout(seed, n=5, R=.13):
     return M
 
 
-def grass(seed, n=30, L=.40, w=.0024, droop=1.0, plume=False, green=0.0):
+def grass(seed, n=30, L=.40, w=.0024, droop=1.0, plume=False, green=0.0, lod=0):
     """풀 한 포기. green 은 새 풀의 비율, plume 이면 억새."""
     r = np.random.default_rng(seed); M = Mesh()
+    if lod: n, w = max(6, round(n * .36)), w * 2.1
     for i in range(n):
         a = r.uniform(0, 6.28); o = np.array([np.cos(a), 0, np.sin(a)]); l = L * r.uniform(.55, 1.15); k = r.uniform(.15, .75)
         d = unit(UP + o * k); p = o * r.uniform(0, .05) * (1 + 2 * plume) + np.array([0, -.03, 0]); pts = [p]; m = 3
@@ -378,12 +379,13 @@ def grass(seed, n=30, L=.40, w=.0024, droop=1.0, plume=False, green=0.0):
             d = unit(d - UP * droop * r.uniform(.10, .30) * (j + .5) / m * 1.8 + o * .06); pts.append(pts[-1] + d * l / m)
         base = np.array([.430, .335, .190]) * r.uniform(.6, 1.15) * np.array([1, r.uniform(.92, 1.06), r.uniform(.8, 1.1)])
         if r.random() < green: base = np.array([.150, .245, .055]) * r.uniform(.7, 1.3) * np.array([r.uniform(.8, 1.35), 1, r.uniform(.8, 1.1)])
-        M.ribbon(np.array(pts), w * r.uniform(.7, 1.2), .0006, base * .55, base * 1.15, 2.2)
+        M.ribbon(np.array(pts)[[0, 2, 3] if lod else slice(None)], w * r.uniform(.7, 1.2), .0006 * (1 + lod), base * (.55 if not lod else .75), base * 1.15, 2.2)
     if plume:
         for i in range(5):
+            if lod and i > 3: break
             a = r.uniform(0, 6.28); o = np.array([np.cos(a), 0, np.sin(a)]); q = walk(r, o * .04, UP + o * r.uniform(.05, .22), L * r.uniform(1.25, 1.6), 6, .03, 0)
             M.ribbon(q, .0026, .0014, (.30, .22, .13)); tip = q[-1]; dd = unit(q[-1] - q[-2])
-            for j in range(9):
+            for j in range(4 if lod else 9):
                 p = tip - dd * r.uniform(0, .13); M.ribbon(walk(r, p, around(dd, r.uniform(.15, .5), r.uniform(0, 6.28)), r.uniform(.12, .20), 3, .05, -.10), .0030, .0010, (.46, .39, .31), (.55, .49, .42))
     return M
 
@@ -516,6 +518,9 @@ SMALL = {
     "grass0": lambda: grass(1, green=.45), "grass1": lambda: grass(2, 22, .56, .0026, 1.2, green=.25), "grass2": lambda: grass(3, 34, .26, .0021, .8, green=.85),
     "turf0": lambda: grass(11, 30, .17, .0022, .9, green=.9), "turf1": lambda: grass(12, 26, .24, .0023, 1.0, green=.7), "turf2": lambda: grass(13, 34, .12, .0020, .8, green=.95),
     "reed0": lambda: grass(5, 24, .95, .0036, .8, True, .12), "reed1": lambda: grass(6, 18, .80, .0034, .9, True, .2),
+    "grassfar0": lambda: grass(1, green=.45, lod=1), "grassfar1": lambda: grass(2, 22, .56, .0026, 1.2, green=.25, lod=1), "grassfar2": lambda: grass(3, 34, .26, .0021, .8, green=.85, lod=1),
+    "turffar0": lambda: grass(11, 30, .17, .0022, .9, green=.9, lod=1), "turffar1": lambda: grass(12, 26, .24, .0023, 1.0, green=.7, lod=1), "turffar2": lambda: grass(13, 34, .12, .0020, .8, green=.95, lod=1),
+    "reedfar0": lambda: grass(5, 24, .95, .0036, .8, True, .12, 1), "reedfar1": lambda: grass(6, 18, .80, .0034, .9, True, .2, 1),
     "fern0": lambda: fern(1), "fern1": lambda: fern(2, 6, .44), "sprout0": lambda: sprout(1), "sprout1": lambda: sprout(2, 4, .10),
     "violet0": lambda: flowers(1, "violet"), "gold0": lambda: flowers(2, "gold", 5), "erythro0": lambda: flowers(3, "erythro", 5, .20), "pulsa0": lambda: flowers(4, "pulsa", 2, .10), "star0": lambda: flowers(5, "star", 6, .14),
 }

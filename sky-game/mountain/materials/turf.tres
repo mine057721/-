@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://mountain/shaders/ribbon.gdshader" id="1_qb8ee"]
+[ext_resource type="Texture2D" path="res://mountain/tex/map_b.png" id="2_luqpd"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_qb8ee")
+shader_parameter/map_b = ExtResource("2_luqpd")
+shader_parameter/thick = 0.0
+shader_parameter/min_px = 1.1
+shader_parameter/fade_from = 24.48
+shader_parameter/fade_to = 32.98
+shader_parameter/sway = 0.05
+shader_parameter/soft = 0.6
+shader_parameter/ground = 1.0

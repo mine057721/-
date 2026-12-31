@@ -1,5 +1,5 @@
 extends Node3D
-## 산 한 구간. 낮과 밤을 바꾸고, 저수지에 비친 모습을 찍고, 느린 기기에서는 화면을 낮춘다.
+## 산 전체. 낮과 밤을 바꾸고, 지도에서 고른 자리로 옮겨 주고, 저수지에 비친 모습을 찍고, 느린 기기에서는 화면을 낮춘다.
 
 var day := {
 	sun = Color(1.0, 0.89, 0.72), sun_k = 1.8, sky = Color(0.46, 0.60, 0.86), sky_k = 1.5, gnd = Color(0.36, 0.29, 0.22), gnd_k = 1.1,
@@ -10,16 +10,20 @@ var dark := {
 
 @export var night := false: set = set_night
 @onready var walker: Walker = $Walker
+@onready var segments: Segments = $Segments
+@onready var scatter: Scatter = $Scatter
 @onready var env: Environment = $World.environment
 @onready var mirror_view: SubViewport = $Mirror
 @onready var mirror_cam: Camera3D = $Mirror/Camera
-@onready var lake: MeshInstance3D = $Water/lake
+@onready var lake: MeshInstance3D = $Far/water_lake
+@onready var veil: ColorRect = $UI/Veil
 var _t := 0.0
 var _mix := 0.0                    # 0 낮, 1 밤
 var _slow := 0.0
 var _fast := 0.0
 var _warm := 0.0
 var _best := 1.0                   # 3D 해상도의 윗선
+var _going := false                # 다른 자리로 옮기는 중
 
 
 func _ready() -> void:
@@ -38,9 +42,44 @@ func _ready() -> void:
 		var budget := 0.9e6 if DisplayServer.is_touchscreen_available() else 2.2e6
 		get_viewport().scaling_3d_scale = clampf(sqrt(budget / maxf(px.x * px.y, 1.0)), 0.4, 1.0)
 		_best = minf(get_viewport().scaling_3d_scale * 1.25, 1.0)
+	if walker.frozen: return                            # 사진 찍는 도구가 직접 다룬다
+	await go(0, false)
+	if OS.has_feature("web"):
 		for i in 3:
 			await RenderingServer.frame_post_draw
 		JavaScriptBridge.get_interface("window").onMountainReady()      # 시작 화면을 걷는다 (web/index.html)
+
+
+## 열여섯 자리 가운데 하나로 옮긴다. 그 둘레의 땅과 그늘이 다 올라올 때까지 화면을 가려 둔다
+func go(i: int, fade := true) -> void:
+	if _going:
+		return
+	_going = true
+	walker.frozen = true
+	veil.visible = true
+	veil.color.a = 1.0
+	if fade:
+		veil.color.a = 0.0
+		var tw := create_tween()
+		tw.tween_property(veil, "color:a", 1.0, 0.25)
+		await tw.finished
+	var w := segments.world
+	var v := w.spots[i]
+	var p := w.path[w.spot_at[i]]
+	walker.position = p                               # 땅이 올라오기 전에는 길의 높이에 둔다
+	while not segments.hurry(p):
+		await get_tree().process_frame
+	walker.stand(v.x, v.y, v.z, v.w)
+	scatter.refresh(walker.cam, true)
+	walker.frozen = false
+	_going = false
+	if fade:
+		await get_tree().process_frame
+		var tw := create_tween()
+		tw.tween_property(veil, "color:a", 0.0, 0.5)
+		await tw.finished
+	if not _going:
+		veil.visible = false
 
 
 func set_night(v: bool) -> void:
@@ -104,8 +143,8 @@ func _adapt(dt: float) -> void:
 		_slow = 0.0
 		if vp.scaling_3d_scale > 0.42:
 			vp.scaling_3d_scale = maxf(vp.scaling_3d_scale * 0.86, 0.38)
-		elif $Scatter.quality > 0.65:
-			$Scatter.quality -= 0.15
+		elif scatter.quality > 0.65:
+			scatter.quality -= 0.15
 	elif _fast > 6.0 and vp.scaling_3d_scale < _best:
 		_fast = 0.0
 		vp.scaling_3d_scale = minf(vp.scaling_3d_scale * 1.1, _best)

@@ -1,13 +1,15 @@
 [gd_resource type="ShaderMaterial" format=3]
 
 [ext_resource type="Shader" path="res://mountain/shaders/hills.gdshader" id="1_22gda"]
-[ext_resource type="Texture2D" path="res://mountain/tex/light_far.png" id="2_ohnog"]
-[ext_resource type="Texture2D" path="res://mountain/tex/light_near.png" id="3_sik3r"]
+[ext_resource type="Texture2D" path="res://mountain/tex/map_a.png" id="2_ohnog"]
+[ext_resource type="Texture2D" path="res://mountain/tex/map_b.png" id="3_sik3r"]
 [ext_resource type="Texture2D" path="res://mountain/tex/masks.png" id="4_cwc4r"]
 
 [resource]
 render_priority = 0
 shader = ExtResource("1_22gda")
-shader_parameter/light_near = ExtResource("3_sik3r")
-shader_parameter/light_far = ExtResource("2_ohnog")
+shader_parameter/map_b = ExtResource("3_sik3r")
+shader_parameter/map_a = ExtResource("2_ohnog")
 shader_parameter/masks = ExtResource("4_cwc4r")
+shader_parameter/lift_from = 150.0
+shader_parameter/lift_to = 300.0

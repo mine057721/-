@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Material" path="res://mountain/materials/fir_edge.tres" id="1_neixb"]
+[ext_resource type="Shader" path="res://mountain/shaders/card.gdshader" id="2_03cxv"]
+[ext_resource type="Texture2D" path="res://mountain/tex/map_b.png" id="3_fif1l"]
+[ext_resource type="Texture2D" path="res://mountain/tex/fir_a.png" id="4_hrb4s"]
+
+[resource]
+render_priority = 0
+next_pass = ExtResource("1_neixb")
+shader = ExtResource("2_03cxv")
+shader_parameter/map_b = ExtResource("3_fif1l")
+shader_parameter/tex = ExtResource("4_hrb4s")
+shader_parameter/cut = 0.55
+shader_parameter/through = 0.16
+shader_parameter/fallen = 0.0
+shader_parameter/fade_from = 1000.0
+shader_parameter/fade_to = 1001.0
+shader_parameter/sway = 0.0004
+shader_parameter/bud = 0.0
+shader_parameter/ground = 0.0
+shader_parameter/tint = Vector3(1, 1, 1)

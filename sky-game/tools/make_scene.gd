@@ -1,57 +1,41 @@
 extends SceneTree
 ## geo.bin 을 읽어 메시, 재질, 장면 파일을 만든다.
-## 실행: xvfb-run godot --path sky-game --rendering-driver opengl3 --script res://tools/make_scene.gd -- <geo 폴더>
+## 실행: xvfb-run godot --path sky-game --rendering-driver opengl3 --script res://tools/make_scene.gd -- <geo.bin 이 있는 폴더> [plants world segs scene 가운데 만들 것만]
 
 const OUT := "res://mountain/"
-var blob: PackedByteArray
+var bin: FileAccess
 var idx: Dictionary
 var tex := {}
 var mats := {}
+var lit: Array[ShaderMaterial] = []               # 그늘 조각을 읽는 재질들
 
 
-func fl(r: Array) -> PackedFloat32Array:
-	return blob.slice(int(r[0]), int(r[0] + r[1])).to_float32_array()
+func by(r: Array) -> PackedByteArray:
+	bin.seek(int(r[0]))
+	return bin.get_buffer(int(r[1]))
 
 
-func v3(r: Array) -> PackedVector3Array:
-	var f := fl(r)
-	var o := PackedVector3Array()
-	o.resize(f.size() / 3)
-	for i in o.size(): o[i] = Vector3(f[i * 3], f[i * 3 + 1], f[i * 3 + 2])
-	return o
+func surface(out: ArrayMesh, p: Dictionary, m: Material) -> void:
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = by(p.v).to_vector3_array()
+	a[Mesh.ARRAY_NORMAL] = by(p.n).to_vector3_array()
+	a[Mesh.ARRAY_INDEX] = by(p.i).to_int32_array()
+	if p.has("uv"): a[Mesh.ARRAY_TEX_UV] = by(p.uv).to_vector2_array()
+	if p.has("uv2"): a[Mesh.ARRAY_TEX_UV2] = by(p.uv2).to_vector2_array()
+	if p.has("c"): a[Mesh.ARRAY_COLOR] = by(p.c).to_color_array()
+	var flag := Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES
+	if p.has("tail"):
+		a[Mesh.ARRAY_CUSTOM0] = by(p.tail).to_float32_array()
+		flag |= Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, flag)
+	out.surface_set_material(out.get_surface_count() - 1, m)
 
 
-func v2(r: Array) -> PackedVector2Array:
-	var f := fl(r)
-	var o := PackedVector2Array()
-	o.resize(f.size() / 2)
-	for i in o.size(): o[i] = Vector2(f[i * 2], f[i * 2 + 1])
-	return o
-
-
-func col(r: Array) -> PackedColorArray:
-	var f := fl(r)
-	var o := PackedColorArray()
-	o.resize(f.size() / 4)
-	for i in o.size(): o[i] = Color(f[i * 4], f[i * 4 + 1], f[i * 4 + 2], f[i * 4 + 3])
-	return o
-
-
-func mesh(parts: Dictionary, m: Dictionary) -> ArrayMesh:
-	var out := ArrayMesh.new()
-	for k: String in parts:
-		var p: Dictionary = parts[k]
-		var a := []
-		a.resize(Mesh.ARRAY_MAX)
-		a[Mesh.ARRAY_VERTEX] = v3(p.v)
-		a[Mesh.ARRAY_NORMAL] = v3(p.n)
-		a[Mesh.ARRAY_TEX_UV] = v2(p.uv)
-		a[Mesh.ARRAY_COLOR] = col(p.c)
-		a[Mesh.ARRAY_INDEX] = blob.slice(int(p.i[0]), int(p.i[0] + p.i[1])).to_int32_array()
-		if p.has("uv2"): a[Mesh.ARRAY_TEX_UV2] = v2(p.uv2)
-		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
-		out.surface_set_material(out.get_surface_count() - 1, m[k])
-	return out
+func keep(r: Resource, path: String) -> Resource:
+	var e := ResourceSaver.save(r, OUT + path, ResourceSaver.FLAG_COMPRESS)
+	if e != OK: push_error("저장 실패 " + path)
+	return load(OUT + path)
 
 
 func material(name: String, shader: String, params := {}, order := 0, next: Material = null) -> ShaderMaterial:
@@ -59,110 +43,207 @@ func material(name: String, shader: String, params := {}, order := 0, next: Mate
 	m.render_priority = order
 	m.next_pass = next
 	m.shader = load(OUT + "shaders/" + shader + ".gdshader")
+	var uses_light := false
 	for u in m.shader.get_shader_uniform_list():      # 이름이 같은 그림은 저절로 물린다
 		var n: String = u.name
 		if tex.has(n): m.set_shader_parameter(n, tex[n])
+		if n == "light_ix": uses_light = true
 	for k in params: m.set_shader_parameter(k, params[k])
 	var p := OUT + "materials/" + name + ".tres"
 	ResourceSaver.save(m, p)
 	mats[name] = load(p)
+	if uses_light: lit.append(mats[name])
 	return mats[name]
 
 
-func _init() -> void:
-	var geo: String = OS.get_cmdline_user_args()[0]
-	blob = FileAccess.get_file_as_bytes(geo + "/geo.bin")
-	idx = JSON.parse_string(FileAccess.get_file_as_string(geo + "/geo.json"))
-	for d in ["materials", "geo"]: DirAccess.make_dir_recursive_absolute(OUT + d)
-	for f in DirAccess.get_files_at(OUT + "tex"):
-		if f.ends_with(".png"): tex[f.get_basename()] = load(OUT + "tex/" + f)
+## 보이는 거리에 맞춰 서서히 사라지게
+func fade(k: String, from := 0.72) -> Dictionary:
+	return {fade_from = float(idx.world.reach[k]) * from, fade_to = float(idx.world.reach[k]) * 0.97}
+
+
+func materials() -> void:
 	material("ground", "ground")
 	material("wood", "wood", {tint = Color(1.16, 1.12, 1.05)})
 	material("log", "wood", {tint = Color(0.86, 0.74, 0.62), gray = 0.25})
+	material("step", "step", {kind = 0})
+	material("rope", "step", {kind = 1})
+	material("root", "step", {kind = 2})
+	material("rockface", "rockface")
+	material("stream", "stream", {}, -19)
+	material("pool", "stream", {speed = 0.16}, -19)
+	material("lake", "lake", {}, -20)
+	material("hills", "hills")
+	# 나무
 	material("oak", "bark", {bark_a = tex.oak_a, bark_n = tex.oak_n, pine = 0.0})
 	material("pine", "bark", {bark_a = tex.pine_a, bark_n = tex.pine_n, pine = 1.0})
 	material("twig", "ribbon", {thick = 0.0010, fade_from = 29.0, fade_to = 34.0})
-	material("grass", "ribbon", {fade_from = 19.0, fade_to = 26.0, sway = 0.05, soft = 0.6, ground = 1.0, min_px = 1.1})
-	material("reed", "ribbon", {fade_from = 38.0, fade_to = 48.0, sway = 0.035, soft = 0.6, ground = 1.0, min_px = 1.1})
-	material("shrub", "ribbon", {fade_from = 26.0, fade_to = 34.0, ground = 1.0, thick = 0.0008})
-	var np := {tex = tex.needles_a, cut = 0.60, through = 0.22, sway = 0.0006, tint = Vector3(1.12, 1.14, 1.26)}
-	material("needle_edge", "card_edge", np, 5)
-	material("needle", "card", np, 0, mats.needle_edge)
-	material("dry_leaf", "card", {tex = tex.leaves_a, cut = 0.45, through = 0.35, tint = Vector3(1.0, 0.90, 0.76), fade_from = 30.0, fade_to = 40.0})
-	material("fallen", "card", {tex = tex.leaves_a, cut = 0.45, through = 0.1, fallen = 1.0, tint = Vector3(1.15, 1.05, 0.92), fade_from = 9.0, fade_to = 13.0})
-	material("rock", "rock", {fade_from = 60.0, fade_to = 70.0})
-	material("stone", "rock", {fade_from = 18.0, fade_to = 24.0})
+	var pair := func(name: String, p: Dictionary) -> void:
+		material(name + "_edge", "card_edge", p, 5)
+		material(name, "card", p, 0, mats[name + "_edge"])
+	pair.call("needle", {tex = tex.needles_a, cut = 0.60, through = 0.22, sway = 0.0006, tint = Vector3(1.12, 1.14, 1.26)})
+	pair.call("fir", {tex = tex.fir_a, cut = 0.55, through = 0.16, sway = 0.0004})
+	pair.call("young", {tex = tex.young_a, cut = 0.45, through = 0.55, sway = 0.0010, bud = 1.0})
+	pair.call("bloom", {tex = tex.bloom_a, cut = 0.45, through = 0.45, sway = 0.0010})
+	# 덤불과 풀, 꽃
+	var i := idx.world.reach as Dictionary
+	for k: String in ["grass", "turf", "reed"]: material(k, "ribbon", fade(k).merged({sway = 0.035 if k == "reed" else 0.05, soft = 0.6, ground = 1.0, min_px = 1.1}))
+	material("shrub", "ribbon", fade("shrub").merged({ground = 1.0, thick = 0.0008}))
+	material("bush", "ribbon", fade("azalea", 0.80).merged({ground = 1.0, thick = 0.0006}))
+	material("stem", "ribbon", fade("gold").merged({ground = 1.0, soft = 0.5, sway = 0.05}))
+	material("frond", "ribbon", fade("fern").merged({ground = 1.0, soft = 0.5}))
+	material("shrub_leaf", "card", fade("shrub").merged({tex = tex.young_a, cut = 0.45, through = 0.55, bud = 1.0, ground = 1.0}))
+	material("bush_flower", "card", fade("azalea", 0.80).merged({tex = tex.bloom_a, cut = 0.45, through = 0.55, ground = 1.0, sway = 0.004}))
+	material("flower", "card", fade("gold").merged({tex = tex.bloom_a, cut = 0.45, through = 0.50, ground = 1.0, sway = 0.05}))
+	material("fern_leaf", "card", fade("fern").merged({tex = tex.bloom_a, cut = 0.45, through = 0.50, ground = 1.0}))
+	material("fallen", "card", fade("leaf").merged({tex = tex.leaves_a, cut = 0.45, through = 0.1, fallen = 1.0, tint = Vector3(1.15, 1.05, 0.92)}))
+	material("rock", "rock", fade("rock", 0.85))
+	material("block", "rock", fade("block", 0.85))
+	material("stone", "rock", fade("stone", 0.75))
+	# 먼 숲
 	var sz := PackedVector2Array()
-	for s in idx.tree_size: sz.append(Vector2(s[0], s[1]))
-	material("far_tree", "far_tree", {size = sz, near_from = 27.0, near_to = 34.0}, -10)
+	for s in idx.world.tree_size: sz.append(Vector2(s[0], s[1]))
+	material("far_tree", "far_tree", {size = sz}, -10)
 	material("far_tree_mirror", "far_tree", {size = sz, near_from = -2.0, near_to = -1.0}, -10)
-	material("hills", "hills")
-	material("stream", "stream", {}, -19)
-	material("pool", "stream", {speed = 0.16, }, -19)
-	material("lake", "lake", {}, -20)
+	material("clump", "clump", {}, -12)
 
+
+## 식물 이름 -> 면(t 줄기나 돌, r 띠, k 잎과 꽃)마다의 재질
+func dress(k: String) -> Dictionary:
+	var b := k.split("_")[0].rstrip("0123456789")
+	match b:
+		"oak", "dwarf": return {t = "oak", r = "twig", k = "young"}
+		"pine", "rpine": return {t = "pine", r = "twig", k = "needle"}
+		"fir": return {t = "oak", r = "twig", k = "fir"}
+		"cherry": return {t = "oak", r = "twig", k = "bloom"}
+		"snag": return {t = "oak", r = "twig"}
+		"sapling", "shrub": return {t = "oak", r = "shrub", k = "shrub_leaf"}
+		"branch", "deadfall": return {t = "oak", r = "shrub"}
+		"azalea", "azfar", "spice", "spirea": return {r = "bush", k = "bush_flower"}
+		"grass", "grassfar": return {r = "grass"}
+		"turf", "turffar": return {r = "turf"}
+		"reed", "reedfar": return {r = "reed"}
+		"fern": return {r = "frond", k = "fern_leaf"}
+		"rock", "rockfar": return {t = "rock"}
+		"block": return {t = "block"}
+		"stone": return {t = "stone"}
+		"leaf": return {k = "fallen"}
+	return {r = "stem", k = "flower"}                 # 작은 꽃과 새싹
+
+
+func _init() -> void:
+	var args := OS.get_cmdline_user_args()
+	var geo: String = args[0]
+	var only := args.slice(1)
+	var want := func(k: String) -> bool: return only.is_empty() or only.has(k)
+	bin = FileAccess.open(geo + "/geo.bin", FileAccess.READ)
+	idx = JSON.parse_string(FileAccess.get_file_as_string(geo + "/geo.json"))
+	for d in ["materials", "plants", "world", "seg"]: DirAccess.make_dir_recursive_absolute(OUT + d)
+	for f in DirAccess.get_files_at(OUT + "tex"):
+		if f.ends_with(".png"): tex[f.get_basename()] = load(OUT + "tex/" + f)
+	materials()
+
+	var lib := {}
+	for k: String in idx.plants:
+		if want.call("plants"):
+			var m := ArrayMesh.new()
+			var d := dress(k)
+			for s: String in idx.plants[k]: surface(m, idx.plants[k][s], mats[d[s]])
+			keep(m, "plants/" + k + ".res")
+		lib[k] = load(OUT + "plants/" + k + ".res")
+
+	var w: Dictionary = idx.world
+	if want.call("world"):
+		for k: String in w.meshes:
+			var m := ArrayMesh.new()
+			surface(m, w.meshes[k], mats.lake if k == "water_lake" else mats.hills)
+			keep(m, "world/" + k + ".res")
+		var d := WorldData.new()
+		d.small_names = PackedStringArray(w.small_names)
+		d.small_reach = PackedFloat32Array(w.small_reach)
+		d.small_simple = PackedStringArray(w.small_simple)
+		d.small_simple_at = PackedFloat32Array(w.small_simple_at)
+		d.tree_names = PackedStringArray(w.tree_names)
+		d.far = by(w.far).to_float32_array()
+		d.far_cells = by(w.far_cells).to_int32_array()
+		d.far_blocks = by(w.far_blocks).to_int32_array()
+		d.clumps = by(w.clumps).to_float32_array()
+		d.clump_cells = by(w.clump_cells).to_int32_array()
+		d.path = by(w.path).to_vector3_array()
+		d.bounds = PackedInt32Array(w.bounds)
+		d.spot_at = PackedInt32Array(w.spot_at)
+		for s: Array in w.spots: d.spots.append(Vector4(s[0], s[1], s[2], s[3]))
+		keep(d, "world/world.res")
+
+	if want.call("segs"):
+		for g: String in idx.segs:
+			var q: Dictionary = idx.segs[g]
+			var dir := "seg/%02d/" % int(g)
+			DirAccess.make_dir_recursive_absolute(OUT + dir)
+			for f in DirAccess.get_files_at(OUT + dir):
+				if f.ends_with(".res"): DirAccess.remove_absolute(OUT + dir + f)
+			var d := SegmentData.new()
+			for k: String in q.meshes:
+				var m := ArrayMesh.new()
+				surface(m, q.meshes[k].s, mats[q.meshes[k].mat])
+				keep(m, dir + k + ".res")
+				d.meshes.append(k)
+			d.small = by(q.small).to_float32_array()
+			d.small_groups = by(q.small_groups).to_int32_array()
+			d.trees = by(q.trees).to_float32_array()
+			d.tree_groups = by(q.tree_groups).to_int32_array()
+			d.walk_at = by(q.walk_at).to_int32_array()
+			d.walk_base = by(q.walk_base).to_float32_array()
+			d.walk_h = by(q.walk_h)
+			d.walk_ok = by(q.walk_ok)
+			d.near = PackedInt32Array(q.near)
+			d.mid = PackedInt32Array(q.mid)
+			keep(d, dir + "data.res")
+
+	if want.call("scene"): scene(lib)
+	quit()
+
+
+func scene(lib: Dictionary) -> void:
 	var root := Node3D.new()
 	root.name = "Mountain"
 	root.set_script(load(OUT + "mountain.gd"))
-	var groups := {}
-	for g in ["Terrain", "Path", "Water", "Mirrored"]:
-		var n := Node3D.new()
-		n.name = g
-		add(root, root, n)
-		groups[g] = n
-	var lib := {}
-	for k: String in idx.meshes:
-		var ma := {}
-		var into := ""
-		if k.begins_with("terrain"): ma = {m = mats.ground}; into = "Terrain"
-		elif k.begins_with("wood_b"): ma = {m = mats.wood}; into = "Path"
-		elif k.begins_with("wood_l"): ma = {m = mats.log}; into = "Path"
-		elif k == "water_stream": ma = {m = mats.stream}; into = "Water"
-		elif k == "water_pool": ma = {m = mats.pool}; into = "Water"
-		elif k == "water_lake": ma = {m = mats.lake}; into = "Water"
-		elif k == "hills": ma = {m = mats.hills}; into = "Terrain"
-		elif k == "mirror_ground": ma = {m = mats.hills}; into = "Mirrored"
-		elif k.begins_with("oak"): ma = {t = mats.oak, r = mats.twig}
-		elif k.begins_with("pine"): ma = {t = mats.pine, r = mats.twig, k = mats.needle}
-		elif k.begins_with("sapling"): ma = {t = mats.oak, r = mats.shrub, k = mats.dry_leaf}
-		elif k.begins_with("shrub") or k.begins_with("branch"): ma = {r = mats.shrub}
-		elif k.begins_with("deadfall"): ma = {t = mats.oak, r = mats.shrub}
-		elif k.begins_with("grass"): ma = {r = mats.grass}
-		elif k.begins_with("reed"): ma = {r = mats.reed}
-		elif k.begins_with("rock"): ma = {t = mats.rock}
-		elif k.begins_with("stone"): ma = {t = mats.stone}
-		elif k.begins_with("leaf"): ma = {k = mats.fallen}
-		var path := OUT + "geo/" + k + ".res"
-		ResourceSaver.save(mesh(idx.meshes[k], ma), path, ResourceSaver.FLAG_COMPRESS)
-		var r: Mesh = load(path)
-		if into == "":
-			lib[k] = r
-			continue
-		var n := MeshInstance3D.new()
-		n.name = k.trim_prefix("terrain_").trim_prefix("water_")
-		n.mesh = r
-		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if into == "Mirrored": n.layers = 2
-		if k == "hills": n.layers = 3
-		if into == "Water": n.material_override = ma.m
-		add(root, groups[into], n)
+	var world: WorldData = load(OUT + "world/world.res")
 
-	var data := ScatterData.new()
-	data.names = PackedStringArray(idx.names)
-	for k: String in idx.data:
-		var r: Array = idx.data[k]
-		if k == "walk_ok": data.walk_ok = blob.slice(int(r[0]), int(r[0] + r[1]))
-		elif k.ends_with("_groups"): data.set(k, blob.slice(int(r[0]), int(r[0] + r[1])).to_int32_array())
-		else: data.set(k, fl(r))
-	data.walk_rect = PackedFloat32Array(idx.walk_rect)
-	ResourceSaver.save(data, OUT + "geo/scatter.res", ResourceSaver.FLAG_COMPRESS)
+	var far := Node3D.new()
+	far.name = "Far"
+	add(root, root, far)
+	var coarse := Node3D.new()
+	coarse.name = "Coarse"
+	add(root, root, coarse)
+	for k: String in idx.world.meshes:
+		var n := MeshInstance3D.new()
+		n.name = k
+		n.mesh = load(OUT + "world/" + k + ".res")
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if k == "mirror_ground": n.layers = 2          # 저수지에 비칠 때만 보이는 층
+		elif k == "water_lake": n.material_override = mats.lake
+		else: n.layers = 3
+		add(root, coarse if k[0] == "c" else far, n)
+
+	var light := LightTiles.new()
+	light.name = "Light"
+	light.materials = lit
+	add(root, root, light)
 	var sc := Scatter.new()
 	sc.name = "Scatter"
-	sc.data = load(OUT + "geo/scatter.res")
+	sc.world = world
 	sc.meshes = lib
 	sc.far_material = mats.far_tree
 	sc.mirror_material = mats.far_tree_mirror
+	sc.clump_material = mats.clump
 	add(root, root, sc)
+	var sg := Segments.new()
+	sg.name = "Segments"
+	sg.world = world
+	sg.scatter = sc
+	sg.light = light
+	sg.coarse = coarse
+	add(root, root, sg)
 
 	var we := WorldEnvironment.new()
 	we.name = "World"
@@ -181,14 +262,15 @@ func _init() -> void:
 
 	var w := Walker.new()
 	w.name = "Walker"
-	w.position = Vector3(0, 0, 3)
+	w.position = world.path[world.spot_at[0]]
+	w.ground = sg
 	w.scatter = sc
 	add(root, root, w)
 	var cam := Camera3D.new()
 	cam.name = "Camera"
 	cam.fov = 62
-	cam.near = 0.08
-	cam.far = 1600
+	cam.near = 0.10
+	cam.far = 9500
 	cam.cull_mask = 1
 	cam.position.y = 1.58
 	add(root, w, cam)
@@ -201,13 +283,19 @@ func _init() -> void:
 	var mc := Camera3D.new()
 	mc.name = "Camera"
 	mc.near = 0.1
-	mc.far = 1600
+	mc.far = 9500
 	mc.cull_mask = 2
 	add(root, sv, mc)
 
 	var ui := CanvasLayer.new()
 	ui.name = "UI"
 	add(root, root, ui)
+	var veil := ColorRect.new()                       # 자리를 옮기는 동안 화면을 가린다
+	veil.name = "Veil"
+	veil.color = Color(0.02, 0.025, 0.03, 1.0)
+	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add(root, ui, veil)
 	var h := Control.new()
 	h.name = "Hud"
 	h.set_script(load(OUT + "hud.gd"))
@@ -219,7 +307,6 @@ func _init() -> void:
 
 	var ps := PackedScene.new()
 	print("pack ", ps.pack(root), " save ", ResourceSaver.save(ps, OUT + "mountain.tscn"))
-	quit()
 
 
 func add(root: Node, parent: Node, n: Node) -> void:

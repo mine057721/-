@@ -4,6 +4,7 @@ extends Node3D
 
 const NONE := -(1 << 40)          # 손가락 없음. 아이폰은 손가락 번호가 음수일 수도 있어서 -1 을 쓰지 않는다
 
+@export var ground: Segments
 @export var scatter: Scatter
 @export var walk_speed := 1.7
 @export var run_speed := 4.2
@@ -26,7 +27,16 @@ var _grabbed := 0                 # 마우스를 고정한 시각(ms)
 
 
 func _ready() -> void:
-	_y = scatter.data.height(position.x, position.z)
+	_y = position.y
+	_place(0.0)
+
+
+## 그 자리에 세운다
+func stand(x: float, z: float, to_yaw := yaw, to_pitch := 0.03) -> void:
+	position = Vector3(x, position.y, z)
+	yaw = to_yaw
+	pitch = to_pitch
+	_vel = Vector2.ZERO
 	_place(0.0)
 
 
@@ -116,13 +126,13 @@ func _process(dt: float) -> void:
 
 
 func _step(d: Vector2) -> void:
-	var data := scatter.data
 	# 비탈이 가파르면 느려진다
-	var up := (data.height(position.x + d.x * 8.0, position.z + d.y * 8.0) - data.height(position.x, position.z)) / maxf(d.length() * 8.0, 0.001)
+	var up := (ground.height(position.x + d.x * 8.0, position.z + d.y * 8.0) - ground.height(position.x, position.z)) / maxf(d.length() * 8.0, 0.001)
+	if is_nan(up): up = 0.0
 	d *= clampf(1.0 - maxf(up, 0.0) * 0.55, 0.45, 1.0)
 	for t in [d, Vector2(d.x, 0), Vector2(0, d.y)]:
 		var p := scatter.push_out(Vector2(position.x + t.x, position.z + t.y))
-		if data.can_stand(p.x, p.y):
+		if ground.can_stand(p.x, p.y):
 			_stride += Vector2(position.x, position.z).distance_to(p)
 			position.x = p.x
 			position.z = p.y
@@ -130,7 +140,8 @@ func _step(d: Vector2) -> void:
 
 
 func _place(dt: float) -> void:
-	var h := scatter.data.height(position.x, position.z)
+	var h := ground.height(position.x, position.z)
+	if is_nan(h): h = position.y                      # 땅이 아직 올라오지 않았다
 	_y = h if dt == 0.0 else lerpf(_y, h, 1.0 - exp(-dt * 12.0))
 	position.y = _y
 	var k := clampf(_vel.length() / walk_speed, 0.0, 1.3)

@@ -10,6 +10,11 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else "."
 def save(name, **k): np.savez(os.path.join(OUT, name + ".npz"), **{a: np.asarray(b, "i4" if a.endswith("i") else "f4") for a, b in k.items()})
 
 
+# 지도에서 누르면 서는 자리: (길 위의 거리, 오른쪽으로, 바라볼 곳 = 길 위의 거리나 (x, z), 고개)
+SPOTS = [(-3, 0, 10, .03), (W.S2 + 14, 0, W.S2 + 40, .06), (W.S3 + 16, 0, W.S3 + 42, .06), (W.S4 + 34, 0, W.S4 + 62, .05), (W.CAVE_S - 6.5, .1, tuple(W.CAVE_M + W.CAVE_IN * 3), .04), (W.S6 + 92, 0, W.S6 + 116, .0), (W.S7 + 128, 0, W.S7 + 150, .22), (W.S8 + 38, 0, W.S8 + 60, .16),
+         (W.S9 + 62, 0, W.S9 + 100, .02), (W.S10 + 96, 0, W.S10 + 130, .02), (W.S11 + 90, 0, W.S11 + 116, .05), (W.S12 + 22, 0, tuple(W.MEADOW), .08), (W.S13 + 80, 0, W.S13 + 104, .03), (W.S14 + 70, 0, W.S14 + 96, .03), (W.S15 + 60, 0, W.S15 + 84, .10), (W._smax - 5, 0, (560., -800.), -.03)]
+
+
 def merge(parts):
     o = {k: [] for k in parts[0]}; n = 0
     for p in parts:
@@ -204,5 +209,5 @@ if __name__ == "__main__":
     import time; from multiprocessing import Process
     os.makedirs(OUT, exist_ok=True)
     for f in os.listdir(OUT):
-        if f.startswith(("rockface", "wood_", "step", "root_", "rope_", "water_")): os.remove(os.path.join(OUT, f))
+        if f.startswith(("rockface", "wood_", "step", "root_", "rope_", "water_")) and not (f.endswith("_01.npz") and not f.startswith("wood_l") or f == "water_lake.npz"): os.remove(os.path.join(OUT, f))      # 첫 칸의 것은 first.py 가 만든다
     ps = [Process(target=f) for f in (cave, cliff, water, logs, stones, deck, roots)]; [p.start() for p in ps]; [p.join() for p in ps]; print([p.exitcode for p in ps])

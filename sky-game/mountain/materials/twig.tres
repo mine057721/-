@@ -1,14 +1,12 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://mountain/shaders/ribbon.gdshader" id="1_f4i8b"]
-[ext_resource type="Texture2D" path="res://mountain/tex/light_far.png" id="2_a7aqj"]
-[ext_resource type="Texture2D" path="res://mountain/tex/light_near.png" id="3_nsb73"]
+[ext_resource type="Shader" path="res://mountain/shaders/ribbon.gdshader" id="1_nu6i4"]
+[ext_resource type="Texture2D" path="res://mountain/tex/map_b.png" id="2_f4i8b"]
 
 [resource]
 render_priority = 0
-shader = ExtResource("1_f4i8b")
-shader_parameter/light_near = ExtResource("3_nsb73")
-shader_parameter/light_far = ExtResource("2_a7aqj")
+shader = ExtResource("1_nu6i4")
+shader_parameter/map_b = ExtResource("2_f4i8b")
 shader_parameter/thick = 0.001
 shader_parameter/min_px = 0.85
 shader_parameter/fade_from = 29.0

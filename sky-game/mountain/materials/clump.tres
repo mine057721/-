@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://mountain/shaders/clump.gdshader" id="1_i4aha"]
+[ext_resource type="Texture2D" path="res://mountain/tex/clumps_a.png" id="2_eddw1"]
+[ext_resource type="Texture2D" path="res://mountain/tex/clumps_n.png" id="3_f862y"]
+[ext_resource type="Texture2D" path="res://mountain/tex/map_b.png" id="4_ijwep"]
+
+[resource]
+render_priority = -12
+shader = ExtResource("1_i4aha")
+shader_parameter/map_b = ExtResource("4_ijwep")
+shader_parameter/clumps_a = ExtResource("2_eddw1")
+shader_parameter/clumps_n = ExtResource("3_f862y")
+shader_parameter/near_from = 170.0
+shader_parameter/near_to = 215.0
+shader_parameter/far_from = 1300.0
+shader_parameter/far_to = 1500.0
