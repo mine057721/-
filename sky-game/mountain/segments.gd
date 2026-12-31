@@ -5,6 +5,7 @@ extends Node3D
 ## 한 장면에 하나씩 조금씩 올려서 걷는 동안 멈칫하지 않는다.
 
 const DIR := "res://mountain/seg/%02d/"
+const PACK := "/seg%02d.pck"                       ## 웹: 페이지가 내려받아 놓아 주는 칸 묶음
 const COUNT := 16
 const TILE := 12.8
 const ALSO := {7: [9], 9: [7]}                    ## 절벽 아래와 위는 서로 보인다
@@ -23,6 +24,7 @@ var _job := 0                                     # 올리는 중인 칸
 var _job_at := 0
 var _walk := {}                                   # Vector2i -> [SegmentData, 몇째 네모]
 var _asked := {}
+var short := 0.0                                  ## 아직 올라오지 않은 땅 앞에서 기다린 시간 (화면에 알려 줄 때 쓴다)
 var _clock := 0.0
 
 
@@ -61,6 +63,11 @@ func locate(p: Vector3) -> void:
 		coarse.get_child(k - 1).visible = not show
 		if absi(k - here) > 2 and not show:
 			_drop(k)
+	for k: int in _asked.keys():                      # 받아 달라고 했던 칸이 필요 없어졌다
+		if absi(k - here) > 2 and not w.has(k):
+			_asked.erase(k)
+			JavaScriptBridge.get_interface("window").mountainDrop(k)
+			DirAccess.remove_absolute(PACK % k)
 
 
 func wanted() -> Array:
@@ -100,17 +107,22 @@ func work(until: int) -> bool:
 
 ## 칸의 파일이 있는지. 웹에서는 없으면 페이지에 받아 달라고 한다 (web/index.html 의 mountainWant)
 func _have(k: int) -> bool:
-	if ResourceLoader.exists(DIR % k + "data.res"):
+	if not OS.has_feature("web"):
+		return ResourceLoader.exists(DIR % k + "data.res")
+	var f := PACK % k
+	if FileAccess.file_exists(f):
+		_asked.erase(k)
+		ProjectSettings.load_resource_pack(f, false)
 		return true
-	if OS.has_feature("web"):
-		var f := "/seg%02d.pck" % k
-		if FileAccess.file_exists(f):
-			ProjectSettings.load_resource_pack(f, false)
-			return ResourceLoader.exists(DIR % k + "data.res")
-		if not _asked.has(k):
-			_asked[k] = true
-			JavaScriptBridge.get_interface("window").mountainWant(k)
+	if not _asked.has(k):
+		_asked[k] = true
+		JavaScriptBridge.get_interface("window").mountainWant(k, k == here)
 	return false
+
+
+## 받는 중인 칸이 얼마나 왔는지 (0..1). 웹이 아니면 1
+func arrived(k: int) -> float:
+	return JavaScriptBridge.get_interface("window").mountainGot(k) if OS.has_feature("web") and _asked.has(k) else 1.0
 
 
 func _step() -> bool:
@@ -161,6 +173,9 @@ func _drop(k: int) -> void:
 	for i in range(0, d.walk_at.size(), 2): _walk.erase(Vector2i(d.walk_at[i], d.walk_at[i + 1]))
 	_data.erase(k)
 	scatter.remove(k)
+	light.forget(DIR % k)
+	if OS.has_feature("web"):
+		DirAccess.remove_absolute(PACK % k)       # 메모리를 돌려준다. 다시 가까워지면 페이지가 또 넣어 준다
 	coarse.get_child(k - 1).visible = true
 
 

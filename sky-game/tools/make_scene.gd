@@ -81,7 +81,7 @@ func materials() -> void:
 		material(name + "_edge", "card_edge", p, 5)
 		material(name, "card", p, 0, mats[name + "_edge"])
 	pair.call("needle", {tex = tex.needles_a, cut = 0.60, through = 0.22, sway = 0.0006, edge = 1.0, tint = Vector3(1.14, 1.14, 1.00)})
-	pair.call("fir", {tex = tex.fir_a, cut = 0.55, through = 0.16, sway = 0.0004, edge = 1.0})
+	pair.call("fir", {tex = tex.fir_a, cut = 0.55, through = 0.16, sway = 0.0004, edge = 1.0, open = Vector4(6.0, 18.0, 11.0, 19.0)})
 	pair.call("young", {tex = tex.young_a, cut = 0.45, through = 0.46, sway = 0.0010, bud = 1.0, edge = 1.0, tint = Vector3(0.70, 0.80, 0.50)})
 	pair.call("bloom", {tex = tex.bloom_a, cut = 0.45, through = 0.40, sway = 0.0010, edge = 1.0, tint = Vector3(0.90, 0.88, 0.86)})
 	# 덤불과 풀, 꽃

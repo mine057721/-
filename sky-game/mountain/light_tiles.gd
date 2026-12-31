@@ -13,7 +13,7 @@ const PX := 512
 var _arrays: Array[Texture2DArray] = []
 var _ix: ImageTexture
 var _map: Image
-var _files := {}                                  # Vector3i(0 가까움 / 1 넓음, x, z) -> 파일
+var _files := {}                                  # Vector3i(0 가까움 / 1 넓음, x, z) -> 그 조각이 든 칸 폴더들 (넓은 조각은 이웃한 칸마다 들어 있다)
 var _slot := {}                                   # Vector3i -> 층
 var _spare := [PackedInt32Array(), PackedInt32Array()]
 var _want: Array[Vector3i] = []
@@ -49,9 +49,24 @@ func setup() -> void:
 
 
 func add(folder: String, near: PackedInt32Array, mid: PackedInt32Array) -> void:
-	for i in range(0, near.size(), 2): _files[Vector3i(0, near[i], near[i + 1])] = "%snear_%d_%d.light" % [folder, near[i], near[i + 1]]
-	for i in range(0, mid.size(), 2): _files[Vector3i(1, mid[i], mid[i + 1])] = "%smid_%d_%d.light" % [folder, mid[i], mid[i + 1]]
+	for w in 2:
+		var at: PackedInt32Array = [near, mid][w]
+		for i in range(0, at.size(), 2):
+			var k := Vector3i(w, at[i], at[i + 1])
+			_files[k] = _files.get(k, []) + [folder]
 	_stale = true
+
+
+## 내린 칸의 조각은 더 찾지 않는다
+func forget(folder: String) -> void:
+	for k: Vector3i in _files.keys():
+		_files[k].erase(folder)
+		if _files[k].is_empty(): _files.erase(k)
+	_stale = true
+
+
+func _path(k: Vector3i) -> String:
+	return "%s%s_%d_%d.light" % [_files[k][0], ["near", "mid"][k.x], k.y, k.z]
 
 
 ## 조각까지의 거리
@@ -94,10 +109,10 @@ func step(p: Vector2, wait := false) -> bool:
 			continue
 		if OS.has_feature("threads") and not wait:
 			_task_key = k
-			var f: String = _files[k]
+			var f := _path(k)
 			_task = WorkerThreadPool.add_task(func() -> void: _task_image = _read(f))
 		else:
-			_put(k, _read(_files[k]))
+			_put(k, _read(_path(k)))
 		return false
 	return true
 

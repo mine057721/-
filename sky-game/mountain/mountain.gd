@@ -122,7 +122,7 @@ func look(dt: float) -> void:
 	var l := Vector2.ZERO
 	for q: Vector2 in [Vector2(0.0, 0.5), Vector2(2.5, 0.3), Vector2(6.0, 0.2)]: l += lights.at(p + d * q.x) * q.y
 	var b := l.x * 0.95 + (0.16 + 0.84 * l.y) * 0.90
-	var want := clampf(pow(0.62 / b, 0.55), 0.86, lerpf(2.7, 1.9, _mix))
+	var want := clampf(pow(0.62 / b, 1.05), 0.95, lerpf(3.6, 2.4, _mix))
 	_eye = lerpf(want, _eye, exp(-dt * 1.4))
 
 

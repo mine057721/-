@@ -19,3 +19,4 @@ shader_parameter/bud = 0.0
 shader_parameter/ground = 1.0
 shader_parameter/edge = 1.0
 shader_parameter/tint = Vector3(0.98, 0.78, 0.82)
+shader_parameter/open = Vector4(1, 8, 4, 10)

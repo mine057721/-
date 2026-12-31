@@ -25,6 +25,7 @@ var _press := Vector2.INF
 var _touched := -10000
 var _grab := false                    # 지도를 펼치기 전에 마우스를 잡고 있었는지
 var _wait := 0.0
+var _got := 1.0                       # 기다리는 칸을 얼마나 받았는지
 var _here := 0
 var _said := 0.0                      # 새 칸에 들어선 뒤로 지난 시간
 
@@ -36,7 +37,12 @@ func _button(i: int) -> Vector2:
 func _process(dt: float) -> void:
 	_r = minf(size.x, size.y) * (0.06 if DisplayServer.is_touchscreen_available() else 0.036)      # 손가락으로 누를 때는 크게
 	_open = move_toward(_open, 1.0 if shown else 0.0, dt * 6.0)
-	_wait = _wait + dt if mountain.going() else 0.0
+	var s: Segments = mountain.segments
+	s.short = maxf(s.short - dt, 0.0)
+	_wait = _wait + dt if mountain.going() or s.short > 0.0 else 0.0
+	if _wait > 0.0:
+		_got = 1.0
+		for k: int in s.wanted() if s.short > 0.0 else [s.here]: _got = minf(_got, s.arrived(k))
 	_said += dt
 	if mountain.segments.here != _here:
 		_here = mountain.segments.here
@@ -121,8 +127,14 @@ func _draw() -> void:
 			draw_string_outline(font, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, maxi(fs / 6, 3), Color(0, 0, 0, 0.45 * a))
 			draw_string(font, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 1, 1, 0.92 * a))
 	if _wait > 0.7:                                   # 옮겨 갈 곳을 불러오는 중
-		var a := fmod(_wait * 4.0, TAU)
-		draw_arc(size / 2.0, _r * 0.8, a, a + 4.4, 40, Color(1, 1, 1, minf((_wait - 0.7) * 2.0, 0.7)), 2.5, true)
+		var k := minf((_wait - 0.7) * 2.0, 1.0)
+		var c := size / 2.0
+		if _got < 1.0:                            # 내려받는 만큼 테두리가 찬다
+			draw_arc(c, _r * 0.9, 0.0, TAU, 48, Color(1, 1, 1, 0.22 * k), 3.0, true)
+			draw_arc(c, _r * 0.9, -PI / 2.0, -PI / 2.0 + TAU * maxf(_got, 0.02), 48, Color(1, 1, 1, 0.85 * k), 3.0, true)
+		else:
+			var a := fmod(_wait * 4.0, TAU)
+			draw_arc(c, _r * 0.9, a, a + 4.4, 40, Color(1, 1, 1, 0.7 * k), 3.0, true)
 	if _open > 0.0:
 		_draw_map(_open * _open * (3.0 - 2.0 * _open))
 	_draw_buttons()

@@ -49,7 +49,8 @@ void vertex() {
 	float h = v.y * wh.y;
 	vec3 L = light_far_at(shadow_foot(p, h));
 	float hi = clamp(h / 9.0, 0.0, 1.0);
-	vis = vec3(mix(L.b, 1.0, smoothstep(0.35, 0.9, v.y) * 0.65 * hi), mix(L.g, 1.0, smoothstep(0.1, 0.8, v.y) * 0.75), show);
+	float dense = k == 8 || k == 9 ? 1.0 : 0.0;          // 빽빽한 전나무 숲은 우듬지만 환하고 아래쪽은 어둡다
+	vis = vec3(mix(L.b, 1.0, smoothstep(mix(0.35, 0.62, dense), mix(0.9, 1.0, dense), v.y) * 0.65 * hi), mix(L.g, 1.0, smoothstep(mix(0.1, 0.38, dense), mix(0.8, 1.0, dense), v.y) * 0.75), show);
 	bright = INSTANCE_CUSTOM.y;
 	pink = k == 15 ? 1.0 : 0.0;
 	UV = vec2(v.x * flip + 0.5, 1.0 - v.y);

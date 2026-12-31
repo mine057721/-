@@ -6,11 +6,12 @@ import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter, map_coordinates
 from scipy.spatial import cKDTree
+from multiprocessing import Pool
 import world as W
 from world import smooth
 from plants import vnoise, normals
 
-NX, NY, W1 = 4096, 512, 1.09          # 그림 크기, 아래로 땅속까지 내려가는 몫
+NX, NY, W1, SS = 4096, 512, 1.09, 3   # 그림 크기, 아래로 땅속까지 내려가는 몫, 한 점을 몇 x 몇으로 잘게 셈해 평균 낼지 (얇은 금이 점선으로 끊기지 않게)
 DD = np.arange(-3, 15.01, .25)
 
 
@@ -32,15 +33,21 @@ def buried(x, z):
     t, _, foot, H, _ = profile(); d, q, _ = W.cliff_d(x, z); return (q > t[0] + 2.5) & (q < t[-1] - 2.5) & (d > .5) & (d < np.interp(q, t, foot) - .25) & (np.interp(q, t, H) > 3.6)
 
 
-def facets(t, s, st, ss, seed, tilt, step):
+def facets(t, s, st, ss, seed, tilt, step, box):
     """깨진 바위 면: 평평한 조각마다 조금씩 다른 쪽을 본다. (튀어나온 정도, 이웃 조각과 만나는 금까지의 거리)"""
-    r = np.random.default_rng(seed); x, y = t / st, s / ss; i, j = np.arange(np.floor(x.min()) - 2, np.ceil(x.max()) + 3), np.arange(np.floor(y.min()) - 2, np.ceil(y.max()) + 3); X, Y = np.meshgrid(i, j); p = np.stack([X + .5 * (np.arange(len(j))[:, None] % 2) + r.uniform(-.42, .42, X.shape), Y + r.uniform(-.42, .42, X.shape)], -1).reshape(-1, 2)
-    d, k = cKDTree(p).query(np.stack([x.ravel(), y.ravel()], 1), k=2, workers=-1); d, k = d.reshape(*x.shape, 2), k[:, 0].reshape(x.shape); a, b, c = r.normal(0, tilt, len(p)), r.normal(0, tilt, len(p)), r.normal(0, step, len(p)); return c[k] + a[k] * (x - p[k, 0]) * st + b[k] * (y - p[k, 1]) * ss, (d[..., 1] - d[..., 0]) * min(st, ss)
+    r = np.random.default_rng(seed); x, y = t / st, s / ss; i, j = np.arange(np.floor(box[0] / st) - 3, np.ceil(box[1] / st) + 4), np.arange(np.floor(-4 / ss), np.ceil(box[2] / ss) + 4); X, Y = np.meshgrid(i, j); p = np.stack([X + .5 * (np.arange(len(j))[:, None] % 2) + r.uniform(-.42, .42, X.shape), Y + r.uniform(-.42, .42, X.shape)], -1).reshape(-1, 2)
+    d, k = cKDTree(p).query(np.stack([x.ravel(), y.ravel()], 1), k=2); d, k = d.reshape(*x.shape, 2), k[:, 0].reshape(x.shape); a, b, c = r.normal(0, tilt, len(p)), r.normal(0, tilt, len(p)), r.normal(0, step, len(p)); return c[k] + a[k] * (x - p[k, 0]) * st + b[k] * (y - p[k, 1]) * ss, (d[..., 1] - d[..., 0]) * min(st, ss)
 
 
 def relief():
     """절벽 앞으로 나온 거리 D(옆, 깊이) 를 촘촘히 셈한다"""
-    tc, T_, foot, H_, dep = profile(); t = np.linspace(tc[0], tc[-1], NX); H = np.interp(t, tc, H_); w = np.linspace(0, W1, NY); T, Wd = np.meshgrid(t, w); S = Wd * H; ql = np.linspace(0, 1, 256); G = np.stack([np.interp(ql * H_[q], dep[q], DD) for q in range(len(tc))]); ci = (T - tc[0]) / (tc[1] - tc[0]); face = lambda s: map_coordinates(G, [ci, np.clip(s / H, 0, 1) * 255], order=1, mode="nearest")
+    tc = profile()[0]; t, w = np.linspace(tc[0], tc[-1], NX), np.linspace(0, W1, NY); H = np.interp(t, tc, profile()[3])
+    with Pool(4) as pool: R = pool.map(part, [(a, min(a + 128, NX)) for a in range(0, NX, 128)])
+    D, crack, wet = (np.concatenate([r[k] for r in R], 1) for k in range(3)); return t, w, H, w[:, None] * H, D, dict(crack=crack, wet=wet)
+
+
+def part(ab):
+    tc, T_, foot, H_, dep = profile(); dt, dw = (tc[-1] - tc[0]) / (NX - 1), W1 / (NY - 1); sub_ = (np.arange(SS) + .5) / SS - .5; t = tc[0] + (np.arange(*ab)[:, None] + sub_).ravel() * dt; w = ((np.arange(NY)[:, None] + sub_) * dw).ravel(); H = np.interp(t, tc, H_); box = (tc[0], tc[-1], H_.max() * W1); T, Wd = np.meshgrid(t, w); S = Wd * H; ql = np.linspace(0, 1, 256); G = np.stack([np.interp(ql * H_[q], dep[q], DD) for q in range(len(tc))]); ci = (T - tc[0]) / (tc[1] - tc[0]); face = lambda s: map_coordinates(G, [ci, np.clip(s / H, 0, 1) * 255], order=1, mode="nearest")
     P = np.stack([T, S, 0 * S], -1).reshape(-1, 3); n = lambda sx, sy, s: vnoise(P / np.array([sx, sy, 1.]) + 31.7 * s, s).reshape(S.shape); r = np.random.default_rng(4)
     # 세로로 갈라진 덩어리
     e = np.cumsum(r.uniform(3.2, 9.5, 110)) + tc[0] - 5; off = r.normal(0, .62, 110); wob = T + 1.5 * n(9, 14, 1) + .5 * n(3, 6, 2) + .10 * S + .12 * n(.9, 1.3, 40); i = np.clip(np.searchsorted(e, wob) - 1, 0, 108); f = (wob - e[i]) / (e[i + 1] - e[i]); L = e[i + 1] - e[i]; blk = off[i] + (off[i + 1] - off[i]) * smooth(.93, .985, f); cr = np.minimum(np.abs(f - .985), np.abs(f + .015)) * L; crack = np.exp(-(cr / .10) ** 2)
@@ -49,13 +56,13 @@ def relief():
     # 벗겨진 켜: 화강암은 양파처럼 얇은 판으로 벗겨져 날카로운 테두리가 남는다
     sheet = 0
     for q, (sx, sy, th) in enumerate(((13, 9, .12), (9, 7, .22), (17, 12, -.05), (6, 5, .30))): v = n(sx, sy, 50 + q) + .10 * n(1.3, 1.2, 60 + q); sheet = sheet - (.13 + .05 * q) * smooth(th - .012, th + .012, v)
-    rough = smooth(-.15, .40, n(19, 13, 70)); F1, b1 = facets(T + .35 * n(1.6, 1.6, 71), S + .35 * n(1.6, 1.6, 72), 2.3, 3.1, 73, .17, .16); F2, b2 = facets(T + .12 * n(.6, .6, 74), S + .12 * n(.6, .6, 75), .80, 1.05, 76, .16, .045); joint = np.exp(-(b1 / .045) ** 2) * rough
-    k0 = smooth(0, 4, S); D = D + .42 + k0 * (blk + .95 * n(15, 12, 5) + .42 * n(5.5, 6.0, 6) + .14 * n(1.9, 2.1, 7) + sheet + rough * F1 + (.18 + .82 * rough) * F2 + .035 * n(.8, .9, 8) + .015 * n(.3, .33, 9) - .50 * crack - .30 * hor - .12 * joint); return t, w, H, S, np.maximum(D, D0 + .16 + .08 * n(1.3, 1.6, 9)), dict(crack=np.maximum(np.maximum(crack, hor * .8), joint * .7) * k0, wet=smooth(.10, .55, n(1.5, 50, 11) + .45 * n(.45, 24, 12) + .8 * n(26, 70, 13) - .10) * smooth(0, 5, S), n=n)
+    rough = smooth(-.15, .40, n(19, 13, 70)); F1, b1 = facets(T + .35 * n(1.6, 1.6, 71), S + .35 * n(1.6, 1.6, 72), 2.3, 3.1, 73, .17, .16, box); F2, b2 = facets(T + .12 * n(.6, .6, 74), S + .12 * n(.6, .6, 75), .80, 1.05, 76, .16, .045, box); joint = np.exp(-(b1 / .045) ** 2) * rough
+    k0 = smooth(0, 4, S); D = D + .42 + k0 * (blk + .95 * n(15, 12, 5) + .42 * n(5.5, 6.0, 6) + .14 * n(1.9, 2.1, 7) + sheet + rough * F1 + (.18 + .82 * rough) * F2 + .035 * n(.8, .9, 8) + .015 * n(.3, .33, 9) - .50 * crack - .30 * hor - .12 * joint); m = lambda A: A.reshape(NY, SS, -1, SS).mean((1, 3)).astype("f4"); return m(np.maximum(D, D0 + .16 + .08 * n(1.3, 1.6, 9))), m(np.maximum(np.maximum(crack, hor * .8), joint * .7) * k0), m(smooth(.10, .55, n(1.5, 50, 11) + .45 * n(.45, 24, 12) + .8 * n(26, 70, 13) - .10) * smooth(0, 5, S))
 
 
 def picture(t, w, H, S, D, o):
     """요철 그림. 반환: (NY, NX, 4) 0..1"""
-    dt, dw = t[1] - t[0], w[1] - w[0]; Ds = np.gradient(D, axis=0) / (dw * H); Dt = np.gradient(D, axis=1) / dt - Ds * w[:, None] * np.gradient(H, dt); q = lambda a: np.clip(a, -2.6, 2.6); a, b = -q(Dt), q(Ds); l = np.sqrt(a * a + b * b + 1); hollow = gaussian_filter(D, (3, 4)) - D; hollow2 = gaussian_filter(D, (9, 11)) - D
+    dt, dw = t[1] - t[0], w[1] - w[0]; D = gaussian_filter(D, .55); Ds = np.gradient(D, axis=0) / (dw * H); Dt = np.gradient(D, axis=1) / dt - Ds * w[:, None] * np.gradient(H, dt); q = lambda a: np.clip(a, -2.6, 2.6); a, b = -q(Dt), q(Ds); l = np.sqrt(a * a + b * b + 1); hollow = gaussian_filter(D, (3, 4)) - D; hollow2 = gaussian_filter(D, (9, 11)) - D
     cav = np.clip(.72 - 1.5 * hollow - .45 * hollow2 - .45 * o["crack"], 0, 1); dry = 1 - np.clip(o["wet"] * .92, 0, 1); return np.stack([a / l * .5 + .5, b / l * .5 + .5, cav, dry], -1)
 
 

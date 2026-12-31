@@ -13,6 +13,7 @@ uniform float bud = 0.0;          // 1 이면 INSTANCE_CUSTOM.w 만큼만 자란
 uniform float ground = 0.0;       // 1 이면 땅에 붙은 풀꽃: 땅 그늘을 그대로 읽는다
 uniform float edge = 0.0;         // 1 이면 옆에서 본 종이 같은 조각을 지운다
 uniform vec3 tint = vec3(1.0);
+uniform vec4 open = vec4(1.0, 8.0, 4.0, 10.0);      // 땅에서 이만큼 올라가면 하늘이 트인다 (하늘빛 처음, 끝, 햇빛 처음, 끝)
 
 varying vec3 wp;
 varying vec3 wn;
@@ -40,7 +41,7 @@ void vertex() {
 		vis = light_low_at(INSTANCE_CUSTOM.z > 0.5 ? MODEL_MATRIX[3].xz + vec2(0.0, 0.3) : p.xz).rg * vec2(1.0, mix(0.55, 1.0, clamp(h * 5.0, 0.0, 1.0)));
 	} else {
 		vec3 L = light_far_at(shadow_foot(p, h));
-		vis = vec2(mix(L.b, 1.0, 0.35 + 0.4 * smoothstep(4.0, 10.0, h)), mix(L.g, 1.0, smoothstep(1.0, 8.0, h) * 0.7));
+		vis = vec2(mix(L.b, 1.0, smoothstep(-0.5, open.z, h) * 0.35 + 0.4 * smoothstep(open.z, open.w, h)), mix(L.g, 1.0, smoothstep(open.x, open.y, h) * 0.7));
 	}
 	VERTEX = (VIEW_MATRIX * vec4(p, 1.0)).xyz;
 }

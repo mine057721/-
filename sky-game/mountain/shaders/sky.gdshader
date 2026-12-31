@@ -18,7 +18,7 @@ float hash(vec3 p) {
 void sky() {
 	float night = g_air.z, y = max(EYEDIR.y, 0.0), s = max(dot(EYEDIR, g_sun_dir), 0.0);
 	vec3 c = mix(mix(mid_day, top_day, smoothstep(0.0, 0.75, y)) * bright, mix(mid_night, top_night, smoothstep(0.0, 0.6, y)), night);
-	c = mix(g_fog * (1.0 + g_air.y * pow(s, 6.0)), c, smoothstep(-0.02, 0.26, EYEDIR.y));
+	c = mix(g_fog * (1.0 + g_air.y * pow(s, 6.0)) * mix(1.42, 1.0, night), c, pow(smoothstep(-0.02, 0.34, EYEDIR.y), 0.8));      // 1.42 = common.gdshaderinc 의 HORIZON
 	if (night < 0.5) {
 		c += vec3(1.0, 0.93, 0.80) * (pow(s, 900.0) * 1.6 + pow(s, 24.0) * 0.16);
 		c = mix(c, vec3(9.0, 8.6, 7.6), smoothstep(0.99989, 0.99994, s));

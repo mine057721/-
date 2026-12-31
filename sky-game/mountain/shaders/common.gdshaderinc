@@ -10,8 +10,8 @@ global uniform vec3 g_gnd;       // 바닥에서 되튀는 빛
 global uniform vec3 g_fog;       // 먼 곳의 공기 색
 global uniform vec4 g_air;       // x 안개 짙기, y 해 쪽 번짐, z 밤(1)과 낮(0), w 시간
 
-uniform sampler2DArray light_near : repeat_disable, filter_linear_mipmap_anisotropic;   // 25.6m, 한 점이 5cm
-uniform sampler2DArray light_mid : repeat_disable, filter_linear_mipmap_anisotropic;    // 102.4m, 한 점이 20cm
+uniform sampler2DArray light_near : repeat_disable, filter_linear_mipmap;   // 25.6m, 한 점이 5cm
+uniform sampler2DArray light_mid : repeat_disable, filter_linear_mipmap;    // 102.4m, 한 점이 20cm
 uniform sampler2D light_ix : repeat_disable, filter_nearest;                            // 64x64: (가까운 층 + 1, 먼 층 + 1, 이웃이 없는 쪽)
 uniform sampler2D map_b : repeat_disable, filter_linear_mipmap;                         // 산 전체: (산그늘, 하늘, 숲)
 
@@ -49,28 +49,26 @@ vec3 light_low_at(vec2 p) {
 	return light_unpack(textureLod(light_near, vec3((fract(p / CELL_M) * 504.0 + 4.0) / 512.0, m - 1.0), 0.0).rgb);
 }
 
-// 화면 점마다: 가까운 곳은 촘촘한 조각, 먼 곳과 조각이 끊기는 곳은 넓은 조각
+// 화면 점마다: 가까운 곳은 촘촘한 조각, 먼 곳과 조각이 끊기는 곳은 넓은 조각.
+// 흐린 정도(lod)를 직접 정한다. 조각이 바뀌는 자리에서 기기마다 다르게 어림해 금이 보이는 일이 없다
 vec3 light_at(vec2 p) {
 	vec4 x = light_cell(p);
 	vec2 dx = dFdx(p), dy = dFdy(p), f = fract(p / CELL_M);
+	float l = max(length(dx), length(dy));
+	float s = max(abs(dx.x * dy.y - dx.y * dy.x) / max(l, 1e-6), l / 9.0);      // 비스듬히 보면 한쪽으로 길어진다. 긴 쪽과 짧은 쪽의 사이로
+	float lod = 0.5 * log2(max(l * s, 1e-8)) + 4.3;                             // 0 이면 화면 한 점이 그림 한 점(5cm)
 	float k = 0.0;
 	if (x.r > 0.5) {
 		int b = int(x.b);
-		k = 1.0;
+		k = smoothstep(3.2, 2.2, lod);
 		if ((b & 1) != 0) k = min(k, f.x * 12.0);
 		if ((b & 2) != 0) k = min(k, (1.0 - f.x) * 12.0);
 		if ((b & 4) != 0) k = min(k, f.y * 12.0);
 		if ((b & 8) != 0) k = min(k, (1.0 - f.y) * 12.0);
 	}
 	vec3 c = vec3(0.0);
-	if (k < 1.0) {
-		const float s = 504.0 / 512.0 / (CELL_M * 4.0);
-		c = x.g < 0.5 ? light_map_at(p) : light_unpack(textureGrad(light_mid, vec3((fract(p / (CELL_M * 4.0)) * 504.0 + 4.0) / 512.0, x.g - 1.0), dx * s, dy * s).rgb);
-	}
-	if (k > 0.0) {
-		const float s = 504.0 / 512.0 / CELL_M;
-		c = mix(c, light_unpack(textureGrad(light_near, vec3((f * 504.0 + 4.0) / 512.0, x.r - 1.0), dx * s, dy * s).rgb), k);
-	}
+	if (k < 1.0) c = x.g < 0.5 ? light_map_at(p) : light_unpack(textureLod(light_mid, vec3((fract(p / (CELL_M * 4.0)) * 504.0 + 4.0) / 512.0, x.g - 1.0), max(lod - 2.0, 0.0)).rgb);
+	if (k > 0.0) c = mix(c, light_unpack(textureLod(light_near, vec3((f * 504.0 + 4.0) / 512.0, x.r - 1.0), max(lod, 0.0)).rgb), k);
 	return c;
 }
 
@@ -95,7 +93,7 @@ float fog_amount(vec3 p, vec3 cam) {
 	const float H = 130.0;
 	float l = distance(p, cam), a = max(cam.y, 0.0) / H, b = max(p.y, 0.0) / H;
 	float m = abs(b - a) > 0.01 ? (exp(-a) - exp(-b)) / (b - a) : exp(-0.5 * (a + b));
-	float t = ((min(l, 160.0) + max(l - 160.0, 0.0) * 0.22) * m + l * 0.045) * g_air.x;
+	float t = ((min(l, 160.0) + max(l - 160.0, 0.0) * 0.20) * m + l * 0.040) * g_air.x;
 	return 1.0 - exp(-pow(t, 1.25));
 }
 
@@ -104,8 +102,12 @@ vec3 moonlit(vec3 c) {
 	return mix(c, dot(c, vec3(0.25, 0.60, 0.15)) * vec3(0.78, 0.96, 1.22), g_air.z * 0.62);
 }
 
+// 먼 하늘가로 갈수록 공기가 환해진다 (sky.gdshader 의 하늘가와 같은 값)
+const float HORIZON = 1.42;
+
 vec3 fogged(vec3 c, vec3 p, vec3 cam) {
-	return moonlit(mix(c, air_color(normalize(p - cam)), fog_amount(p, cam)));
+	float far = smoothstep(150.0, 1800.0, distance(p, cam)) * (1.0 - g_air.z);
+	return moonlit(mix(c, air_color(normalize(p - cam)) * mix(1.0, HORIZON, far), fog_amount(p, cam)));
 }
 
 // 접선 없이 화면 미분으로 노멀맵을 입힌다

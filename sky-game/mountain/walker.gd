@@ -144,7 +144,10 @@ func _step(d: Vector2) -> void:
 			_stride += Vector2(position.x, position.z).distance_to(p)
 			position.x = p.x
 			position.z = p.y
+			ground.short = 0.0
 			return
+	var ahead := Vector2(position.x, position.z) + d.normalized() * 1.5
+	ground.short = 0.6 if is_nan(ground.height(ahead.x, ahead.y)) else 0.0      # 다음 칸을 아직 받는 중이다
 
 
 func _place(dt: float) -> void:
