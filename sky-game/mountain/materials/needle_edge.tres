@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://mountain/shaders/card_edge.gdshader" id="1_d4ri2"]
+[ext_resource type="Texture2D" path="res://mountain/tex/light_far.png" id="2_16wiu"]
+[ext_resource type="Texture2D" path="res://mountain/tex/light_near.png" id="3_wg50t"]
+[ext_resource type="Texture2D" path="res://mountain/tex/needles_a.png" id="4_mmu0k"]
+
+[resource]
+render_priority = 5
+shader = ExtResource("1_d4ri2")
+shader_parameter/light_near = ExtResource("3_wg50t")
+shader_parameter/light_far = ExtResource("2_16wiu")
+shader_parameter/tex = ExtResource("4_mmu0k")
+shader_parameter/cut = 0.6
+shader_parameter/through = 0.22
+shader_parameter/fallen = 0.0
+shader_parameter/fade_from = 1000.0
+shader_parameter/fade_to = 1001.0
+shader_parameter/sway = 0.0006
+shader_parameter/tint = Vector3(1.12, 1.14, 1.26)

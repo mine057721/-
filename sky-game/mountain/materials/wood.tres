@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://mountain/shaders/wood.gdshader" id="1_o3rxu"]
+[ext_resource type="Texture2D" path="res://mountain/tex/light_far.png" id="2_c7v1s"]
+[ext_resource type="Texture2D" path="res://mountain/tex/light_near.png" id="3_4ta04"]
+[ext_resource type="Texture2D" path="res://mountain/tex/masks.png" id="4_mlu30"]
+[ext_resource type="Texture2D" path="res://mountain/tex/wood_a.png" id="5_lxf08"]
+[ext_resource type="Texture2D" path="res://mountain/tex/wood_n.png" id="6_n1hv6"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_o3rxu")
+shader_parameter/light_near = ExtResource("3_4ta04")
+shader_parameter/light_far = ExtResource("2_c7v1s")
+shader_parameter/wood_a = ExtResource("5_lxf08")
+shader_parameter/wood_n = ExtResource("6_n1hv6")
+shader_parameter/masks = ExtResource("4_mlu30")
+shader_parameter/tint = Color(1.16, 1.12, 1.05, 1)
+shader_parameter/gray = 0.35

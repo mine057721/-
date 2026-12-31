@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://mountain/shaders/far_tree.gdshader" id="1_2eupw"]
+[ext_resource type="Texture2D" path="res://mountain/tex/light_far.png" id="2_8tb1e"]
+[ext_resource type="Texture2D" path="res://mountain/tex/light_near.png" id="3_5wp6i"]
+[ext_resource type="Texture2D" path="res://mountain/tex/trees_a.png" id="4_dmb4g"]
+[ext_resource type="Texture2D" path="res://mountain/tex/trees_n.png" id="5_j10ji"]
+
+[resource]
+render_priority = -10
+shader = ExtResource("1_2eupw")
+shader_parameter/light_near = ExtResource("3_5wp6i")
+shader_parameter/light_far = ExtResource("2_8tb1e")
+shader_parameter/trees_a = ExtResource("4_dmb4g")
+shader_parameter/trees_n = ExtResource("5_j10ji")
+shader_parameter/size = PackedVector2Array(7.184449, 12.334174, 4.9044766, 10.927327, 8.4643, 13.439111, 5.1782513, 9.417797, 5.6918073, 11.301289, 5.920276, 9.268847, 6.1236362, 12.629244)
+shader_parameter/near_from = -2.0
+shader_parameter/near_to = -1.0
+shader_parameter/mesh_max_u = 28.0

@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://mountain/shaders/sky.gdshader" id="1_h6an7"]
+
+[resource]
+shader = ExtResource("1_h6an7")
+shader_parameter/top_day = Color(0.1, 0.27, 0.62, 1)
+shader_parameter/mid_day = Color(0.32, 0.53, 0.84, 1)
+shader_parameter/top_night = Color(0.095, 0.125, 0.225, 1)
+shader_parameter/mid_night = Color(0.17, 0.225, 0.36, 1)
+shader_parameter/bright = 1.0

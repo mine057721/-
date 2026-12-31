@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://mountain/shaders/stream.gdshader" id="1_ygna1"]
+[ext_resource type="Texture2D" path="res://mountain/tex/light_far.png" id="2_k2dj8"]
+[ext_resource type="Texture2D" path="res://mountain/tex/light_near.png" id="3_f63i3"]
+[ext_resource type="Texture2D" path="res://mountain/tex/masks.png" id="4_bjps6"]
+[ext_resource type="Texture2D" path="res://mountain/tex/water_n.png" id="5_dmaux"]
+
+[resource]
+render_priority = -19
+shader = ExtResource("1_ygna1")
+shader_parameter/light_near = ExtResource("3_f63i3")
+shader_parameter/light_far = ExtResource("2_k2dj8")
+shader_parameter/water_n = ExtResource("5_dmaux")
+shader_parameter/masks = ExtResource("4_bjps6")
+shader_parameter/speed = 0.16

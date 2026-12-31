@@ -1,0 +1,122 @@
+class_name Walker
+extends Node3D
+## 걷기와 둘러보기. 휴대폰: 왼쪽 절반을 끌면 걷고 오른쪽 절반을 끌면 둘러본다. PC: WASD 와 마우스.
+
+@export var scatter: Scatter
+@export var walk_speed := 1.7
+@export var run_speed := 4.2
+@export var eye := 1.58
+
+var yaw := 0.0
+var pitch := 0.03
+var frozen := false
+var _vel := Vector2.ZERO
+var _stride := 0.0
+var _y := 0.0
+var _move_id := -1
+var _look_id := -1
+var _move_from := Vector2.ZERO
+var _move_at := Vector2.ZERO
+var _grabbed := 0                 # 마우스를 고정한 시각(ms)
+@onready var cam: Camera3D = $Camera
+
+
+func _ready() -> void:
+	_y = scatter.data.height(position.x, position.z)
+	_place(0.0)
+
+
+func look_by(d: Vector2, k: float) -> void:
+	yaw = wrapf(yaw - d.x * k, -PI, PI)
+	pitch = clampf(pitch - d.y * k, -1.35, 1.35)
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	var size := get_viewport().get_visible_rect().size
+	if e is InputEventScreenTouch:
+		if e.pressed:
+			if e.position.x < size.x * 0.45 and _move_id < 0:
+				_move_id = e.index
+				_move_from = e.position
+				_move_at = e.position
+			elif _look_id < 0:
+				_look_id = e.index
+		else:
+			if e.index == _move_id: _move_id = -1
+			if e.index == _look_id: _look_id = -1
+	elif e is InputEventScreenDrag:
+		if e.index == _move_id: _move_at = e.position
+		elif e.index == _look_id: look_by(e.relative, 3.4 / minf(size.x, size.y))
+	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed:
+		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+			_grabbed = Time.get_ticks_msec()
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif e is InputEventMouseMotion:
+		# 마우스를 고정하는 순간 한 번 크게 튀는 브라우저가 있어서 그 움직임은 버린다
+		if Time.get_ticks_msec() - _grabbed < 200 or e.screen_relative.length() > 400.0:
+			return
+		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			look_by(e.screen_relative, 0.0022)
+		elif e.button_mask & MOUSE_BUTTON_MASK_LEFT:       # 마우스를 가둘 수 없는 곳에서는 끌어서 둘러본다
+			look_by(e.screen_relative, 0.0045)
+	elif e is InputEventKey and e.pressed and e.keycode == KEY_ESCAPE:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func stick() -> Vector2:
+	## 왼손 조이스틱 (-1..1). 화면에 그릴 때도 쓴다
+	if _move_id < 0:
+		return Vector2.ZERO
+	return ((_move_at - _move_from) / stick_size()).limit_length(1.0)
+
+
+func stick_size() -> float:
+	var s := get_viewport().get_visible_rect().size
+	return minf(s.x, s.y) * 0.14
+
+
+func stick_center() -> Vector2:
+	return _move_from
+
+
+func _process(dt: float) -> void:
+	if frozen:
+		return
+	dt = minf(dt, 0.1)
+	var vs := get_viewport().get_visible_rect().size
+	cam.fov = lerpf(62.0, 80.0, clampf((1.25 - vs.x / vs.y) / 0.7, 0.0, 1.0))      # 세로로 든 휴대폰에서는 위아래를 넓게
+	var w := stick()
+	var run := w.length() > 0.96
+	var key := Vector2(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT), Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN)) - Vector2(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT), Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP))
+	if key != Vector2.ZERO:
+		w = key.normalized()
+		run = Input.is_physical_key_pressed(KEY_SHIFT)
+	var want := w.rotated(-yaw) * (run_speed if run else walk_speed)
+	_vel = _vel.lerp(want, 1.0 - exp(-dt * 7.0))
+	if _vel.length() > 0.02:
+		_step(_vel * dt)
+	_place(dt)
+
+
+func _step(d: Vector2) -> void:
+	var data := scatter.data
+	# 비탈이 가파르면 느려진다
+	var up := (data.height(position.x + d.x * 8.0, position.z + d.y * 8.0) - data.height(position.x, position.z)) / maxf(d.length() * 8.0, 0.001)
+	d *= clampf(1.0 - maxf(up, 0.0) * 0.55, 0.45, 1.0)
+	for t in [d, Vector2(d.x, 0), Vector2(0, d.y)]:
+		var p := scatter.push_out(Vector2(position.x + t.x, position.z + t.y))
+		if data.can_stand(p.x, p.y):
+			_stride += Vector2(position.x, position.z).distance_to(p)
+			position.x = p.x
+			position.z = p.y
+			return
+
+
+func _place(dt: float) -> void:
+	var h := scatter.data.height(position.x, position.z)
+	_y = h if dt == 0.0 else lerpf(_y, h, 1.0 - exp(-dt * 12.0))
+	position.y = _y
+	var k := clampf(_vel.length() / walk_speed, 0.0, 1.3)
+	cam.position = Vector3(sin(_stride * 4.1) * 0.010 * k, eye + sin(_stride * 8.2) * 0.016 * k, 0)
+	rotation.y = yaw
+	cam.rotation.x = pitch

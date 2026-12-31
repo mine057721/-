@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://mountain/shaders/ground.gdshader" id="1_4g017"]
+[ext_resource type="Texture2D" path="res://mountain/tex/light_far.png" id="2_riqyi"]
+[ext_resource type="Texture2D" path="res://mountain/tex/light_near.png" id="3_ks44t"]
+[ext_resource type="Texture2D" path="res://mountain/tex/litter_a.png" id="4_xrvbb"]
+[ext_resource type="Texture2D" path="res://mountain/tex/litter_n.png" id="5_yg0kq"]
+[ext_resource type="Texture2D" path="res://mountain/tex/masks.png" id="6_v30le"]
+[ext_resource type="Texture2D" path="res://mountain/tex/pebble_a.png" id="7_lbe6e"]
+[ext_resource type="Texture2D" path="res://mountain/tex/pebble_n.png" id="8_0tv00"]
+[ext_resource type="Texture2D" path="res://mountain/tex/soil_a.png" id="9_te45c"]
+[ext_resource type="Texture2D" path="res://mountain/tex/soil_n.png" id="10_83425"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_4g017")
+shader_parameter/light_near = ExtResource("3_ks44t")
+shader_parameter/light_far = ExtResource("2_riqyi")
+shader_parameter/litter_a = ExtResource("4_xrvbb")
+shader_parameter/litter_n = ExtResource("5_yg0kq")
+shader_parameter/soil_a = ExtResource("9_te45c")
+shader_parameter/soil_n = ExtResource("10_83425")
+shader_parameter/pebble_a = ExtResource("7_lbe6e")
+shader_parameter/pebble_n = ExtResource("8_0tv00")
+shader_parameter/masks = ExtResource("6_v30le")

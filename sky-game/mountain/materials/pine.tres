@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://mountain/shaders/bark.gdshader" id="1_hc4le"]
+[ext_resource type="Texture2D" path="res://mountain/tex/pine_a.png" id="2_5x7q0"]
+[ext_resource type="Texture2D" path="res://mountain/tex/pine_n.png" id="3_jx15e"]
+[ext_resource type="Texture2D" path="res://mountain/tex/light_far.png" id="4_kwb1h"]
+[ext_resource type="Texture2D" path="res://mountain/tex/light_near.png" id="5_30d4i"]
+[ext_resource type="Texture2D" path="res://mountain/tex/masks.png" id="6_nvauy"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_hc4le")
+shader_parameter/light_near = ExtResource("5_30d4i")
+shader_parameter/light_far = ExtResource("4_kwb1h")
+shader_parameter/bark_a = ExtResource("2_5x7q0")
+shader_parameter/bark_n = ExtResource("3_jx15e")
+shader_parameter/masks = ExtResource("6_nvauy")
+shader_parameter/pine = 1.0
+shader_parameter/stretch = 0.5

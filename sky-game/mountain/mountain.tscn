@@ -1,0 +1,540 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mountain/mountain.gd" id="1_12a0r"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/hills.res" id="2_xpskr"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_l0.res" id="3_k8lks"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_l1.res" id="4_2v1be"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_l10.res" id="5_6f27b"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_l11.res" id="6_ek653"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_l2.res" id="7_1hvcd"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_l3.res" id="8_uaton"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_l4.res" id="9_b5b6w"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_l5.res" id="10_2csgw"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_l6.res" id="11_8cql6"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_l7.res" id="12_pddvm"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_l8.res" id="13_b0cmj"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_l9.res" id="14_hl680"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_m0.res" id="15_aoc74"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_m1.res" id="16_jql71"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_m10.res" id="17_m6eai"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_m11.res" id="18_pnm56"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_m2.res" id="19_05yob"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_m3.res" id="20_tf8xd"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_m4.res" id="21_jx1rt"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_m5.res" id="22_q3sqn"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_m6.res" id="23_rrj5x"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_m7.res" id="24_4kt72"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_m8.res" id="25_5dscq"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_m9.res" id="26_kyyfk"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_r0.res" id="27_n5k65"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_r1.res" id="28_ww2fq"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_r10.res" id="29_ut470"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_r11.res" id="30_7d358"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_r2.res" id="31_ue61o"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_r3.res" id="32_0ab3e"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_r4.res" id="33_npl3j"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_r5.res" id="34_op126"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_r6.res" id="35_tkt4n"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_r7.res" id="36_sokcg"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_r8.res" id="37_fba52"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_r9.res" id="38_pvfsk"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_sa0.res" id="39_wmf0s"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_sa1.res" id="40_b8drs"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_sa2.res" id="41_yt5wt"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_sa3.res" id="42_aqou4"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_sa4.res" id="43_ki87x"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_sa5.res" id="44_rorw7"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_sa6.res" id="45_snsex"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_sa7.res" id="46_vxakh"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_sb0.res" id="47_x1gj4"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_sb1.res" id="48_r1gkh"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_sb2.res" id="49_nejsc"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_sb3.res" id="50_nbnav"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_sb4.res" id="51_yo7x5"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/terrain_sb5.res" id="52_naunj"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/wood_b0.res" id="53_uig56"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/wood_b1.res" id="54_ualyb"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/wood_b2.res" id="55_iwl7t"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/wood_b3.res" id="56_0cdtn"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/wood_b4.res" id="57_6kevn"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/wood_b5.res" id="58_nkvtm"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/wood_b6.res" id="59_abhrd"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/wood_b7.res" id="60_qv5jd"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/wood_l0.res" id="61_3syhj"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/wood_l1.res" id="62_u8xob"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/wood_l10.res" id="63_q0maq"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/wood_l11.res" id="64_bis3v"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/wood_l2.res" id="65_3mukd"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/wood_l3.res" id="66_phhj4"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/wood_l4.res" id="67_udfho"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/wood_l5.res" id="68_sa8a6"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/wood_l6.res" id="69_wah4m"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/wood_l7.res" id="70_teswj"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/wood_l8.res" id="71_l1img"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/wood_l9.res" id="72_vufpf"]
+[ext_resource type="Material" path="res://mountain/materials/lake.tres" id="73_mysvd"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/water_lake.res" id="74_04u5a"]
+[ext_resource type="Material" path="res://mountain/materials/pool.tres" id="75_xn6vc"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/water_pool.res" id="76_d0jvn"]
+[ext_resource type="Material" path="res://mountain/materials/stream.tres" id="77_43s1o"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/water_stream.res" id="78_mjgyk"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/mirror_ground.res" id="79_jt6il"]
+[ext_resource type="Script" path="res://mountain/scatter.gd" id="80_01maa"]
+[ext_resource type="Resource" path="res://mountain/geo/scatter.res" id="81_wumdi"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/branch0.res" id="82_uasbb"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/branch1.res" id="83_qq7qq"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/deadfall0.res" id="84_smja2"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/deadfall1.res" id="85_ogel8"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/grass0.res" id="86_eakv5"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/grass1.res" id="87_ybn4o"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/grass2.res" id="88_cxumd"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/leaf0.res" id="89_phqmo"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/leaf1.res" id="90_msppf"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/leaf2.res" id="91_he8le"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/oak0_0.res" id="92_su5ub"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/oak0_1.res" id="93_2wrd7"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/oak1_0.res" id="94_s1o1u"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/oak1_1.res" id="95_tqmy1"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/oak2_0.res" id="96_sv3m0"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/oak2_1.res" id="97_8sbiv"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/oak3_0.res" id="98_aqndt"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/oak3_1.res" id="99_e7djw"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/pine0_0.res" id="100_gc42h"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/pine0_1.res" id="101_d2uro"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/pine1_0.res" id="102_rh0hv"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/pine1_1.res" id="103_pv6ip"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/pine2_0.res" id="104_4o175"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/pine2_1.res" id="105_ha047"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/reed0.res" id="106_nlsyy"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/reed1.res" id="107_vv2h0"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/rock0.res" id="108_widhi"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/rock1.res" id="109_0hvgl"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/rock2.res" id="110_kxqja"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/rockfar0.res" id="111_1k5ad"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/rockfar1.res" id="112_sdstt"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/rockfar2.res" id="113_28hxl"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/sapling0.res" id="114_kyjbt"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/sapling1.res" id="115_8vng5"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/shrub0.res" id="116_gsj74"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/shrub1.res" id="117_8f1t4"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/shrub2.res" id="118_m3pqr"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/stone0.res" id="119_jm1bc"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/stone1.res" id="120_gd27f"]
+[ext_resource type="ArrayMesh" path="res://mountain/geo/stone2.res" id="121_qoih8"]
+[ext_resource type="Material" path="res://mountain/materials/far_tree.tres" id="122_yfuvr"]
+[ext_resource type="Material" path="res://mountain/materials/far_tree_mirror.tres" id="123_ai30t"]
+[ext_resource type="Material" path="res://mountain/materials/sky.tres" id="124_1x20c"]
+[ext_resource type="Script" path="res://mountain/walker.gd" id="125_4iegd"]
+[ext_resource type="Script" path="res://mountain/hud.gd" id="126_fu30t"]
+
+[sub_resource type="Sky" id="Sky_ul3pn"]
+sky_material = ExtResource("124_1x20c")
+process_mode = 1
+radiance_size = 0
+
+[sub_resource type="Environment" id="Environment_4g62j"]
+background_mode = 2
+sky = SubResource("Sky_ul3pn")
+ambient_light_source = 1
+reflected_light_source = 1
+tonemap_mode = 4
+tonemap_white = 6.0
+
+[node name="Mountain" type="Node3D" unique_id=47064698]
+script = ExtResource("1_12a0r")
+
+[node name="Terrain" type="Node3D" parent="." unique_id=794889723]
+
+[node name="hills" type="MeshInstance3D" parent="Terrain" unique_id=1014113499]
+layers = 3
+cast_shadow = 0
+mesh = ExtResource("2_xpskr")
+
+[node name="l0" type="MeshInstance3D" parent="Terrain" unique_id=878219869]
+cast_shadow = 0
+mesh = ExtResource("3_k8lks")
+
+[node name="l1" type="MeshInstance3D" parent="Terrain" unique_id=544991651]
+cast_shadow = 0
+mesh = ExtResource("4_2v1be")
+
+[node name="l10" type="MeshInstance3D" parent="Terrain" unique_id=175911907]
+cast_shadow = 0
+mesh = ExtResource("5_6f27b")
+
+[node name="l11" type="MeshInstance3D" parent="Terrain" unique_id=579292586]
+cast_shadow = 0
+mesh = ExtResource("6_ek653")
+
+[node name="l2" type="MeshInstance3D" parent="Terrain" unique_id=360917046]
+cast_shadow = 0
+mesh = ExtResource("7_1hvcd")
+
+[node name="l3" type="MeshInstance3D" parent="Terrain" unique_id=1731077524]
+cast_shadow = 0
+mesh = ExtResource("8_uaton")
+
+[node name="l4" type="MeshInstance3D" parent="Terrain" unique_id=476219752]
+cast_shadow = 0
+mesh = ExtResource("9_b5b6w")
+
+[node name="l5" type="MeshInstance3D" parent="Terrain" unique_id=747432685]
+cast_shadow = 0
+mesh = ExtResource("10_2csgw")
+
+[node name="l6" type="MeshInstance3D" parent="Terrain" unique_id=1710268656]
+cast_shadow = 0
+mesh = ExtResource("11_8cql6")
+
+[node name="l7" type="MeshInstance3D" parent="Terrain" unique_id=107964164]
+cast_shadow = 0
+mesh = ExtResource("12_pddvm")
+
+[node name="l8" type="MeshInstance3D" parent="Terrain" unique_id=1142884829]
+cast_shadow = 0
+mesh = ExtResource("13_b0cmj")
+
+[node name="l9" type="MeshInstance3D" parent="Terrain" unique_id=1203905039]
+cast_shadow = 0
+mesh = ExtResource("14_hl680")
+
+[node name="m0" type="MeshInstance3D" parent="Terrain" unique_id=580039861]
+cast_shadow = 0
+mesh = ExtResource("15_aoc74")
+
+[node name="m1" type="MeshInstance3D" parent="Terrain" unique_id=1424770671]
+cast_shadow = 0
+mesh = ExtResource("16_jql71")
+
+[node name="m10" type="MeshInstance3D" parent="Terrain" unique_id=745948269]
+cast_shadow = 0
+mesh = ExtResource("17_m6eai")
+
+[node name="m11" type="MeshInstance3D" parent="Terrain" unique_id=1400207297]
+cast_shadow = 0
+mesh = ExtResource("18_pnm56")
+
+[node name="m2" type="MeshInstance3D" parent="Terrain" unique_id=1466815173]
+cast_shadow = 0
+mesh = ExtResource("19_05yob")
+
+[node name="m3" type="MeshInstance3D" parent="Terrain" unique_id=1234980183]
+cast_shadow = 0
+mesh = ExtResource("20_tf8xd")
+
+[node name="m4" type="MeshInstance3D" parent="Terrain" unique_id=1007523943]
+cast_shadow = 0
+mesh = ExtResource("21_jx1rt")
+
+[node name="m5" type="MeshInstance3D" parent="Terrain" unique_id=1601102052]
+cast_shadow = 0
+mesh = ExtResource("22_q3sqn")
+
+[node name="m6" type="MeshInstance3D" parent="Terrain" unique_id=624548751]
+cast_shadow = 0
+mesh = ExtResource("23_rrj5x")
+
+[node name="m7" type="MeshInstance3D" parent="Terrain" unique_id=65798082]
+cast_shadow = 0
+mesh = ExtResource("24_4kt72")
+
+[node name="m8" type="MeshInstance3D" parent="Terrain" unique_id=1986351867]
+cast_shadow = 0
+mesh = ExtResource("25_5dscq")
+
+[node name="m9" type="MeshInstance3D" parent="Terrain" unique_id=681658530]
+cast_shadow = 0
+mesh = ExtResource("26_kyyfk")
+
+[node name="r0" type="MeshInstance3D" parent="Terrain" unique_id=1200256545]
+cast_shadow = 0
+mesh = ExtResource("27_n5k65")
+
+[node name="r1" type="MeshInstance3D" parent="Terrain" unique_id=1348394720]
+cast_shadow = 0
+mesh = ExtResource("28_ww2fq")
+
+[node name="r10" type="MeshInstance3D" parent="Terrain" unique_id=1284702937]
+cast_shadow = 0
+mesh = ExtResource("29_ut470")
+
+[node name="r11" type="MeshInstance3D" parent="Terrain" unique_id=1935762402]
+cast_shadow = 0
+mesh = ExtResource("30_7d358")
+
+[node name="r2" type="MeshInstance3D" parent="Terrain" unique_id=1296001920]
+cast_shadow = 0
+mesh = ExtResource("31_ue61o")
+
+[node name="r3" type="MeshInstance3D" parent="Terrain" unique_id=111392187]
+cast_shadow = 0
+mesh = ExtResource("32_0ab3e")
+
+[node name="r4" type="MeshInstance3D" parent="Terrain" unique_id=288636436]
+cast_shadow = 0
+mesh = ExtResource("33_npl3j")
+
+[node name="r5" type="MeshInstance3D" parent="Terrain" unique_id=1816443009]
+cast_shadow = 0
+mesh = ExtResource("34_op126")
+
+[node name="r6" type="MeshInstance3D" parent="Terrain" unique_id=1401230542]
+cast_shadow = 0
+mesh = ExtResource("35_tkt4n")
+
+[node name="r7" type="MeshInstance3D" parent="Terrain" unique_id=886832922]
+cast_shadow = 0
+mesh = ExtResource("36_sokcg")
+
+[node name="r8" type="MeshInstance3D" parent="Terrain" unique_id=132557202]
+cast_shadow = 0
+mesh = ExtResource("37_fba52")
+
+[node name="r9" type="MeshInstance3D" parent="Terrain" unique_id=1772209184]
+cast_shadow = 0
+mesh = ExtResource("38_pvfsk")
+
+[node name="sa0" type="MeshInstance3D" parent="Terrain" unique_id=2005424451]
+cast_shadow = 0
+mesh = ExtResource("39_wmf0s")
+
+[node name="sa1" type="MeshInstance3D" parent="Terrain" unique_id=1493817734]
+cast_shadow = 0
+mesh = ExtResource("40_b8drs")
+
+[node name="sa2" type="MeshInstance3D" parent="Terrain" unique_id=900556770]
+cast_shadow = 0
+mesh = ExtResource("41_yt5wt")
+
+[node name="sa3" type="MeshInstance3D" parent="Terrain" unique_id=1825286075]
+cast_shadow = 0
+mesh = ExtResource("42_aqou4")
+
+[node name="sa4" type="MeshInstance3D" parent="Terrain" unique_id=956339344]
+cast_shadow = 0
+mesh = ExtResource("43_ki87x")
+
+[node name="sa5" type="MeshInstance3D" parent="Terrain" unique_id=895230561]
+cast_shadow = 0
+mesh = ExtResource("44_rorw7")
+
+[node name="sa6" type="MeshInstance3D" parent="Terrain" unique_id=1199713755]
+cast_shadow = 0
+mesh = ExtResource("45_snsex")
+
+[node name="sa7" type="MeshInstance3D" parent="Terrain" unique_id=27344611]
+cast_shadow = 0
+mesh = ExtResource("46_vxakh")
+
+[node name="sb0" type="MeshInstance3D" parent="Terrain" unique_id=103570399]
+cast_shadow = 0
+mesh = ExtResource("47_x1gj4")
+
+[node name="sb1" type="MeshInstance3D" parent="Terrain" unique_id=1330289645]
+cast_shadow = 0
+mesh = ExtResource("48_r1gkh")
+
+[node name="sb2" type="MeshInstance3D" parent="Terrain" unique_id=1767821403]
+cast_shadow = 0
+mesh = ExtResource("49_nejsc")
+
+[node name="sb3" type="MeshInstance3D" parent="Terrain" unique_id=1485440401]
+cast_shadow = 0
+mesh = ExtResource("50_nbnav")
+
+[node name="sb4" type="MeshInstance3D" parent="Terrain" unique_id=804551965]
+cast_shadow = 0
+mesh = ExtResource("51_yo7x5")
+
+[node name="sb5" type="MeshInstance3D" parent="Terrain" unique_id=637734375]
+cast_shadow = 0
+mesh = ExtResource("52_naunj")
+
+[node name="Path" type="Node3D" parent="." unique_id=1774955678]
+
+[node name="wood_b0" type="MeshInstance3D" parent="Path" unique_id=420770011]
+cast_shadow = 0
+mesh = ExtResource("53_uig56")
+
+[node name="wood_b1" type="MeshInstance3D" parent="Path" unique_id=1601703841]
+cast_shadow = 0
+mesh = ExtResource("54_ualyb")
+
+[node name="wood_b2" type="MeshInstance3D" parent="Path" unique_id=1318231405]
+cast_shadow = 0
+mesh = ExtResource("55_iwl7t")
+
+[node name="wood_b3" type="MeshInstance3D" parent="Path" unique_id=1708874763]
+cast_shadow = 0
+mesh = ExtResource("56_0cdtn")
+
+[node name="wood_b4" type="MeshInstance3D" parent="Path" unique_id=1404897035]
+cast_shadow = 0
+mesh = ExtResource("57_6kevn")
+
+[node name="wood_b5" type="MeshInstance3D" parent="Path" unique_id=730847875]
+cast_shadow = 0
+mesh = ExtResource("58_nkvtm")
+
+[node name="wood_b6" type="MeshInstance3D" parent="Path" unique_id=1479373922]
+cast_shadow = 0
+mesh = ExtResource("59_abhrd")
+
+[node name="wood_b7" type="MeshInstance3D" parent="Path" unique_id=1819007261]
+cast_shadow = 0
+mesh = ExtResource("60_qv5jd")
+
+[node name="wood_l0" type="MeshInstance3D" parent="Path" unique_id=692802576]
+cast_shadow = 0
+mesh = ExtResource("61_3syhj")
+
+[node name="wood_l1" type="MeshInstance3D" parent="Path" unique_id=807583469]
+cast_shadow = 0
+mesh = ExtResource("62_u8xob")
+
+[node name="wood_l10" type="MeshInstance3D" parent="Path" unique_id=1484074348]
+cast_shadow = 0
+mesh = ExtResource("63_q0maq")
+
+[node name="wood_l11" type="MeshInstance3D" parent="Path" unique_id=1439835567]
+cast_shadow = 0
+mesh = ExtResource("64_bis3v")
+
+[node name="wood_l2" type="MeshInstance3D" parent="Path" unique_id=1500902051]
+cast_shadow = 0
+mesh = ExtResource("65_3mukd")
+
+[node name="wood_l3" type="MeshInstance3D" parent="Path" unique_id=965946073]
+cast_shadow = 0
+mesh = ExtResource("66_phhj4")
+
+[node name="wood_l4" type="MeshInstance3D" parent="Path" unique_id=760475896]
+cast_shadow = 0
+mesh = ExtResource("67_udfho")
+
+[node name="wood_l5" type="MeshInstance3D" parent="Path" unique_id=620788977]
+cast_shadow = 0
+mesh = ExtResource("68_sa8a6")
+
+[node name="wood_l6" type="MeshInstance3D" parent="Path" unique_id=1116643548]
+cast_shadow = 0
+mesh = ExtResource("69_wah4m")
+
+[node name="wood_l7" type="MeshInstance3D" parent="Path" unique_id=1560239337]
+cast_shadow = 0
+mesh = ExtResource("70_teswj")
+
+[node name="wood_l8" type="MeshInstance3D" parent="Path" unique_id=1181480748]
+cast_shadow = 0
+mesh = ExtResource("71_l1img")
+
+[node name="wood_l9" type="MeshInstance3D" parent="Path" unique_id=1650446335]
+cast_shadow = 0
+mesh = ExtResource("72_vufpf")
+
+[node name="Water" type="Node3D" parent="." unique_id=411121318]
+
+[node name="lake" type="MeshInstance3D" parent="Water" unique_id=1207632385]
+material_override = ExtResource("73_mysvd")
+cast_shadow = 0
+mesh = ExtResource("74_04u5a")
+
+[node name="pool" type="MeshInstance3D" parent="Water" unique_id=94717079]
+material_override = ExtResource("75_xn6vc")
+cast_shadow = 0
+mesh = ExtResource("76_d0jvn")
+
+[node name="stream" type="MeshInstance3D" parent="Water" unique_id=953752031]
+material_override = ExtResource("77_43s1o")
+cast_shadow = 0
+mesh = ExtResource("78_mjgyk")
+
+[node name="Mirrored" type="Node3D" parent="." unique_id=139269008]
+
+[node name="mirror_ground" type="MeshInstance3D" parent="Mirrored" unique_id=606061678]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("79_jt6il")
+
+[node name="Scatter" type="Node3D" parent="." unique_id=1809290159]
+script = ExtResource("80_01maa")
+data = ExtResource("81_wumdi")
+meshes = {
+"branch0": ExtResource("82_uasbb"),
+"branch1": ExtResource("83_qq7qq"),
+"deadfall0": ExtResource("84_smja2"),
+"deadfall1": ExtResource("85_ogel8"),
+"grass0": ExtResource("86_eakv5"),
+"grass1": ExtResource("87_ybn4o"),
+"grass2": ExtResource("88_cxumd"),
+"leaf0": ExtResource("89_phqmo"),
+"leaf1": ExtResource("90_msppf"),
+"leaf2": ExtResource("91_he8le"),
+"oak0_0": ExtResource("92_su5ub"),
+"oak0_1": ExtResource("93_2wrd7"),
+"oak1_0": ExtResource("94_s1o1u"),
+"oak1_1": ExtResource("95_tqmy1"),
+"oak2_0": ExtResource("96_sv3m0"),
+"oak2_1": ExtResource("97_8sbiv"),
+"oak3_0": ExtResource("98_aqndt"),
+"oak3_1": ExtResource("99_e7djw"),
+"pine0_0": ExtResource("100_gc42h"),
+"pine0_1": ExtResource("101_d2uro"),
+"pine1_0": ExtResource("102_rh0hv"),
+"pine1_1": ExtResource("103_pv6ip"),
+"pine2_0": ExtResource("104_4o175"),
+"pine2_1": ExtResource("105_ha047"),
+"reed0": ExtResource("106_nlsyy"),
+"reed1": ExtResource("107_vv2h0"),
+"rock0": ExtResource("108_widhi"),
+"rock1": ExtResource("109_0hvgl"),
+"rock2": ExtResource("110_kxqja"),
+"rockfar0": ExtResource("111_1k5ad"),
+"rockfar1": ExtResource("112_sdstt"),
+"rockfar2": ExtResource("113_28hxl"),
+"sapling0": ExtResource("114_kyjbt"),
+"sapling1": ExtResource("115_8vng5"),
+"shrub0": ExtResource("116_gsj74"),
+"shrub1": ExtResource("117_8f1t4"),
+"shrub2": ExtResource("118_m3pqr"),
+"stone0": ExtResource("119_jm1bc"),
+"stone1": ExtResource("120_gd27f"),
+"stone2": ExtResource("121_qoih8")
+}
+far_material = ExtResource("122_yfuvr")
+mirror_material = ExtResource("123_ai30t")
+
+[node name="World" type="WorldEnvironment" parent="." unique_id=1561441647]
+environment = SubResource("Environment_4g62j")
+
+[node name="Walker" type="Node3D" parent="." unique_id=321462845 node_paths=PackedStringArray("scatter")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
+script = ExtResource("125_4iegd")
+scatter = NodePath("../Scatter")
+
+[node name="Camera" type="Camera3D" parent="Walker" unique_id=1525977709]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.58, 0)
+cull_mask = 1
+fov = 62.0
+near = 0.08
+far = 1600.0
+
+[node name="Mirror" type="SubViewport" parent="." unique_id=450311851]
+size = Vector2i(640, 360)
+
+[node name="Camera" type="Camera3D" parent="Mirror" unique_id=699813273]
+cull_mask = 2
+near = 0.1
+far = 1600.0
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=480063501]
+
+[node name="Hud" type="Control" parent="UI" unique_id=1319150729 node_paths=PackedStringArray("walker", "mountain")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("126_fu30t")
+walker = NodePath("../../Walker")
+mountain = NodePath("../..")

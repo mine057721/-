@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>산 둘러보기</title>
+<meta name="claude:search" content="겨울 산길을 직접 걸어 다니며 둘러보는 3D 화면이에요. 판자와 통나무 계단이 깔린 한국 산길, 양옆의 참나무와 소나무 숲, 저수지, 개울, 샘이 있고 낮과 밤을 바꿀 수 있어요. 공포게임 《하늘과 같은 자》의 배경 시험판이에요. 산책 시뮬레이터, 워킹 시뮬레이터, Godot 웹 게임.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Song+Myung&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0b0f16;color:#f3f0e8;font:16px/1.6 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden;color-scheme:dark;word-break:keep-all;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+main{position:fixed;inset:0;display:grid;grid-template-columns:1fr 1fr;transition:opacity .9s}
+main.gone{opacity:0;pointer-events:none}
+button{position:relative;overflow:hidden;border:0;padding:0;color:inherit;font:inherit;background:#0b0f16;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%;transition:transform 1.4s ease-out,filter .5s}
+button:hover img,button:focus-visible img{transform:scale(1.035)}
+button:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+button::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 45%,#05080dcc)}
+button b{position:absolute;z-index:1;left:0;right:0;bottom:max(30px,7vh);font:400 clamp(30px,4.4vw,52px)/1.05 "Song Myung",serif;text-shadow:0 2px 18px #000a}
+header{position:absolute;z-index:2;left:0;right:0;top:0;padding:clamp(18px,3.4vh,34px) 22px 60px;text-align:center;pointer-events:none;background:linear-gradient(#05080dd9,#05080d8c 55%,#0000);transition:opacity .4s}
+h1{margin:0 0 6px;font:400 clamp(32px,4.6vw,50px)/1.05 "Song Myung",serif}
+p{margin:0 auto;max-width:34em}
+main.busy button{cursor:default}
+main.busy button:not(.on) img{filter:brightness(.25)}
+main.busy button:not(.on) b{opacity:0}
+#load{position:absolute;z-index:3;left:0;right:0;bottom:0;height:4px;background:#fff3;display:none}
+#load i{display:block;height:100%;width:0;background:#f3f0e8}
+main.busy #load{display:block}
+#say{position:fixed;z-index:4;left:50%;bottom:max(22px,5vh);transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:10px 18px;border-radius:8px;background:#05080db8;text-align:center;pointer-events:none;opacity:0;transition:opacity .6s}
+#say.show{opacity:1}
+@media(max-aspect-ratio:1/1){main{grid-template:1fr 1fr/1fr}button b{bottom:26px}header{padding-bottom:40px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="-1">이 브라우저에서는 3D 화면을 띄울 수 없어요.</canvas>
+<main id="start">
+  <header>
+    <h1>산 둘러보기</h1>
+    <p>《하늘과 같은 자》 배경 시험판이에요. 산 전체의 16분의 1쯤 되는 구간을 걸어 볼 수 있어요. <span id="mb"></span>쯤 내려받으니 와이파이에서 여는 게 좋아요.</p>
+  </header>
+  <button data-night="0"><img src="day.jpg" alt="낮의 산길. 가운데 통나무 계단이 있고 오른쪽 나무 사이로 저수지가 보여요."><b>낮에 걷기</b></button>
+  <button data-night="1"><img src="night.jpg" alt="같은 자리의 밤. 달빛만 비치는 산길이에요."><b>밤에 걷기</b></button>
+  <div id="load"><i></i></div>
+</main>
+<div id="say" role="status"></div>
+<script src="engine.js"></script>
+<script>
+{
+const SIZES = /*SIZES*/{};                       // 파일마다 크기(바이트). tools/pack_web.py 가 채운다
+const PARTS = ['engine-1.wasm', 'engine-2.wasm']; // 엔진이 커서 둘로 나눠 두고, 받을 때 이어 붙인다
+const $ = s => document.querySelector(s), start = $('#start'), say = $('#say'), bar = $('#load i');
+const total = Object.values(SIZES).reduce((a, b) => a + b, 0), MB = n => Math.round(n / 1048576);
+$('#mb').textContent = MB(total) + 'MB';
+const touch = matchMedia('(pointer: coarse)').matches;
+let timer;
+const tell = (t, ms) => { clearTimeout(timer); say.textContent = t; say.classList.add('show'); if (ms) timer = setTimeout(() => say.classList.remove('show'), ms); };
+
+let got = 0, stop = false;
+const step = n => {
+  if (stop) return;
+  got += n;
+  const k = Math.min(got / total, 1);
+  bar.style.width = k * 100 + '%';
+  tell(k < 1 ? `산을 불러오는 중이에요. ${MB(got)} / ${MB(total)}MB` : '나무를 심는 중이에요');
+};
+const open = async u => { const r = await fetch0(u); if (!r.ok) throw new Error(u + ' ' + r.status); return r; };
+const load = async u => {
+  const rd = (await open(u)).body.getReader(), parts = [];
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); step(value.length); }
+  return new Uint8Array(await new Blob(parts).arrayBuffer());
+};
+
+// 엔진은 받는 대로 바로 풀 수 있게 두 조각을 하나로 이어 흘려보낸다
+const fetch0 = window.fetch.bind(window);
+window.fetch = (u, o) => {
+  if (!String(u.url || u).endsWith('engine.wasm')) return fetch0(u, o);
+  return Promise.all(PARTS.map(open)).then(rs => {
+    let i = 0, rd = rs[0].body.getReader();
+    return new Response(new ReadableStream({
+      async pull(c) {
+        for (;;) {
+          const { done, value } = await rd.read();
+          if (!done) { step(value.length); return c.enqueue(value); }
+          if (++i === rs.length) return c.close();
+          rd = rs[i].body.getReader();
+        }
+      }
+    }), { headers: { 'Content-Type': 'application/wasm' } });
+  });
+};
+
+// game.json 에 적힌 장면, 코드, 모양 파일들을 Godot 이 읽는 묶음(PCK) 하나로 이어 붙인다
+function pack(g) {
+  const enc = new TextEncoder(), pad = (n, k) => Math.ceil(n / k) * k;
+  const unb64 = s => { const t = atob(s), a = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) a[i] = t.charCodeAt(i); return a; };
+  const fs = g.files.map(f => ({ name: enc.encode(f.path), data: f.text === undefined ? unb64(f.base64) : enc.encode(f.text), md5: f.md5, order: f.order }));
+  let at = g.base;
+  for (const f of fs) { f.at = at; at = pad(at + f.data.length, g.align); }
+  const dir = at, dirs = fs.slice().sort((a, b) => a.order - b.order), size = dir + 4 + dirs.reduce((n, f) => n + 4 + pad(f.name.length, 4) + 36, 0);
+  const out = new Uint8Array(size), v = new DataView(out.buffer), u32 = (p, x) => v.setUint32(p, x, true), u64 = (p, x) => { u32(p, x); u32(p + 4, 0); };
+  out.set(enc.encode('GDPC')); g.version.forEach((x, i) => u32(4 + i * 4, x)); u64(24, g.base); u64(32, dir);
+  for (const f of fs) out.set(f.data, f.at);
+  let p = dir; u32(p, dirs.length); p += 4;
+  for (const f of dirs) {
+    const n = pad(f.name.length, 4);
+    u32(p, n); out.set(f.name, p + 4); p += 4 + n; u64(p, f.at - g.base); u64(p + 8, f.data.length);
+    for (let i = 0; i < 16; i++) out[p + 16 + i] = parseInt(f.md5.substr(i * 2, 2), 16);
+    p += 36;
+  }
+  return out;
+}
+
+async function go(b) {
+  if (start.classList.contains('busy')) return;
+  start.classList.add('busy'); b.classList.add('on');
+  const missing = Engine.getMissingFeatures({ threads: false });
+  if (missing.length) return tell('이 브라우저에서는 3D 화면을 띄울 수 없어요. 크롬이나 사파리 최신판에서 열어 주세요.');
+  tell('산을 불러오는 중이에요');
+  const engine = new Engine({ canvas: $('#canvas'), executable: 'engine', canvasResizePolicy: 2, focusCanvas: true, unloadAfterInit: true });
+  window.onMountainReady = () => {
+    if (start.classList.contains('gone')) return;
+    start.classList.add('gone');
+    setTimeout(() => start.remove(), 1000);
+    tell(touch ? '왼쪽을 끌면 걷고, 오른쪽을 끌면 둘러봐요. 끝까지 밀면 달려요. 오른쪽 위 단추는 낮과 밤이에요.'
+               : 'WASD로 걷고 마우스로 둘러봐요. 화면을 한 번 클릭하면 마우스가 고정돼요. Shift는 달리기, N은 낮과 밤, Esc는 마우스 풀기예요.', 11000);
+    $('#canvas').focus();
+  };
+  try {
+    const pics = Object.keys(SIZES).filter(n => n.startsWith('tex/'));
+    const [game, ...tex] = await Promise.all([load('game.json'), ...pics.map(load), engine.init('engine')]);
+    const g = JSON.parse(new TextDecoder().decode(game));
+    pics.forEach((n, i) => engine.preloadFile(tex[i].buffer, '/' + n));
+    engine.preloadFile(new TextEncoder().encode(JSON.stringify(g.ids)).buffer, '/tex/ids.json');
+    engine.preloadFile(pack(g).buffer, 'mountain.pck');
+    await engine.start({ args: ['--main-pack', 'mountain.pck', '--audio-driver', 'Dummy', '--'].concat(b.dataset.night === '1' ? ['night'] : []) });
+    setTimeout(window.onMountainReady, 20000);
+  }
+  catch (e) { stuck(e); }
+}
+const stuck = e => {
+  console.error(e);
+  if (!start.classList.contains('gone')) { stop = true; tell('불러오다가 멈췄어요. 새로고침해서 다시 해 보세요. (' + (e && e.message || e) + ')'); }
+};
+addEventListener('unhandledrejection', e => stuck(e.reason));   // 엔진 안에서 난 오류는 여기로 온다
+document.querySelectorAll('button').forEach(b => b.addEventListener('click', () => go(b)));
+}
+</script>
+</body>
+</html>
