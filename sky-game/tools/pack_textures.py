@@ -56,6 +56,7 @@ def barks():
 def cliff(): wr("cliff_n", rd("cliff_n"))
 def cards():
     for n in ("leaves", "needles", "young", "bloom", "fir"): a = rd(n + "_a"); wr(n + "_a", np.concatenate([bleed(a[..., :3], a[..., 3]), a[..., 3:]], -1))
+def lawn(): a = sum(np.load(f).astype("f4") for f in sorted(glob.glob(f"{T}/lawn_raw[0-9].npy"))); wr("lawn_a", np.concatenate([bleed(a[..., :3], a[..., 3]), a[..., 3:]], -1))
 def raw(w): return sum(np.load(f).astype("f4") for f in sorted(glob.glob(f"{T}/trees_raw_{w}[0-9].npy")))
 
 

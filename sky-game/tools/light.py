@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 from scipy.spatial import cKDTree
 import baker, world as W, layout as L
-from baker import GROUND, TRUNK, CROWN, SHELL
+from baker import GROUND, TRUNK, CROWN, SHELL, LEDGE
 from plants import KINDS, LOOK
 
 GEO, PLANT, TEX, OUT = sys.argv[1:5]; FAST = float((sys.argv[5:6] or ["1"])[0]); ONLY = [int(a) for a in sys.argv[6:]]; os.makedirs(OUT, exist_ok=True)
@@ -42,7 +42,7 @@ def scene():
         elif k[:4] == "rope": d = np.load(f); sc.put(sc.add(d["v"], d["i"], CROWN))
         elif k[:8] == "rockface":
             d = np.load(f); v, n, i = d["v"], d["n"], d["i"]; faces.append((k, v, n)); fl = (d["c"][i][:, :, 2].min(1) > .5) & (n[i][:, :, 1].min(1) > .55) if "cave" in k else np.zeros(len(i), bool)
-            for m, a in ((fl, GROUND), (~fl, SHELL)):
+            for m, a in ((fl, GROUND), (~fl, SHELL if "cave" in k else LEDGE)):
                 if m.any(): sc.put(sc.add(v, i[m], a))
     far = np.load(GEO + "/coarse.npz") if os.path.exists(GEO + "/coarse.npz") else None      # 멀리서 그늘을 던지는 산등성이
     if far is not None:                              # 자세한 땅이 있는 자리의 성긴 땅은 뺀다 (절벽이나 골짜기 앞을 가로막는다)

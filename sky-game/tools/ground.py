@@ -87,7 +87,7 @@ def mesh():
     c3 = P[T].mean(1); ca, cb = W.cave_ab(*c3.T); q = np.where((np.abs(ca) < 4.5) & (cb > .3) & (cb < 10))[0]; keep = np.ones(len(T), bool); va, vb = W.cave_ab(*P[T[q]].reshape(-1, 2).T); va, vb, vy = np.c_[va.reshape(-1, 3), ca[q]], np.c_[vb.reshape(-1, 3), cb[q]], np.c_[y[T[q]], y[T[q]].mean(1)] - W.CAVE_Y; vd = np.stack([CV.void(va[:, [k]], vy[:, [k]], vb[:, [k]], False)[:, 0] for k in range(4)], 1)
     keep[q[(vd.min(1) < .10) | ((np.abs(ca[q] - CV.mid(cb[q])) < CV.wide(cb[q]) + .3) & (vy[:, 3] < 2.5) & (vy[:, 3] > -.1) & (cb[q] > .55))]] = False
     # 절벽이 덮어 주는 가파른 면도 걷어낸다 (그대로 두면 절벽 앞으로 삐져나온다)
-    e1, e2 = V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]; tn = np.abs(norm(np.cross(e1, e2))[:, 1]); cd = W.cliff_d(*c3.T)[0]; q = np.where((cd > -1) & (cd < 16) & (tn < .60))[0]; keep[q[CL.covers(*c3[q].T)]] = False; T, key = T[keep], key[keep]
+    e1, e2 = V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]; tn = np.abs(norm(np.cross(e1, e2))[:, 1]); cd = W.cliff_d(*c3.T)[0]; q = np.where((cd > -1) & (cd < 16) & (tn < .60))[0]; keep[q[CL.covers(*c3[q].T)]] = False; q = np.where((cd > -1) & (cd < 16))[0]; keep[q[CL.buried(*c3[q].T)]] = False; T, key = T[keep], key[keep]
     for (i, j), s in BL.items():
         t_ = T[(key[:, 0] == i) & (key[:, 1] == j)]; u, f = np.unique(t_, return_inverse=True); f = f.reshape(-1, 3); v, n, c1, c2 = V[u], N[u], C[u], D[u]
         # 바깥 테두리에 치마를 달아 틈을 가린다
@@ -152,6 +152,9 @@ def strips():
     S += list(np.arange(cur, W._smax - .3, .30)); S = np.unique(np.array(S)); hw = W.half(S); mr = W.meadow_r(*W.path_at(S).T); us = np.linspace(-1, 1, 13); P, R = W.path_at(S), W.path_right(S); n = 0
     wide = hw + .30; X = P[:, None, 0] + R[:, None, 0] * us * wide[:, None]; Z = P[:, None, 1] + R[:, None, 1] * us * wide[:, None]; y, o = W.height(X.ravel(), Z.ravel(), True); y = y.reshape(X.shape); py = W.path_y(S)[:, None]; au = np.abs(us)[None] * wide[:, None]
     Y = W.tread(S)[:, None] + .016 * gnoise(X, Z, .50, 11) + .008 * gnoise(X, Z, .18, 12); st = W.stepped(S)[:, None]; Y = np.where(st, Y, Y + .035 * gnoise(X, Z, 1.6, 13) - .045 * smooth(1, .2, au / hw[:, None]))
+    sk = np.zeros(len(S), bool)
+    for kind, r, _ in W.RUNS: sk |= (kind == 1) & (S >= r[0]) & (S < r[-1])
+    q = smooth(hw[:, None] - .38, hw[:, None] - .06, au) * sk[:, None]; Y = Y * (1 - q) + (py - .02 + .016 * gnoise(X, Z, .50, 11)) * q      # 돌계단의 양 끝은 턱 없이 비탈로 묻힌다
     k = smooth(hw[:, None] - .12, hw[:, None] + .28, au); Y = Y * (1 - k) + (y - .035) * k
     br = smooth(W.BROOK.at("w", o["tb"]) + 1.1, W.BROOK.at("w", o["tb"]) + .5, o["db"]).reshape(X.shape); br = np.maximum(br, (smooth(.60, .3, o["dt"]) * smooth(0, 5, o["tt"])).reshape(X.shape)); Y = Y * (1 - br) + (y - .14) * br      # 물을 건너는 자리에서는 띠를 땅 밑으로 가라앉힌다
     f1 = o["first"].reshape(X.shape); V = np.stack([X, Y, Z], -1); nz = gnoise(X, Z, .95, 13) + .7 * gnoise(X, Z, .34, 14); e = np.abs(us)[None]; soil = np.clip(1.02 - .55 * smooth(.35, 1.0, nz * .5 + .45 * e ** 3 + .28), 0, 1)

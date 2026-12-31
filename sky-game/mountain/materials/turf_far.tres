@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://mountain/shaders/lawn.gdshader" id="1_co61r"]
+[ext_resource type="Texture2D" path="res://mountain/tex/map_b.png" id="2_v1nu4"]
+[ext_resource type="Texture2D" path="res://mountain/tex/masks.png" id="3_3foy5"]
+[ext_resource type="Texture2D" path="res://mountain/tex/lawn_a.png" id="4_se5om"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_co61r")
+shader_parameter/map_b = ExtResource("2_v1nu4")
+shader_parameter/tex = ExtResource("4_se5om")
+shader_parameter/masks = ExtResource("3_3foy5")
+shader_parameter/cut = 0.34
+shader_parameter/fade_from = 35.519999999999996
+shader_parameter/fade_to = 46.56
+shader_parameter/tint = Vector3(0.98, 1.12, 0.92)
+shader_parameter/sway = 0.8

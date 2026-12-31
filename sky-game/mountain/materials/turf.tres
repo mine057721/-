@@ -1,16 +1,20 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://mountain/shaders/ribbon.gdshader" id="1_qb8ee"]
-[ext_resource type="Texture2D" path="res://mountain/tex/map_b.png" id="2_luqpd"]
+[ext_resource type="Material" path="res://mountain/materials/turf_edge.tres" id="1_rwsvw"]
+[ext_resource type="Shader" path="res://mountain/shaders/lawn.gdshader" id="2_e73xc"]
+[ext_resource type="Texture2D" path="res://mountain/tex/map_b.png" id="3_5hj6b"]
+[ext_resource type="Texture2D" path="res://mountain/tex/masks.png" id="4_eplbe"]
+[ext_resource type="Texture2D" path="res://mountain/tex/lawn_a.png" id="5_3vgsw"]
 
 [resource]
 render_priority = 0
-shader = ExtResource("1_qb8ee")
-shader_parameter/map_b = ExtResource("2_luqpd")
-shader_parameter/thick = 0.0
-shader_parameter/min_px = 1.1
-shader_parameter/fade_from = 21.599999999999998
-shader_parameter/fade_to = 29.099999999999998
-shader_parameter/sway = 0.05
-shader_parameter/soft = 0.6
-shader_parameter/ground = 1.0
+next_pass = ExtResource("1_rwsvw")
+shader = ExtResource("2_e73xc")
+shader_parameter/map_b = ExtResource("3_5hj6b")
+shader_parameter/tex = ExtResource("5_3vgsw")
+shader_parameter/masks = ExtResource("4_eplbe")
+shader_parameter/cut = 0.42
+shader_parameter/fade_from = 35.519999999999996
+shader_parameter/fade_to = 46.56
+shader_parameter/tint = Vector3(0.98, 1.12, 0.92)
+shader_parameter/sway = 0.8

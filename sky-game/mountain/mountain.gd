@@ -84,6 +84,10 @@ func go(i: int, fade := true) -> void:
 		veil.visible = false
 
 
+func going() -> bool:
+	return _going
+
+
 func set_night(v: bool) -> void:
 	night = v
 

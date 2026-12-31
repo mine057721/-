@@ -1,525 +1,585 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://mountain/mountain.gd" id="1_phhj4"]
-[ext_resource type="ArrayMesh" path="res://mountain/world/far0.res" id="2_udfho"]
-[ext_resource type="ArrayMesh" path="res://mountain/world/far1.res" id="3_sa8a6"]
-[ext_resource type="ArrayMesh" path="res://mountain/world/far2.res" id="4_wah4m"]
-[ext_resource type="ArrayMesh" path="res://mountain/world/far3.res" id="5_teswj"]
-[ext_resource type="ArrayMesh" path="res://mountain/world/far4.res" id="6_l1img"]
-[ext_resource type="ArrayMesh" path="res://mountain/world/far5.res" id="7_vufpf"]
-[ext_resource type="ArrayMesh" path="res://mountain/world/far6.res" id="8_mysvd"]
-[ext_resource type="ArrayMesh" path="res://mountain/world/far7.res" id="9_04u5a"]
-[ext_resource type="ArrayMesh" path="res://mountain/world/far8.res" id="10_xn6vc"]
-[ext_resource type="ArrayMesh" path="res://mountain/world/far9.res" id="11_d0jvn"]
-[ext_resource type="Material" path="res://mountain/materials/lake.tres" id="12_43s1o"]
-[ext_resource type="ArrayMesh" path="res://mountain/world/water_lake.res" id="13_mjgyk"]
-[ext_resource type="ArrayMesh" path="res://mountain/world/mirror_ground.res" id="14_jt6il"]
-[ext_resource type="ArrayMesh" path="res://mountain/world/c01.res" id="15_01maa"]
-[ext_resource type="ArrayMesh" path="res://mountain/world/c02.res" id="16_wumdi"]
-[ext_resource type="ArrayMesh" path="res://mountain/world/c03.res" id="17_uasbb"]
-[ext_resource type="ArrayMesh" path="res://mountain/world/c04.res" id="18_qq7qq"]
-[ext_resource type="ArrayMesh" path="res://mountain/world/c05.res" id="19_smja2"]
-[ext_resource type="ArrayMesh" path="res://mountain/world/c06.res" id="20_ogel8"]
-[ext_resource type="ArrayMesh" path="res://mountain/world/c07.res" id="21_eakv5"]
-[ext_resource type="ArrayMesh" path="res://mountain/world/c08.res" id="22_ybn4o"]
-[ext_resource type="ArrayMesh" path="res://mountain/world/c09.res" id="23_cxumd"]
-[ext_resource type="ArrayMesh" path="res://mountain/world/c10.res" id="24_phqmo"]
-[ext_resource type="ArrayMesh" path="res://mountain/world/c11.res" id="25_msppf"]
-[ext_resource type="ArrayMesh" path="res://mountain/world/c12.res" id="26_he8le"]
-[ext_resource type="ArrayMesh" path="res://mountain/world/c13.res" id="27_su5ub"]
-[ext_resource type="ArrayMesh" path="res://mountain/world/c14.res" id="28_2wrd7"]
-[ext_resource type="ArrayMesh" path="res://mountain/world/c15.res" id="29_s1o1u"]
-[ext_resource type="ArrayMesh" path="res://mountain/world/c16.res" id="30_tqmy1"]
-[ext_resource type="Script" path="res://mountain/light_tiles.gd" id="31_sv3m0"]
-[ext_resource type="Material" path="res://mountain/materials/ground.tres" id="32_8sbiv"]
-[ext_resource type="Material" path="res://mountain/materials/wood.tres" id="33_aqndt"]
-[ext_resource type="Material" path="res://mountain/materials/log.tres" id="34_e7djw"]
-[ext_resource type="Material" path="res://mountain/materials/step.tres" id="35_gc42h"]
-[ext_resource type="Material" path="res://mountain/materials/rope.tres" id="36_d2uro"]
-[ext_resource type="Material" path="res://mountain/materials/root.tres" id="37_rh0hv"]
-[ext_resource type="Material" path="res://mountain/materials/rockface.tres" id="38_pv6ip"]
-[ext_resource type="Material" path="res://mountain/materials/stream.tres" id="39_4o175"]
-[ext_resource type="Material" path="res://mountain/materials/pool.tres" id="40_ha047"]
-[ext_resource type="Material" path="res://mountain/materials/hills.tres" id="41_nlsyy"]
-[ext_resource type="Material" path="res://mountain/materials/oak.tres" id="42_vv2h0"]
-[ext_resource type="Material" path="res://mountain/materials/pine.tres" id="43_widhi"]
-[ext_resource type="Material" path="res://mountain/materials/twig.tres" id="44_0hvgl"]
-[ext_resource type="Material" path="res://mountain/materials/needle_edge.tres" id="45_kxqja"]
-[ext_resource type="Material" path="res://mountain/materials/needle.tres" id="46_1k5ad"]
-[ext_resource type="Material" path="res://mountain/materials/fir_edge.tres" id="47_sdstt"]
-[ext_resource type="Material" path="res://mountain/materials/fir.tres" id="48_28hxl"]
-[ext_resource type="Material" path="res://mountain/materials/young_edge.tres" id="49_kyjbt"]
-[ext_resource type="Material" path="res://mountain/materials/young.tres" id="50_8vng5"]
-[ext_resource type="Material" path="res://mountain/materials/bloom_edge.tres" id="51_gsj74"]
-[ext_resource type="Material" path="res://mountain/materials/bloom.tres" id="52_8f1t4"]
-[ext_resource type="Material" path="res://mountain/materials/grass.tres" id="53_m3pqr"]
-[ext_resource type="Material" path="res://mountain/materials/turf.tres" id="54_jm1bc"]
-[ext_resource type="Material" path="res://mountain/materials/reed.tres" id="55_gd27f"]
-[ext_resource type="Material" path="res://mountain/materials/shrub.tres" id="56_qoih8"]
-[ext_resource type="Material" path="res://mountain/materials/bush.tres" id="57_yfuvr"]
-[ext_resource type="Material" path="res://mountain/materials/stem_gold.tres" id="58_ai30t"]
-[ext_resource type="Material" path="res://mountain/materials/flower_gold.tres" id="59_1x20c"]
-[ext_resource type="Material" path="res://mountain/materials/stem_erythro.tres" id="60_4iegd"]
-[ext_resource type="Material" path="res://mountain/materials/flower_erythro.tres" id="61_fu30t"]
-[ext_resource type="Material" path="res://mountain/materials/stem_sprout.tres" id="62_ul3pn"]
-[ext_resource type="Material" path="res://mountain/materials/flower_sprout.tres" id="63_4g62j"]
-[ext_resource type="Material" path="res://mountain/materials/frond.tres" id="64_b0oq2"]
-[ext_resource type="Material" path="res://mountain/materials/shrub_leaf.tres" id="65_yivf4"]
-[ext_resource type="Material" path="res://mountain/materials/bush_flower.tres" id="66_lo0db"]
-[ext_resource type="Material" path="res://mountain/materials/spring_flower.tres" id="67_82ryj"]
-[ext_resource type="Material" path="res://mountain/materials/fern_leaf.tres" id="68_lf2up"]
-[ext_resource type="Material" path="res://mountain/materials/fallen.tres" id="69_pwycs"]
-[ext_resource type="Material" path="res://mountain/materials/rock.tres" id="70_nibqu"]
-[ext_resource type="Material" path="res://mountain/materials/block.tres" id="71_7ej5i"]
-[ext_resource type="Material" path="res://mountain/materials/chip.tres" id="72_44kmh"]
-[ext_resource type="Material" path="res://mountain/materials/stone.tres" id="73_bvfa3"]
-[ext_resource type="Material" path="res://mountain/materials/far_tree.tres" id="74_a8u6s"]
-[ext_resource type="Material" path="res://mountain/materials/far_tree_mirror.tres" id="75_xirpo"]
-[ext_resource type="Material" path="res://mountain/materials/clump.tres" id="76_insdf"]
-[ext_resource type="Script" path="res://mountain/scatter.gd" id="77_n2adb"]
-[ext_resource type="Resource" path="res://mountain/world/world.res" id="78_k577l"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/azalea0.res" id="79_bnwr8"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/azalea1.res" id="80_edwmy"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/azalea2.res" id="81_domtd"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/azfar0.res" id="82_qim0t"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/azfar1.res" id="83_43opd"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/azfar2.res" id="84_8trqu"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/block0.res" id="85_ri84n"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/block1.res" id="86_gpj20"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/block2.res" id="87_1sng5"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/block3.res" id="88_r1b5x"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/blockfar0.res" id="89_1eiug"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/blockfar1.res" id="90_hj8bs"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/blockfar2.res" id="91_c3acn"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/blockfar3.res" id="92_7lj7b"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/branch0.res" id="93_vhypx"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/branch1.res" id="94_xeq0b"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/cherry0_0.res" id="95_gfn62"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/cherry0_1.res" id="96_7rvj2"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/chip0.res" id="97_grr47"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/chip1.res" id="98_jt860"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/chip2.res" id="99_kbl27"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/chip3.res" id="100_nh0q3"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/deadfall0.res" id="101_tnplm"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/deadfall1.res" id="102_30ama"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/dwarf0_0.res" id="103_q5sra"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/dwarf0_1.res" id="104_45anh"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/dwarf1_0.res" id="105_vvlav"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/dwarf1_1.res" id="106_2cqte"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/erythro0.res" id="107_sruty"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/erythrofar0.res" id="108_8d6ro"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/fern0.res" id="109_el77x"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/fern1.res" id="110_3wrw0"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/fir0_0.res" id="111_gj7lm"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/fir0_1.res" id="112_hmvhh"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/fir1_0.res" id="113_mu00x"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/fir1_1.res" id="114_75k3n"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/gold0.res" id="115_4rvpe"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/goldfar0.res" id="116_8lcsr"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/grass0.res" id="117_doymj"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/grass1.res" id="118_acdlw"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/grass2.res" id="119_gkfh8"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/grassfar0.res" id="120_j8oyp"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/grassfar1.res" id="121_vek61"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/grassfar2.res" id="122_hme47"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/leaf0.res" id="123_5airo"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/leaf1.res" id="124_mitdm"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/leaf2.res" id="125_hoxvt"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/oak0_0.res" id="126_71pim"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/oak0_1.res" id="127_mssqx"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/oak1_0.res" id="128_jmugd"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/oak1_1.res" id="129_gcq78"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/oak2_0.res" id="130_a6phx"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/oak2_1.res" id="131_np054"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/oak3_0.res" id="132_gf2kj"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/oak3_1.res" id="133_fis1s"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/pine0_0.res" id="134_1si7q"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/pine0_1.res" id="135_s7ue6"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/pine1_0.res" id="136_ki5wx"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/pine1_1.res" id="137_i45mo"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/pine2_0.res" id="138_vf2n1"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/pine2_1.res" id="139_dfcsb"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/pulsa0.res" id="140_s17lx"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/pulsafar0.res" id="141_6ooo2"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/reed0.res" id="142_r5xja"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/reed1.res" id="143_qc6j7"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/reedfar0.res" id="144_fy1l6"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/reedfar1.res" id="145_cfdul"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/rock0.res" id="146_var48"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/rock1.res" id="147_y1pap"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/rock2.res" id="148_5i0jm"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/rockfar0.res" id="149_8muaq"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/rockfar1.res" id="150_c13rf"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/rockfar2.res" id="151_wdnds"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/rpine0_0.res" id="152_uoop7"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/rpine0_1.res" id="153_mhly1"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/rpine1_0.res" id="154_pkb82"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/rpine1_1.res" id="155_nqn0g"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/sapling0.res" id="156_snp7i"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/sapling1.res" id="157_7b5ad"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/saplingfar0.res" id="158_6ja57"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/saplingfar1.res" id="159_l76bu"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/shrub0.res" id="160_gt7xr"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/shrub1.res" id="161_1t5lo"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/shrub2.res" id="162_uegvr"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/shrubfar0.res" id="163_5ot55"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/shrubfar1.res" id="164_l0ibv"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/shrubfar2.res" id="165_mmg24"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/snag0_0.res" id="166_w8ucg"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/snag0_1.res" id="167_23yyc"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/spice0.res" id="168_dv6b0"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/spirea0.res" id="169_pdfe0"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/sprout0.res" id="170_bk3ip"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/sprout1.res" id="171_r1ouo"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/star0.res" id="172_je7ie"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/starfar0.res" id="173_3hr0t"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/stone0.res" id="174_ljpvp"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/stone1.res" id="175_gaewj"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/stone2.res" id="176_era3u"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/stonefar0.res" id="177_n8vvt"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/stonefar1.res" id="178_mos6a"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/stonefar2.res" id="179_q4wpd"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/turf0.res" id="180_1f4tj"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/turf1.res" id="181_s1oj0"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/turf2.res" id="182_qe6np"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/turffar0.res" id="183_rbt4n"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/turffar1.res" id="184_whsvm"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/turffar2.res" id="185_wkrrr"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/violet0.res" id="186_mud05"]
-[ext_resource type="ArrayMesh" path="res://mountain/plants/violetfar0.res" id="187_06ppt"]
-[ext_resource type="Script" path="res://mountain/segments.gd" id="188_802au"]
-[ext_resource type="Material" path="res://mountain/materials/sky.tres" id="189_cplrg"]
-[ext_resource type="Script" path="res://mountain/walker.gd" id="190_okv73"]
-[ext_resource type="Script" path="res://mountain/hud.gd" id="191_7205x"]
+[ext_resource type="Script" path="res://mountain/mountain.gd" id="1_d2uro"]
+[ext_resource type="ArrayMesh" path="res://mountain/world/far0.res" id="2_rh0hv"]
+[ext_resource type="ArrayMesh" path="res://mountain/world/far1.res" id="3_pv6ip"]
+[ext_resource type="ArrayMesh" path="res://mountain/world/far2.res" id="4_4o175"]
+[ext_resource type="ArrayMesh" path="res://mountain/world/far3.res" id="5_ha047"]
+[ext_resource type="ArrayMesh" path="res://mountain/world/far4.res" id="6_nlsyy"]
+[ext_resource type="ArrayMesh" path="res://mountain/world/far5.res" id="7_vv2h0"]
+[ext_resource type="ArrayMesh" path="res://mountain/world/far6.res" id="8_widhi"]
+[ext_resource type="ArrayMesh" path="res://mountain/world/far7.res" id="9_0hvgl"]
+[ext_resource type="ArrayMesh" path="res://mountain/world/far8.res" id="10_kxqja"]
+[ext_resource type="ArrayMesh" path="res://mountain/world/far9.res" id="11_1k5ad"]
+[ext_resource type="Material" path="res://mountain/materials/lake.tres" id="12_sdstt"]
+[ext_resource type="ArrayMesh" path="res://mountain/world/water_lake.res" id="13_28hxl"]
+[ext_resource type="ArrayMesh" path="res://mountain/world/mirror_ground.res" id="14_kyjbt"]
+[ext_resource type="ArrayMesh" path="res://mountain/world/c01.res" id="15_8vng5"]
+[ext_resource type="ArrayMesh" path="res://mountain/world/c02.res" id="16_gsj74"]
+[ext_resource type="ArrayMesh" path="res://mountain/world/c03.res" id="17_8f1t4"]
+[ext_resource type="ArrayMesh" path="res://mountain/world/c04.res" id="18_m3pqr"]
+[ext_resource type="ArrayMesh" path="res://mountain/world/c05.res" id="19_jm1bc"]
+[ext_resource type="ArrayMesh" path="res://mountain/world/c06.res" id="20_gd27f"]
+[ext_resource type="ArrayMesh" path="res://mountain/world/c07.res" id="21_qoih8"]
+[ext_resource type="ArrayMesh" path="res://mountain/world/c08.res" id="22_yfuvr"]
+[ext_resource type="ArrayMesh" path="res://mountain/world/c09.res" id="23_ai30t"]
+[ext_resource type="ArrayMesh" path="res://mountain/world/c10.res" id="24_1x20c"]
+[ext_resource type="ArrayMesh" path="res://mountain/world/c11.res" id="25_4iegd"]
+[ext_resource type="ArrayMesh" path="res://mountain/world/c12.res" id="26_fu30t"]
+[ext_resource type="ArrayMesh" path="res://mountain/world/c13.res" id="27_ul3pn"]
+[ext_resource type="ArrayMesh" path="res://mountain/world/c14.res" id="28_4g62j"]
+[ext_resource type="ArrayMesh" path="res://mountain/world/c15.res" id="29_b0oq2"]
+[ext_resource type="ArrayMesh" path="res://mountain/world/c16.res" id="30_yivf4"]
+[ext_resource type="Script" path="res://mountain/light_tiles.gd" id="31_lo0db"]
+[ext_resource type="Material" path="res://mountain/materials/ground.tres" id="32_82ryj"]
+[ext_resource type="Material" path="res://mountain/materials/wood.tres" id="33_lf2up"]
+[ext_resource type="Material" path="res://mountain/materials/log.tres" id="34_pwycs"]
+[ext_resource type="Material" path="res://mountain/materials/step.tres" id="35_nibqu"]
+[ext_resource type="Material" path="res://mountain/materials/rope.tres" id="36_7ej5i"]
+[ext_resource type="Material" path="res://mountain/materials/root.tres" id="37_44kmh"]
+[ext_resource type="Material" path="res://mountain/materials/rockface.tres" id="38_bvfa3"]
+[ext_resource type="Material" path="res://mountain/materials/stream.tres" id="39_a8u6s"]
+[ext_resource type="Material" path="res://mountain/materials/pool.tres" id="40_xirpo"]
+[ext_resource type="Material" path="res://mountain/materials/hills.tres" id="41_insdf"]
+[ext_resource type="Material" path="res://mountain/materials/oak.tres" id="42_n2adb"]
+[ext_resource type="Material" path="res://mountain/materials/pine.tres" id="43_k577l"]
+[ext_resource type="Material" path="res://mountain/materials/twig.tres" id="44_bnwr8"]
+[ext_resource type="Material" path="res://mountain/materials/needle_edge.tres" id="45_edwmy"]
+[ext_resource type="Material" path="res://mountain/materials/needle.tres" id="46_domtd"]
+[ext_resource type="Material" path="res://mountain/materials/fir_edge.tres" id="47_qim0t"]
+[ext_resource type="Material" path="res://mountain/materials/fir.tres" id="48_43opd"]
+[ext_resource type="Material" path="res://mountain/materials/young_edge.tres" id="49_8trqu"]
+[ext_resource type="Material" path="res://mountain/materials/young.tres" id="50_ri84n"]
+[ext_resource type="Material" path="res://mountain/materials/bloom_edge.tres" id="51_gpj20"]
+[ext_resource type="Material" path="res://mountain/materials/bloom.tres" id="52_1sng5"]
+[ext_resource type="Material" path="res://mountain/materials/grass.tres" id="53_r1b5x"]
+[ext_resource type="Material" path="res://mountain/materials/reed.tres" id="54_1eiug"]
+[ext_resource type="Material" path="res://mountain/materials/turf_edge.tres" id="55_hj8bs"]
+[ext_resource type="Material" path="res://mountain/materials/turf.tres" id="56_c3acn"]
+[ext_resource type="Material" path="res://mountain/materials/turf_far.tres" id="57_7lj7b"]
+[ext_resource type="Material" path="res://mountain/materials/hay_edge.tres" id="58_vhypx"]
+[ext_resource type="Material" path="res://mountain/materials/hay.tres" id="59_xeq0b"]
+[ext_resource type="Material" path="res://mountain/materials/hay_far.tres" id="60_gfn62"]
+[ext_resource type="Material" path="res://mountain/materials/sod_edge.tres" id="61_7rvj2"]
+[ext_resource type="Material" path="res://mountain/materials/sod.tres" id="62_grr47"]
+[ext_resource type="Material" path="res://mountain/materials/sod_far.tres" id="63_jt860"]
+[ext_resource type="Material" path="res://mountain/materials/goldlawn_edge.tres" id="64_kbl27"]
+[ext_resource type="Material" path="res://mountain/materials/goldlawn.tres" id="65_nh0q3"]
+[ext_resource type="Material" path="res://mountain/materials/goldlawn_far.tres" id="66_tnplm"]
+[ext_resource type="Material" path="res://mountain/materials/shrub.tres" id="67_30ama"]
+[ext_resource type="Material" path="res://mountain/materials/bush.tres" id="68_q5sra"]
+[ext_resource type="Material" path="res://mountain/materials/stem_gold.tres" id="69_45anh"]
+[ext_resource type="Material" path="res://mountain/materials/flower_gold.tres" id="70_vvlav"]
+[ext_resource type="Material" path="res://mountain/materials/stem_erythro.tres" id="71_2cqte"]
+[ext_resource type="Material" path="res://mountain/materials/flower_erythro.tres" id="72_sruty"]
+[ext_resource type="Material" path="res://mountain/materials/stem_sprout.tres" id="73_8d6ro"]
+[ext_resource type="Material" path="res://mountain/materials/flower_sprout.tres" id="74_el77x"]
+[ext_resource type="Material" path="res://mountain/materials/frond.tres" id="75_3wrw0"]
+[ext_resource type="Material" path="res://mountain/materials/shrub_leaf.tres" id="76_gj7lm"]
+[ext_resource type="Material" path="res://mountain/materials/bush_flower.tres" id="77_hmvhh"]
+[ext_resource type="Material" path="res://mountain/materials/spring_flower.tres" id="78_mu00x"]
+[ext_resource type="Material" path="res://mountain/materials/fern_leaf.tres" id="79_75k3n"]
+[ext_resource type="Material" path="res://mountain/materials/fallen.tres" id="80_4rvpe"]
+[ext_resource type="Material" path="res://mountain/materials/rock.tres" id="81_8lcsr"]
+[ext_resource type="Material" path="res://mountain/materials/block.tres" id="82_doymj"]
+[ext_resource type="Material" path="res://mountain/materials/chip.tres" id="83_acdlw"]
+[ext_resource type="Material" path="res://mountain/materials/stone.tres" id="84_gkfh8"]
+[ext_resource type="Material" path="res://mountain/materials/far_tree.tres" id="85_j8oyp"]
+[ext_resource type="Material" path="res://mountain/materials/far_tree_mirror.tres" id="86_vek61"]
+[ext_resource type="Material" path="res://mountain/materials/clump.tres" id="87_hme47"]
+[ext_resource type="Script" path="res://mountain/scatter.gd" id="88_5airo"]
+[ext_resource type="Resource" path="res://mountain/world/world.res" id="89_mitdm"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/azalea0.res" id="90_hoxvt"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/azalea1.res" id="91_71pim"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/azalea2.res" id="92_mssqx"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/azfar0.res" id="93_jmugd"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/azfar1.res" id="94_gcq78"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/azfar2.res" id="95_a6phx"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/block0.res" id="96_np054"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/block1.res" id="97_gf2kj"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/block2.res" id="98_fis1s"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/block3.res" id="99_1si7q"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/blockfar0.res" id="100_s7ue6"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/blockfar1.res" id="101_ki5wx"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/blockfar2.res" id="102_i45mo"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/blockfar3.res" id="103_vf2n1"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/branch0.res" id="104_dfcsb"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/branch1.res" id="105_s17lx"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/cherry0_0.res" id="106_6ooo2"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/cherry0_1.res" id="107_r5xja"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/chip0.res" id="108_qc6j7"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/chip1.res" id="109_fy1l6"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/chip2.res" id="110_cfdul"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/chip3.res" id="111_var48"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/deadfall0.res" id="112_y1pap"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/deadfall1.res" id="113_5i0jm"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/dwarf0_0.res" id="114_8muaq"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/dwarf0_1.res" id="115_c13rf"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/dwarf1_0.res" id="116_wdnds"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/dwarf1_1.res" id="117_uoop7"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/erylawn0.res" id="118_mhly1"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/erylawnfar0.res" id="119_pkb82"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/erythro0.res" id="120_nqn0g"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/erythrofar0.res" id="121_snp7i"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/fern0.res" id="122_7b5ad"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/fern1.res" id="123_6ja57"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/fir0_0.res" id="124_l76bu"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/fir0_1.res" id="125_gt7xr"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/fir1_0.res" id="126_1t5lo"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/fir1_1.res" id="127_uegvr"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/gold0.res" id="128_5ot55"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/goldfar0.res" id="129_l0ibv"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/goldlawn0.res" id="130_mmg24"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/goldlawnfar0.res" id="131_w8ucg"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/grass0.res" id="132_23yyc"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/grass1.res" id="133_dv6b0"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/grass2.res" id="134_pdfe0"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/grassfar0.res" id="135_bk3ip"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/grassfar1.res" id="136_r1ouo"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/grassfar2.res" id="137_je7ie"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/hay0.res" id="138_3hr0t"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/hayfar0.res" id="139_ljpvp"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/leaf0.res" id="140_gaewj"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/leaf1.res" id="141_era3u"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/leaf2.res" id="142_n8vvt"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/mead0.res" id="143_mos6a"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/mead1.res" id="144_q4wpd"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/meadfar0.res" id="145_1f4tj"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/meadfar1.res" id="146_s1oj0"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/mixlawn0.res" id="147_qe6np"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/mixlawnfar0.res" id="148_rbt4n"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/oak0_0.res" id="149_whsvm"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/oak0_1.res" id="150_wkrrr"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/oak1_0.res" id="151_mud05"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/oak1_1.res" id="152_06ppt"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/oak2_0.res" id="153_802au"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/oak2_1.res" id="154_cplrg"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/oak3_0.res" id="155_okv73"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/oak3_1.res" id="156_7205x"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/pine0_0.res" id="157_qhetw"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/pine0_1.res" id="158_jk1ab"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/pine1_0.res" id="159_3hfro"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/pine1_1.res" id="160_gom8a"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/pine2_0.res" id="161_bu7n0"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/pine2_1.res" id="162_676s6"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/pulsa0.res" id="163_t17l8"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/pulsafar0.res" id="164_1v1l8"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/reed0.res" id="165_44btq"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/reed1.res" id="166_nb2bn"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/reedfar0.res" id="167_ga4p2"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/reedfar1.res" id="168_pjena"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/rock0.res" id="169_s5ab8"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/rock1.res" id="170_lfq34"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/rock2.res" id="171_5gnki"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/rockfar0.res" id="172_p1t70"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/rockfar1.res" id="173_odx3o"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/rockfar2.res" id="174_mh17h"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/rpine0_0.res" id="175_s2mfh"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/rpine0_1.res" id="176_fowrg"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/rpine1_0.res" id="177_4m2ni"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/rpine1_1.res" id="178_mg0d8"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/sapling0.res" id="179_8xrpn"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/sapling1.res" id="180_a86nt"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/saplingfar0.res" id="181_l2fvh"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/saplingfar1.res" id="182_6t0m1"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/shrub0.res" id="183_i2u40"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/shrub1.res" id="184_7wbxn"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/shrub2.res" id="185_cysfv"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/shrubfar0.res" id="186_l1m3j"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/shrubfar1.res" id="187_plnyx"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/shrubfar2.res" id="188_60rag"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/snag0_0.res" id="189_i16fi"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/snag0_1.res" id="190_vvgp7"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/sod0.res" id="191_i04nq"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/sod1.res" id="192_s8tff"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/sod2.res" id="193_5a7cd"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/sodfar0.res" id="194_1ymr2"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/sodfar1.res" id="195_b8is3"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/sodfar2.res" id="196_bwb4k"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/spice0.res" id="197_wwuhm"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/spirea0.res" id="198_1ngb0"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/sprout0.res" id="199_sa5ow"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/sprout1.res" id="200_2sbe2"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/star0.res" id="201_jf73d"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/starfar0.res" id="202_v7kbd"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/starlawn0.res" id="203_jl3ds"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/starlawnfar0.res" id="204_g6raq"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/stone0.res" id="205_05njr"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/stone1.res" id="206_0oxj3"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/stone2.res" id="207_q3ua0"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/stonefar0.res" id="208_ct5dw"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/stonefar1.res" id="209_6ap0u"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/stonefar2.res" id="210_2bo0e"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/turf0.res" id="211_v3wc4"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/turf1.res" id="212_v1nyi"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/turf2.res" id="213_6cptd"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/turffar0.res" id="214_juiel"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/turffar1.res" id="215_4gaee"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/turffar2.res" id="216_npnxw"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/violawn0.res" id="217_mld0a"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/violawnfar0.res" id="218_ed5wq"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/violet0.res" id="219_ga8nq"]
+[ext_resource type="ArrayMesh" path="res://mountain/plants/violetfar0.res" id="220_bx60q"]
+[ext_resource type="Script" path="res://mountain/segments.gd" id="221_d5arb"]
+[ext_resource type="Material" path="res://mountain/materials/sky.tres" id="222_r3siv"]
+[ext_resource type="Script" path="res://mountain/walker.gd" id="223_sslsd"]
+[ext_resource type="Script" path="res://mountain/hud.gd" id="224_roygg"]
+[ext_resource type="Texture2D" path="res://mountain/tex/paper_map.png" id="225_diip8"]
+[ext_resource type="FontFile" path="res://mountain/fonts/map.ttf" id="226_uj047"]
 
-[sub_resource type="Sky" id="Sky_qhetw"]
-sky_material = ExtResource("189_cplrg")
+[sub_resource type="Sky" id="Sky_8lyn1"]
+sky_material = ExtResource("222_r3siv")
 process_mode = 1
 radiance_size = 0
 
-[sub_resource type="Environment" id="Environment_jk1ab"]
+[sub_resource type="Environment" id="Environment_5yxmg"]
 background_mode = 2
-sky = SubResource("Sky_qhetw")
+sky = SubResource("Sky_8lyn1")
 ambient_light_source = 1
 reflected_light_source = 1
 tonemap_mode = 4
 tonemap_white = 6.0
 
-[node name="Mountain" type="Node3D" unique_id=1494655213]
-script = ExtResource("1_phhj4")
+[node name="Mountain" type="Node3D" unique_id=1958754214]
+script = ExtResource("1_d2uro")
 
-[node name="Far" type="Node3D" parent="." unique_id=236946292]
+[node name="Far" type="Node3D" parent="." unique_id=2122291847]
 
-[node name="far0" type="MeshInstance3D" parent="Far" unique_id=730636916]
+[node name="far0" type="MeshInstance3D" parent="Far" unique_id=1671929223]
 layers = 3
 cast_shadow = 0
-mesh = ExtResource("2_udfho")
+mesh = ExtResource("2_rh0hv")
 
-[node name="far1" type="MeshInstance3D" parent="Far" unique_id=1467790339]
+[node name="far1" type="MeshInstance3D" parent="Far" unique_id=1950292631]
 layers = 3
 cast_shadow = 0
-mesh = ExtResource("3_sa8a6")
+mesh = ExtResource("3_pv6ip")
 
-[node name="far2" type="MeshInstance3D" parent="Far" unique_id=1828891562]
+[node name="far2" type="MeshInstance3D" parent="Far" unique_id=2107634343]
 layers = 3
 cast_shadow = 0
-mesh = ExtResource("4_wah4m")
+mesh = ExtResource("4_4o175")
 
-[node name="far3" type="MeshInstance3D" parent="Far" unique_id=667450208]
+[node name="far3" type="MeshInstance3D" parent="Far" unique_id=955673239]
 layers = 3
 cast_shadow = 0
-mesh = ExtResource("5_teswj")
+mesh = ExtResource("5_ha047")
 
-[node name="far4" type="MeshInstance3D" parent="Far" unique_id=707105347]
+[node name="far4" type="MeshInstance3D" parent="Far" unique_id=930365768]
 layers = 3
 cast_shadow = 0
-mesh = ExtResource("6_l1img")
+mesh = ExtResource("6_nlsyy")
 
-[node name="far5" type="MeshInstance3D" parent="Far" unique_id=488345217]
+[node name="far5" type="MeshInstance3D" parent="Far" unique_id=1832810353]
 layers = 3
 cast_shadow = 0
-mesh = ExtResource("7_vufpf")
+mesh = ExtResource("7_vv2h0")
 
-[node name="far6" type="MeshInstance3D" parent="Far" unique_id=1609750697]
+[node name="far6" type="MeshInstance3D" parent="Far" unique_id=1211417447]
 layers = 3
 cast_shadow = 0
-mesh = ExtResource("8_mysvd")
+mesh = ExtResource("8_widhi")
 
-[node name="far7" type="MeshInstance3D" parent="Far" unique_id=1001149663]
+[node name="far7" type="MeshInstance3D" parent="Far" unique_id=1263494045]
 layers = 3
 cast_shadow = 0
-mesh = ExtResource("9_04u5a")
+mesh = ExtResource("9_0hvgl")
 
-[node name="far8" type="MeshInstance3D" parent="Far" unique_id=210844251]
+[node name="far8" type="MeshInstance3D" parent="Far" unique_id=899930457]
 layers = 3
 cast_shadow = 0
-mesh = ExtResource("10_xn6vc")
+mesh = ExtResource("10_kxqja")
 
-[node name="far9" type="MeshInstance3D" parent="Far" unique_id=1253086409]
+[node name="far9" type="MeshInstance3D" parent="Far" unique_id=469552195]
 layers = 3
 cast_shadow = 0
-mesh = ExtResource("11_d0jvn")
+mesh = ExtResource("11_1k5ad")
 
-[node name="water_lake" type="MeshInstance3D" parent="Far" unique_id=1965381239]
-material_override = ExtResource("12_43s1o")
+[node name="water_lake" type="MeshInstance3D" parent="Far" unique_id=1243752833]
+material_override = ExtResource("12_sdstt")
 cast_shadow = 0
-mesh = ExtResource("13_mjgyk")
+mesh = ExtResource("13_28hxl")
 
-[node name="mirror_ground" type="MeshInstance3D" parent="Far" unique_id=1851264073]
+[node name="mirror_ground" type="MeshInstance3D" parent="Far" unique_id=1514213023]
 layers = 2
 cast_shadow = 0
-mesh = ExtResource("14_jt6il")
+mesh = ExtResource("14_kyjbt")
 
-[node name="Coarse" type="Node3D" parent="." unique_id=1182856537]
+[node name="Coarse" type="Node3D" parent="." unique_id=640846174]
 
-[node name="c01" type="MeshInstance3D" parent="Coarse" unique_id=1229465709]
+[node name="c01" type="MeshInstance3D" parent="Coarse" unique_id=2059140150]
 layers = 3
 cast_shadow = 0
-mesh = ExtResource("15_01maa")
+mesh = ExtResource("15_8vng5")
 
-[node name="c02" type="MeshInstance3D" parent="Coarse" unique_id=132629539]
+[node name="c02" type="MeshInstance3D" parent="Coarse" unique_id=1413372494]
 layers = 3
 cast_shadow = 0
-mesh = ExtResource("16_wumdi")
+mesh = ExtResource("16_gsj74")
 
-[node name="c03" type="MeshInstance3D" parent="Coarse" unique_id=550757155]
+[node name="c03" type="MeshInstance3D" parent="Coarse" unique_id=1426558602]
 layers = 3
 cast_shadow = 0
-mesh = ExtResource("17_uasbb")
+mesh = ExtResource("17_8f1t4")
 
-[node name="c04" type="MeshInstance3D" parent="Coarse" unique_id=769677111]
+[node name="c04" type="MeshInstance3D" parent="Coarse" unique_id=898504445]
 layers = 3
 cast_shadow = 0
-mesh = ExtResource("18_qq7qq")
+mesh = ExtResource("18_m3pqr")
 
-[node name="c05" type="MeshInstance3D" parent="Coarse" unique_id=1164365385]
+[node name="c05" type="MeshInstance3D" parent="Coarse" unique_id=994719171]
 layers = 3
 cast_shadow = 0
-mesh = ExtResource("19_smja2")
+mesh = ExtResource("19_jm1bc")
 
-[node name="c06" type="MeshInstance3D" parent="Coarse" unique_id=1724797815]
+[node name="c06" type="MeshInstance3D" parent="Coarse" unique_id=1461713113]
 layers = 3
 cast_shadow = 0
-mesh = ExtResource("20_ogel8")
+mesh = ExtResource("20_gd27f")
 
-[node name="c07" type="MeshInstance3D" parent="Coarse" unique_id=961124122]
+[node name="c07" type="MeshInstance3D" parent="Coarse" unique_id=216000652]
 layers = 3
 cast_shadow = 0
-mesh = ExtResource("21_eakv5")
+mesh = ExtResource("21_qoih8")
 
-[node name="c08" type="MeshInstance3D" parent="Coarse" unique_id=905154296]
+[node name="c08" type="MeshInstance3D" parent="Coarse" unique_id=1205635184]
 layers = 3
 cast_shadow = 0
-mesh = ExtResource("22_ybn4o")
+mesh = ExtResource("22_yfuvr")
 
-[node name="c09" type="MeshInstance3D" parent="Coarse" unique_id=2011409150]
+[node name="c09" type="MeshInstance3D" parent="Coarse" unique_id=1089589891]
 layers = 3
 cast_shadow = 0
-mesh = ExtResource("23_cxumd")
+mesh = ExtResource("23_ai30t")
 
-[node name="c10" type="MeshInstance3D" parent="Coarse" unique_id=1472946169]
+[node name="c10" type="MeshInstance3D" parent="Coarse" unique_id=369525685]
 layers = 3
 cast_shadow = 0
-mesh = ExtResource("24_phqmo")
+mesh = ExtResource("24_1x20c")
 
-[node name="c11" type="MeshInstance3D" parent="Coarse" unique_id=1111801813]
+[node name="c11" type="MeshInstance3D" parent="Coarse" unique_id=913908066]
 layers = 3
 cast_shadow = 0
-mesh = ExtResource("25_msppf")
+mesh = ExtResource("25_4iegd")
 
-[node name="c12" type="MeshInstance3D" parent="Coarse" unique_id=550262258]
+[node name="c12" type="MeshInstance3D" parent="Coarse" unique_id=566071210]
 layers = 3
 cast_shadow = 0
-mesh = ExtResource("26_he8le")
+mesh = ExtResource("26_fu30t")
 
-[node name="c13" type="MeshInstance3D" parent="Coarse" unique_id=655081417]
+[node name="c13" type="MeshInstance3D" parent="Coarse" unique_id=970344436]
 layers = 3
 cast_shadow = 0
-mesh = ExtResource("27_su5ub")
+mesh = ExtResource("27_ul3pn")
 
-[node name="c14" type="MeshInstance3D" parent="Coarse" unique_id=1860160066]
+[node name="c14" type="MeshInstance3D" parent="Coarse" unique_id=714370179]
 layers = 3
 cast_shadow = 0
-mesh = ExtResource("28_2wrd7")
+mesh = ExtResource("28_4g62j")
 
-[node name="c15" type="MeshInstance3D" parent="Coarse" unique_id=495265646]
+[node name="c15" type="MeshInstance3D" parent="Coarse" unique_id=732874797]
 layers = 3
 cast_shadow = 0
-mesh = ExtResource("29_s1o1u")
+mesh = ExtResource("29_b0oq2")
 
-[node name="c16" type="MeshInstance3D" parent="Coarse" unique_id=1029482602]
+[node name="c16" type="MeshInstance3D" parent="Coarse" unique_id=1774812651]
 layers = 3
 cast_shadow = 0
-mesh = ExtResource("30_tqmy1")
+mesh = ExtResource("30_yivf4")
 
-[node name="Light" type="Node" parent="." unique_id=1337693116]
-script = ExtResource("31_sv3m0")
-materials = Array[ShaderMaterial]([ExtResource("32_8sbiv"), ExtResource("33_aqndt"), ExtResource("34_e7djw"), ExtResource("35_gc42h"), ExtResource("36_d2uro"), ExtResource("37_rh0hv"), ExtResource("38_pv6ip"), ExtResource("39_4o175"), ExtResource("40_ha047"), ExtResource("12_43s1o"), ExtResource("41_nlsyy"), ExtResource("42_vv2h0"), ExtResource("43_widhi"), ExtResource("44_0hvgl"), ExtResource("45_kxqja"), ExtResource("46_1k5ad"), ExtResource("47_sdstt"), ExtResource("48_28hxl"), ExtResource("49_kyjbt"), ExtResource("50_8vng5"), ExtResource("51_gsj74"), ExtResource("52_8f1t4"), ExtResource("53_m3pqr"), ExtResource("54_jm1bc"), ExtResource("55_gd27f"), ExtResource("56_qoih8"), ExtResource("57_yfuvr"), ExtResource("58_ai30t"), ExtResource("59_1x20c"), ExtResource("60_4iegd"), ExtResource("61_fu30t"), ExtResource("62_ul3pn"), ExtResource("63_4g62j"), ExtResource("64_b0oq2"), ExtResource("65_yivf4"), ExtResource("66_lo0db"), ExtResource("67_82ryj"), ExtResource("68_lf2up"), ExtResource("69_pwycs"), ExtResource("70_nibqu"), ExtResource("71_7ej5i"), ExtResource("72_44kmh"), ExtResource("73_bvfa3"), ExtResource("74_a8u6s"), ExtResource("75_xirpo"), ExtResource("76_insdf")])
+[node name="Light" type="Node" parent="." unique_id=1749891470]
+script = ExtResource("31_lo0db")
+materials = Array[ShaderMaterial]([ExtResource("32_82ryj"), ExtResource("33_lf2up"), ExtResource("34_pwycs"), ExtResource("35_nibqu"), ExtResource("36_7ej5i"), ExtResource("37_44kmh"), ExtResource("38_bvfa3"), ExtResource("39_a8u6s"), ExtResource("40_xirpo"), ExtResource("12_sdstt"), ExtResource("41_insdf"), ExtResource("42_n2adb"), ExtResource("43_k577l"), ExtResource("44_bnwr8"), ExtResource("45_edwmy"), ExtResource("46_domtd"), ExtResource("47_qim0t"), ExtResource("48_43opd"), ExtResource("49_8trqu"), ExtResource("50_ri84n"), ExtResource("51_gpj20"), ExtResource("52_1sng5"), ExtResource("53_r1b5x"), ExtResource("54_1eiug"), ExtResource("55_hj8bs"), ExtResource("56_c3acn"), ExtResource("57_7lj7b"), ExtResource("58_vhypx"), ExtResource("59_xeq0b"), ExtResource("60_gfn62"), ExtResource("61_7rvj2"), ExtResource("62_grr47"), ExtResource("63_jt860"), ExtResource("64_kbl27"), ExtResource("65_nh0q3"), ExtResource("66_tnplm"), ExtResource("67_30ama"), ExtResource("68_q5sra"), ExtResource("69_45anh"), ExtResource("70_vvlav"), ExtResource("71_2cqte"), ExtResource("72_sruty"), ExtResource("73_8d6ro"), ExtResource("74_el77x"), ExtResource("75_3wrw0"), ExtResource("76_gj7lm"), ExtResource("77_hmvhh"), ExtResource("78_mu00x"), ExtResource("79_75k3n"), ExtResource("80_4rvpe"), ExtResource("81_8lcsr"), ExtResource("82_doymj"), ExtResource("83_acdlw"), ExtResource("84_gkfh8"), ExtResource("85_j8oyp"), ExtResource("86_vek61"), ExtResource("87_hme47")])
 
-[node name="Scatter" type="Node3D" parent="." unique_id=524691649]
-script = ExtResource("77_n2adb")
-world = ExtResource("78_k577l")
+[node name="Scatter" type="Node3D" parent="." unique_id=1980008947]
+script = ExtResource("88_5airo")
+world = ExtResource("89_mitdm")
 meshes = {
-"azalea0": ExtResource("79_bnwr8"),
-"azalea1": ExtResource("80_edwmy"),
-"azalea2": ExtResource("81_domtd"),
-"azfar0": ExtResource("82_qim0t"),
-"azfar1": ExtResource("83_43opd"),
-"azfar2": ExtResource("84_8trqu"),
-"block0": ExtResource("85_ri84n"),
-"block1": ExtResource("86_gpj20"),
-"block2": ExtResource("87_1sng5"),
-"block3": ExtResource("88_r1b5x"),
-"blockfar0": ExtResource("89_1eiug"),
-"blockfar1": ExtResource("90_hj8bs"),
-"blockfar2": ExtResource("91_c3acn"),
-"blockfar3": ExtResource("92_7lj7b"),
-"branch0": ExtResource("93_vhypx"),
-"branch1": ExtResource("94_xeq0b"),
-"cherry0_0": ExtResource("95_gfn62"),
-"cherry0_1": ExtResource("96_7rvj2"),
-"chip0": ExtResource("97_grr47"),
-"chip1": ExtResource("98_jt860"),
-"chip2": ExtResource("99_kbl27"),
-"chip3": ExtResource("100_nh0q3"),
-"deadfall0": ExtResource("101_tnplm"),
-"deadfall1": ExtResource("102_30ama"),
-"dwarf0_0": ExtResource("103_q5sra"),
-"dwarf0_1": ExtResource("104_45anh"),
-"dwarf1_0": ExtResource("105_vvlav"),
-"dwarf1_1": ExtResource("106_2cqte"),
-"erythro0": ExtResource("107_sruty"),
-"erythrofar0": ExtResource("108_8d6ro"),
-"fern0": ExtResource("109_el77x"),
-"fern1": ExtResource("110_3wrw0"),
-"fir0_0": ExtResource("111_gj7lm"),
-"fir0_1": ExtResource("112_hmvhh"),
-"fir1_0": ExtResource("113_mu00x"),
-"fir1_1": ExtResource("114_75k3n"),
-"gold0": ExtResource("115_4rvpe"),
-"goldfar0": ExtResource("116_8lcsr"),
-"grass0": ExtResource("117_doymj"),
-"grass1": ExtResource("118_acdlw"),
-"grass2": ExtResource("119_gkfh8"),
-"grassfar0": ExtResource("120_j8oyp"),
-"grassfar1": ExtResource("121_vek61"),
-"grassfar2": ExtResource("122_hme47"),
-"leaf0": ExtResource("123_5airo"),
-"leaf1": ExtResource("124_mitdm"),
-"leaf2": ExtResource("125_hoxvt"),
-"oak0_0": ExtResource("126_71pim"),
-"oak0_1": ExtResource("127_mssqx"),
-"oak1_0": ExtResource("128_jmugd"),
-"oak1_1": ExtResource("129_gcq78"),
-"oak2_0": ExtResource("130_a6phx"),
-"oak2_1": ExtResource("131_np054"),
-"oak3_0": ExtResource("132_gf2kj"),
-"oak3_1": ExtResource("133_fis1s"),
-"pine0_0": ExtResource("134_1si7q"),
-"pine0_1": ExtResource("135_s7ue6"),
-"pine1_0": ExtResource("136_ki5wx"),
-"pine1_1": ExtResource("137_i45mo"),
-"pine2_0": ExtResource("138_vf2n1"),
-"pine2_1": ExtResource("139_dfcsb"),
-"pulsa0": ExtResource("140_s17lx"),
-"pulsafar0": ExtResource("141_6ooo2"),
-"reed0": ExtResource("142_r5xja"),
-"reed1": ExtResource("143_qc6j7"),
-"reedfar0": ExtResource("144_fy1l6"),
-"reedfar1": ExtResource("145_cfdul"),
-"rock0": ExtResource("146_var48"),
-"rock1": ExtResource("147_y1pap"),
-"rock2": ExtResource("148_5i0jm"),
-"rockfar0": ExtResource("149_8muaq"),
-"rockfar1": ExtResource("150_c13rf"),
-"rockfar2": ExtResource("151_wdnds"),
-"rpine0_0": ExtResource("152_uoop7"),
-"rpine0_1": ExtResource("153_mhly1"),
-"rpine1_0": ExtResource("154_pkb82"),
-"rpine1_1": ExtResource("155_nqn0g"),
-"sapling0": ExtResource("156_snp7i"),
-"sapling1": ExtResource("157_7b5ad"),
-"saplingfar0": ExtResource("158_6ja57"),
-"saplingfar1": ExtResource("159_l76bu"),
-"shrub0": ExtResource("160_gt7xr"),
-"shrub1": ExtResource("161_1t5lo"),
-"shrub2": ExtResource("162_uegvr"),
-"shrubfar0": ExtResource("163_5ot55"),
-"shrubfar1": ExtResource("164_l0ibv"),
-"shrubfar2": ExtResource("165_mmg24"),
-"snag0_0": ExtResource("166_w8ucg"),
-"snag0_1": ExtResource("167_23yyc"),
-"spice0": ExtResource("168_dv6b0"),
-"spirea0": ExtResource("169_pdfe0"),
-"sprout0": ExtResource("170_bk3ip"),
-"sprout1": ExtResource("171_r1ouo"),
-"star0": ExtResource("172_je7ie"),
-"starfar0": ExtResource("173_3hr0t"),
-"stone0": ExtResource("174_ljpvp"),
-"stone1": ExtResource("175_gaewj"),
-"stone2": ExtResource("176_era3u"),
-"stonefar0": ExtResource("177_n8vvt"),
-"stonefar1": ExtResource("178_mos6a"),
-"stonefar2": ExtResource("179_q4wpd"),
-"turf0": ExtResource("180_1f4tj"),
-"turf1": ExtResource("181_s1oj0"),
-"turf2": ExtResource("182_qe6np"),
-"turffar0": ExtResource("183_rbt4n"),
-"turffar1": ExtResource("184_whsvm"),
-"turffar2": ExtResource("185_wkrrr"),
-"violet0": ExtResource("186_mud05"),
-"violetfar0": ExtResource("187_06ppt")
+"azalea0": ExtResource("90_hoxvt"),
+"azalea1": ExtResource("91_71pim"),
+"azalea2": ExtResource("92_mssqx"),
+"azfar0": ExtResource("93_jmugd"),
+"azfar1": ExtResource("94_gcq78"),
+"azfar2": ExtResource("95_a6phx"),
+"block0": ExtResource("96_np054"),
+"block1": ExtResource("97_gf2kj"),
+"block2": ExtResource("98_fis1s"),
+"block3": ExtResource("99_1si7q"),
+"blockfar0": ExtResource("100_s7ue6"),
+"blockfar1": ExtResource("101_ki5wx"),
+"blockfar2": ExtResource("102_i45mo"),
+"blockfar3": ExtResource("103_vf2n1"),
+"branch0": ExtResource("104_dfcsb"),
+"branch1": ExtResource("105_s17lx"),
+"cherry0_0": ExtResource("106_6ooo2"),
+"cherry0_1": ExtResource("107_r5xja"),
+"chip0": ExtResource("108_qc6j7"),
+"chip1": ExtResource("109_fy1l6"),
+"chip2": ExtResource("110_cfdul"),
+"chip3": ExtResource("111_var48"),
+"deadfall0": ExtResource("112_y1pap"),
+"deadfall1": ExtResource("113_5i0jm"),
+"dwarf0_0": ExtResource("114_8muaq"),
+"dwarf0_1": ExtResource("115_c13rf"),
+"dwarf1_0": ExtResource("116_wdnds"),
+"dwarf1_1": ExtResource("117_uoop7"),
+"erylawn0": ExtResource("118_mhly1"),
+"erylawnfar0": ExtResource("119_pkb82"),
+"erythro0": ExtResource("120_nqn0g"),
+"erythrofar0": ExtResource("121_snp7i"),
+"fern0": ExtResource("122_7b5ad"),
+"fern1": ExtResource("123_6ja57"),
+"fir0_0": ExtResource("124_l76bu"),
+"fir0_1": ExtResource("125_gt7xr"),
+"fir1_0": ExtResource("126_1t5lo"),
+"fir1_1": ExtResource("127_uegvr"),
+"gold0": ExtResource("128_5ot55"),
+"goldfar0": ExtResource("129_l0ibv"),
+"goldlawn0": ExtResource("130_mmg24"),
+"goldlawnfar0": ExtResource("131_w8ucg"),
+"grass0": ExtResource("132_23yyc"),
+"grass1": ExtResource("133_dv6b0"),
+"grass2": ExtResource("134_pdfe0"),
+"grassfar0": ExtResource("135_bk3ip"),
+"grassfar1": ExtResource("136_r1ouo"),
+"grassfar2": ExtResource("137_je7ie"),
+"hay0": ExtResource("138_3hr0t"),
+"hayfar0": ExtResource("139_ljpvp"),
+"leaf0": ExtResource("140_gaewj"),
+"leaf1": ExtResource("141_era3u"),
+"leaf2": ExtResource("142_n8vvt"),
+"mead0": ExtResource("143_mos6a"),
+"mead1": ExtResource("144_q4wpd"),
+"meadfar0": ExtResource("145_1f4tj"),
+"meadfar1": ExtResource("146_s1oj0"),
+"mixlawn0": ExtResource("147_qe6np"),
+"mixlawnfar0": ExtResource("148_rbt4n"),
+"oak0_0": ExtResource("149_whsvm"),
+"oak0_1": ExtResource("150_wkrrr"),
+"oak1_0": ExtResource("151_mud05"),
+"oak1_1": ExtResource("152_06ppt"),
+"oak2_0": ExtResource("153_802au"),
+"oak2_1": ExtResource("154_cplrg"),
+"oak3_0": ExtResource("155_okv73"),
+"oak3_1": ExtResource("156_7205x"),
+"pine0_0": ExtResource("157_qhetw"),
+"pine0_1": ExtResource("158_jk1ab"),
+"pine1_0": ExtResource("159_3hfro"),
+"pine1_1": ExtResource("160_gom8a"),
+"pine2_0": ExtResource("161_bu7n0"),
+"pine2_1": ExtResource("162_676s6"),
+"pulsa0": ExtResource("163_t17l8"),
+"pulsafar0": ExtResource("164_1v1l8"),
+"reed0": ExtResource("165_44btq"),
+"reed1": ExtResource("166_nb2bn"),
+"reedfar0": ExtResource("167_ga4p2"),
+"reedfar1": ExtResource("168_pjena"),
+"rock0": ExtResource("169_s5ab8"),
+"rock1": ExtResource("170_lfq34"),
+"rock2": ExtResource("171_5gnki"),
+"rockfar0": ExtResource("172_p1t70"),
+"rockfar1": ExtResource("173_odx3o"),
+"rockfar2": ExtResource("174_mh17h"),
+"rpine0_0": ExtResource("175_s2mfh"),
+"rpine0_1": ExtResource("176_fowrg"),
+"rpine1_0": ExtResource("177_4m2ni"),
+"rpine1_1": ExtResource("178_mg0d8"),
+"sapling0": ExtResource("179_8xrpn"),
+"sapling1": ExtResource("180_a86nt"),
+"saplingfar0": ExtResource("181_l2fvh"),
+"saplingfar1": ExtResource("182_6t0m1"),
+"shrub0": ExtResource("183_i2u40"),
+"shrub1": ExtResource("184_7wbxn"),
+"shrub2": ExtResource("185_cysfv"),
+"shrubfar0": ExtResource("186_l1m3j"),
+"shrubfar1": ExtResource("187_plnyx"),
+"shrubfar2": ExtResource("188_60rag"),
+"snag0_0": ExtResource("189_i16fi"),
+"snag0_1": ExtResource("190_vvgp7"),
+"sod0": ExtResource("191_i04nq"),
+"sod1": ExtResource("192_s8tff"),
+"sod2": ExtResource("193_5a7cd"),
+"sodfar0": ExtResource("194_1ymr2"),
+"sodfar1": ExtResource("195_b8is3"),
+"sodfar2": ExtResource("196_bwb4k"),
+"spice0": ExtResource("197_wwuhm"),
+"spirea0": ExtResource("198_1ngb0"),
+"sprout0": ExtResource("199_sa5ow"),
+"sprout1": ExtResource("200_2sbe2"),
+"star0": ExtResource("201_jf73d"),
+"starfar0": ExtResource("202_v7kbd"),
+"starlawn0": ExtResource("203_jl3ds"),
+"starlawnfar0": ExtResource("204_g6raq"),
+"stone0": ExtResource("205_05njr"),
+"stone1": ExtResource("206_0oxj3"),
+"stone2": ExtResource("207_q3ua0"),
+"stonefar0": ExtResource("208_ct5dw"),
+"stonefar1": ExtResource("209_6ap0u"),
+"stonefar2": ExtResource("210_2bo0e"),
+"turf0": ExtResource("211_v3wc4"),
+"turf1": ExtResource("212_v1nyi"),
+"turf2": ExtResource("213_6cptd"),
+"turffar0": ExtResource("214_juiel"),
+"turffar1": ExtResource("215_4gaee"),
+"turffar2": ExtResource("216_npnxw"),
+"violawn0": ExtResource("217_mld0a"),
+"violawnfar0": ExtResource("218_ed5wq"),
+"violet0": ExtResource("219_ga8nq"),
+"violetfar0": ExtResource("220_bx60q")
 }
-far_material = ExtResource("74_a8u6s")
-mirror_material = ExtResource("75_xirpo")
-clump_material = ExtResource("76_insdf")
+far_material = ExtResource("85_j8oyp")
+mirror_material = ExtResource("86_vek61")
+clump_material = ExtResource("87_hme47")
 
-[node name="Segments" type="Node3D" parent="." unique_id=2094477957 node_paths=PackedStringArray("scatter", "light", "coarse")]
-script = ExtResource("188_802au")
-world = ExtResource("78_k577l")
+[node name="Segments" type="Node3D" parent="." unique_id=474398584 node_paths=PackedStringArray("scatter", "light", "coarse")]
+script = ExtResource("221_d5arb")
+world = ExtResource("89_mitdm")
 scatter = NodePath("../Scatter")
 light = NodePath("../Light")
 coarse = NodePath("../Coarse")
 
-[node name="World" type="WorldEnvironment" parent="." unique_id=1371989989]
-environment = SubResource("Environment_jk1ab")
+[node name="World" type="WorldEnvironment" parent="." unique_id=1050120017]
+environment = SubResource("Environment_5yxmg")
 
-[node name="Walker" type="Node3D" parent="." unique_id=893392271 node_paths=PackedStringArray("ground", "scatter")]
+[node name="Walker" type="Node3D" parent="." unique_id=1417821360 node_paths=PackedStringArray("ground", "scatter")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0063178325, 2.622589, 1.9999906)
-script = ExtResource("190_okv73")
+script = ExtResource("223_sslsd")
 ground = NodePath("../Segments")
 scatter = NodePath("../Scatter")
 
-[node name="Camera" type="Camera3D" parent="Walker" unique_id=2052614938]
+[node name="Camera" type="Camera3D" parent="Walker" unique_id=768253551]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.58, 0)
 cull_mask = 1
 fov = 62.0
 near = 0.1
 far = 9500.0
 
-[node name="Mirror" type="SubViewport" parent="." unique_id=1065868505]
+[node name="Mirror" type="SubViewport" parent="." unique_id=680669024]
 size = Vector2i(640, 360)
 
-[node name="Camera" type="Camera3D" parent="Mirror" unique_id=639325488]
+[node name="Camera" type="Camera3D" parent="Mirror" unique_id=929314719]
 cull_mask = 2
 near = 0.1
 far = 9500.0
 
-[node name="UI" type="CanvasLayer" parent="." unique_id=1178627173]
+[node name="UI" type="CanvasLayer" parent="." unique_id=1120047462]
 
-[node name="Veil" type="ColorRect" parent="UI" unique_id=374123923]
+[node name="Veil" type="ColorRect" parent="UI" unique_id=1197883345]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.02, 0.025, 0.03, 1)
 
-[node name="Hud" type="Control" parent="UI" unique_id=1584159589 node_paths=PackedStringArray("walker", "mountain")]
+[node name="Hud" type="Control" parent="UI" unique_id=1714886545 node_paths=PackedStringArray("walker", "mountain")]
+texture_filter = 4
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-script = ExtResource("191_7205x")
+script = ExtResource("224_roygg")
 walker = NodePath("../../Walker")
 mountain = NodePath("../..")
+paper = ExtResource("225_diip8")
+font = ExtResource("226_uj047")

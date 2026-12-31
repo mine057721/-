@@ -27,6 +27,11 @@ def covers(x, z):
     t, _, foot, H, _ = profile(); d, q, _ = W.cliff_d(x, z); return (q > t[0] + 1.5) & (q < t[-1] - 1.5) & (d > -.7) & (d < np.interp(q, t, foot) + .5) & (np.interp(q, t, H) > 3.6)
 
 
+def buried(x, z):
+    """절벽 뒤에 확실히 묻힌 자리 (비탈이 어떻든 땅을 걷어낸다)"""
+    t, _, foot, H, _ = profile(); d, q, _ = W.cliff_d(x, z); return (q > t[0] + 2.5) & (q < t[-1] - 2.5) & (d > .5) & (d < np.interp(q, t, foot) - .25) & (np.interp(q, t, H) > 3.6)
+
+
 def facets(t, s, st, ss, seed, tilt, step):
     """깨진 바위 면: 평평한 조각마다 조금씩 다른 쪽을 본다. (튀어나온 정도, 이웃 조각과 만나는 금까지의 거리)"""
     r = np.random.default_rng(seed); x, y = t / st, s / ss; i, j = np.arange(np.floor(x.min()) - 2, np.ceil(x.max()) + 3), np.arange(np.floor(y.min()) - 2, np.ceil(y.max()) + 3); X, Y = np.meshgrid(i, j); p = np.stack([X + .5 * (np.arange(len(j))[:, None] % 2) + r.uniform(-.42, .42, X.shape), Y + r.uniform(-.42, .42, X.shape)], -1).reshape(-1, 2)
@@ -57,7 +62,7 @@ def picture(t, w, H, S, D, o):
 def build(save, grid, cw, OUT, TEX):
     ct, cx, cz, nx, nz, hh, top = W.cliff_line(); tc, T_, foot, H_, dep = profile(); ft, fw, fH, fS, fD, o = relief(); im = picture(ft, fw, fH, fS, fD, o); Image.fromarray((np.clip(im, 0, 1) * 255 + .5).astype("u1")).save(f"{TEX}/cliff_n.png")
     k, up = 104, 6; t = np.arange(tc[0], tc[-1], .50); m = len(t); H = np.interp(t, tc, H_); Ty = np.interp(t, tc, T_); c = lambda a: np.interp(t, ct, a); w = np.concatenate([np.linspace(-1, 0, up, endpoint=False), np.linspace(0, W1, k - up)]); Tt, Ww = np.meshgrid(t, w); S = np.where(Ww < 0, Ww * 2.6, Ww * H)
-    at = lambda A, s=(1.6, 2.0): map_coordinates(gaussian_filter(A, s), [np.clip(Ww, 0, W1) / W1 * (NY - 1), (Tt - ft[0]) / (ft[-1] - ft[0]) * (NX - 1)], order=1, mode="nearest"); D0 = np.stack([np.interp(np.clip(S[:, q], 0, H[q]), dep[min(q, len(dep) - 1)], DD) for q in range(m)], 1); D = np.maximum(at(fD), D0 + .16); D = np.where(S < 0, S + .42, D) - 1.0 * smooth(1.0, 1.08, Ww)
+    at = lambda A, s=(2.7, 3.0): map_coordinates(gaussian_filter(A, s), [np.clip(Ww, 0, W1) / W1 * (NY - 1), (Tt - ft[0]) / (ft[-1] - ft[0]) * (NX - 1)], order=1, mode="nearest"); D0 = np.stack([np.interp(np.clip(S[:, q], 0, H[q]), dep[min(q, len(dep) - 1)], DD) for q in range(m)], 1); D = np.maximum(at(fD), D0 + .16); D = np.where(S < 0, S + .42, D) - 1.0 * smooth(1.0, 1.08, Ww)
     X, Z, Y = c(cx) + c(nx) * D, c(cz) + c(nz) * D, Ty - S; gt = W.height(X[:up + 1].ravel(), Z[:up + 1].ravel()).reshape(up + 1, m); P = np.stack([Tt, S, 0 * S], -1); n = lambda sx, sy, s: vnoise(P.reshape(-1, 3) / np.array([sx, sy, 1.]) + 31.7 * s, s).reshape(S.shape); lift = np.interp(np.arange(up + 1), [0, 1, up], [-.35, .06, .10])[:, None]; Y[:up + 1] = np.minimum(gt + lift + .10 * n(1.6, 1.6, 10)[:up + 1], np.where(np.arange(up + 1)[:, None] == up, Ty + .05, 1e9))
     v = np.stack([X, Y, Z], -1).reshape(-1, 3); F = grid(k, m); N = normals(v, F); out = np.stack([np.interp(Tt, ct, nx), 0 * Tt, np.interp(Tt, ct, nz)], -1).reshape(-1, 3); N = N * np.sign((N * out).sum(1).mean()); ny = N[:, 1].reshape(S.shape)
     moss = np.clip(smooth(.35, .8, ny) * .9 * smooth(-.4, .4, n(3, 3, 14) + .3) + .5 * smooth(.75, 1.0, Ww) * smooth(-.2, .6, n(4, 4, 13)), 0, 1); C = np.stack([0 * S, moss, 0 * S, np.ones_like(S)], -1).reshape(-1, 4); tail = np.stack([(Tt - ft[0]) / (ft[-1] - ft[0]), Ww / W1, np.arctan2(np.interp(Tt, ct, W.gauss(nx, 3)), np.interp(Tt, ct, W.gauss(nz, 3)))], -1).reshape(-1, 3); h = m // 6 + 1

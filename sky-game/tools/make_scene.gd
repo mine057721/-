@@ -86,7 +86,11 @@ func materials() -> void:
 	pair.call("bloom", {tex = tex.bloom_a, cut = 0.45, through = 0.40, sway = 0.0010, edge = 1.0, tint = Vector3(0.90, 0.88, 0.86)})
 	# 덤불과 풀, 꽃
 	var i := idx.world.reach as Dictionary
-	for k: String in ["grass", "turf", "reed"]: material(k, "ribbon", fade(k).merged({sway = 0.035 if k == "reed" else 0.05, soft = 0.6, ground = 1.0, min_px = 1.1}))
+	for k: String in ["grass", "reed"]: material(k, "ribbon", fade(k).merged({sway = 0.035 if k == "reed" else 0.05, soft = 0.6, ground = 1.0, min_px = 1.1}))
+	for k: String in ["turf", "hay", "sod", "goldlawn"]:       # 빽빽한 풀 (turf 는 mead 와, goldlawn 은 다른 꽃밭과 같이 쓴다)
+		material(k + "_edge", "lawn_edge", fade(k, 0.74).merged({tex = tex.lawn_a, masks = tex.masks}), 4)
+		material(k, "lawn", fade(k, 0.74).merged({tex = tex.lawn_a, masks = tex.masks}), 0, mats[k + "_edge"])
+		material(k + "_far", "lawn", fade(k, 0.74).merged({tex = tex.lawn_a, masks = tex.masks, cut = 0.34}))
 	material("shrub", "ribbon", fade("shrub").merged({ground = 1.0, thick = 0.0008}))
 	material("bush", "ribbon", fade("azalea", 0.80).merged({ground = 1.0, thick = 0.0006}))
 	for k: String in ["gold", "erythro", "sprout"]:       # 키 작은 꽃: 보이는 거리가 셋이다
@@ -124,7 +128,12 @@ func dress(k: String) -> Dictionary:
 		"azalea", "azfar": return {r = "bush", k = "bush_flower"}
 		"spice", "spirea": return {r = "bush", k = "spring_flower"}
 		"grass", "grassfar": return {r = "grass"}
-		"turf", "turffar": return {r = "turf"}
+		"turf", "mead": return {k = "turf"}
+		"turffar", "meadfar": return {k = "turf_far"}
+		"goldlawn", "starlawn", "violawn", "erylawn", "mixlawn": return {k = "goldlawn"}
+		"goldlawnfar", "starlawnfar", "violawnfar", "erylawnfar", "mixlawnfar": return {k = "goldlawn_far"}
+		"hay", "sod": return {k = b}
+		"hayfar", "sodfar": return {k = b.trim_suffix("far") + "_far"}
 		"reed", "reedfar": return {r = "reed"}
 		"fern": return {r = "frond", k = "fern_leaf"}
 		"rock", "rockfar": return {t = "rock"}
@@ -310,6 +319,9 @@ func scene(lib: Dictionary) -> void:
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.set("walker", w)
 	h.set("mountain", root)
+	h.set("paper", tex.paper_map)
+	h.set("font", load(OUT + "fonts/map.ttf"))
+	h.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add(root, ui, h)
 
 	var ps := PackedScene.new()

@@ -40,11 +40,11 @@ void fragment() {
 	vec3 q = wp / 2.1, c = wp / 3.0;
 	vec3 a = texture(rock_a, q.zy).rgb * w.x + texture(rock_a, q.xz).rgb * w.y + texture(rock_a, q.xy).rgb * w.z;
 	vec3 cx = texture(crag_n, c.zy).xyz, cy = texture(crag_n, c.xz).xyz, cz = texture(crag_n, c.xy).xyz;
-	hollow += (cx.z * w.x + cy.z * w.y + cz.z * w.z - 0.72) * 0.9;
+	hollow += (cx.z * w.x + cy.z * w.y + cz.z * w.z - 0.72) * mix(0.62, 0.50, on);
 	cx = cx * 2.0 - 1.0;
 	cy = cy * 2.0 - 1.0;
 	cz = cz * 2.0 - 1.0;
-	vec3 n = normalize(g + (vec3(0.0, cx.y, cx.x) * w.x + vec3(cy.x, 0.0, -cy.y) * w.y + vec3(cz.x, cz.y, 0.0) * w.z) * 0.75);
+	vec3 n = normalize(g + (vec3(0.0, cx.y, cx.x) * w.x + vec3(cy.x, 0.0, -cy.y) * w.y + vec3(cz.x, cz.y, 0.0) * w.z) * mix(0.60, 0.48, on));
 	// 큰 얼룩: 넓은 색 차이와 쇳물
 	vec2 al = abs(g.x) > abs(g.z) ? wp.zy : wp.xy;
 	vec3 big = texture(masks, vec2(al.x / 13.0, al.y / 24.0)).rgb, mid = texture(masks, al / 3.3).rgb;
@@ -72,7 +72,8 @@ void fragment() {
 		n = normalize(mix(n, normalize(g + vec3(b.x, 0.0, -b.y)), k));
 	}
 	float open = mix(0.55, 1.0, smoothstep(0.05, 0.75, hollow));
-	vec3 col = lit(a, n, L.x, L.y * open) + a * (g_sky * 0.35 + g_sun * 0.10) * L.z * open * (0.6 + 0.4 * dot(n, g));
+	vec3 back = at.x < -0.5 ? vec3(L.z * 2.2 + 0.05) : vec3(L.z);                                  // 굴 속은 벽끼리 되튄 빛이 여러 번 돈다
+	vec3 col = lit(a, n, L.x, L.y * open) + a * (g_sky * 0.35 + g_sun * 0.10) * back * open * (0.6 + 0.4 * dot(n, g));
 	vec3 v = normalize(CAMERA_POSITION_WORLD - wp), h = normalize(v + g_sun_dir);
 	col += g_sun * L.x * pow(max(dot(n, h), 0.0), mix(12.0, 40.0, clamp(wet, 0.0, 1.0))) * mix(0.012, 0.07, clamp(wet, 0.0, 1.0));
 	ALBEDO = fogged(col, wp, CAMERA_POSITION_WORLD);

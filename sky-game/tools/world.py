@@ -364,7 +364,7 @@ def tread(s):
     for kind, r, h in RUNS:
         m = (s >= r[0]) & (s < r[-1])
         if not m.any(): continue
-        q = s[m]; i = np.clip(np.searchsorted(r, q, "right") - 1, 0, len(r) - 2); f = (q - r[i]) / (r[i + 1] - r[i]); rise = h[i + 1] - h[i]; y0 = h[i] - .010; y1 = h[i + 1] - np.minimum(np.abs(rise) * .86 + .02, .15) * np.sign(rise); y[m] = y0 + (y1 - y0) * f - .014 * np.sin(np.pi * f)
+        q = s[m]; i = np.clip(np.searchsorted(r, q, "right") - 1, 0, len(r) - 2); f = (q - r[i]) / (r[i + 1] - r[i]); rise = h[i + 1] - h[i]; y0 = h[i] - (.010, .034)[kind]; y1 = h[i + 1] - np.minimum(np.abs(rise) * .86 + .02, .15) * np.sign(rise); y[m] = y0 + (y1 - y0) * f - .014 * np.sin(np.pi * f)
     return y
 
 

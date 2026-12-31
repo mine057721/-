@@ -19,7 +19,7 @@ def _rot(y, p, r):
 def noise(A, Y, B, f, seed): return vnoise(np.stack([A.ravel(), Y.ravel(), B.ravel()], 1) * f + 11, seed).reshape(A.shape)
 def mid(B): t = np.clip(B, -1, 10); return .62 * np.sin(t * .37) - .05 * t                  # 굴의 가운데 줄: 조금 휘었다
 def wide(B): return np.interp(B, [-1, .6, 2.4, 4.6, 6.8, 8.4, 9.2], [1.75, 1.55, 1.60, 2.25, 2.10, 1.45, .9])
-def tall(B): return np.interp(B, [-1, .8, 2.4, 4.6, 6.8, 8.4, 9.2], [2.45, 2.25, 2.10, 2.45, 2.15, 1.55, 1.1])
+def tall(B): return np.interp(B, [-1, .8, 2.4, 4.6, 6.8, 8.4, 9.2], [2.62, 2.42, 2.28, 2.62, 2.30, 1.65, 1.15])
 def floor(A, B): return .03 + .045 * np.clip(B, 0, 9) - .22 * smooth(.55, -.35, B)
 
 

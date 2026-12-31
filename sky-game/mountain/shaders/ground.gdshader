@@ -6,6 +6,7 @@ render_mode unshaded, skip_vertex_transform;
 uniform sampler2DArray ground_a : source_color, repeat_enable, filter_linear_mipmap_anisotropic;   // 0 낙엽 1 흙 2 자갈 3 솔잎 4 풀 5 암반 6 마사토 7 이끼
 uniform sampler2DArray ground_n : repeat_enable, filter_linear_mipmap;
 uniform sampler2D masks : repeat_enable, filter_linear_mipmap;
+uniform sampler2D crag_n : repeat_enable, filter_linear_mipmap_anisotropic;                       // 바위의 금 (R, G 기울기, B 패인 곳)
 
 varying vec3 wp;
 varying vec3 wn;
@@ -58,7 +59,8 @@ void fragment() {
 	if (c2.y > 0.02) {
 		vec4 s = mix(col(4.0, u1, d1x, d1y), col(4.0, u2, d2x, d2y), smoothstep(-0.25, 0.25, mixk));
 		float a = smoothstep(-0.16, 0.16, c2.y * 1.3 - 0.48 + (s.a - c.a) * 0.35 + (m2.b - 0.5) * 0.35);
-		c = mix(c, vec4(s.rgb * mix(vec3(0.78, 0.96, 0.46), vec3(0.84, 1.16, 0.50), m1.g) * mix(0.76, 1.02, m2.g), s.a), a);
+		float under = mix(1.0, mix(0.60, 1.0, smoothstep(12.0, 50.0, distance(CAMERA_POSITION_WORLD, wp))), smoothstep(0.45, 0.8, c2.y));      // 풀을 세워 둔 가까운 땅은 풀뿌리 사이라 어둡다
+		c = mix(c, vec4(s.rgb * mix(vec3(0.62, 0.74, 0.36), vec3(0.58, 0.86, 0.34), m1.g) * mix(0.76, 1.02, m2.g) * under, s.a), a);
 		nn = mix(nn, nor(4.0, u1, d1x, d1y), a);
 	}
 	// 흙
@@ -94,8 +96,11 @@ void fragment() {
 		vec3 m3 = texture(masks, p / 29.0 + 0.13).rgb;
 		s.rgb *= vec3(0.64, 0.605, 0.55) * (0.38 + big * 1.45) * mix(0.70, 1.05, m2.b) * mix(0.62, 1.06, smoothstep(0.25, 0.70, m3.g * 0.65 + m1.r * 0.35));
 		s.rgb = mix(s.rgb, vec3(0.105, 0.110, 0.088) * (0.6 + big), smoothstep(0.56, 0.76, m1.b * 0.55 + m2.r * 0.45) * 0.62);      // 바위옷
+		vec3 k1 = textureGrad(crag_n, (R * p) / 4.3 + 0.2, (R * dx) / 4.3, (R * dy) / 4.3).rgb;
+		float far_ = smoothstep(30.0, 6.0, distance(CAMERA_POSITION_WORLD, wp));
+		s.rgb *= mix(1.0, mix(0.46, 1.06, smoothstep(0.10, 0.60, k1.b)), 0.45 + 0.4 * far_);
 		c = mix(c, vec4(s.rgb, 0.6), slab);
-		nn = mix(nn, nor(5.0, u, dx / 2.3, dy / 2.3) * 0.9, slab);
+		nn = mix(nn, nor(5.0, u, dx / 2.3, dy / 2.3) * 0.8 + (transpose(R) * (k1.rg * 2.0 - 1.0)) * 0.8, slab);
 	}
 	vec3 n = normalize(gn + vec3(nn.x, 0.0, -nn.y));
 	// 깎인 비탈과 계단 앞면은 옆에서 본 무늬로 덮는다 (위에서 내려 입힌 무늬는 길게 늘어진다)

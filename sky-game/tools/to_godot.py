@@ -3,6 +3,7 @@
  geo.json = {plants: 식물 모양, world: 늘 떠 있는 것(먼 산, 숲 그림, 길), segs: 칸마다의 땅과 심은 것}. 숫자 덩어리는 geo.bin 의 [시작, 길이]"""
 import glob, json, os, re, shutil, sys
 import numpy as np
+from scipy.ndimage import gaussian_filter
 import world as W
 from plants import KINDS
 
@@ -52,8 +53,8 @@ def grouped(a, kind, cell):
 
 S = {int(f[-6:-4]): dict(np.load(f)) for f in sorted(glob.glob(GEO + "/scatter_*.npz"))}; 
 # 작은 것들이 보이는 거리(m)와, 멀리서 대신 그릴 간단한 모양과 바꾸는 거리
-REACH = {"block": 115, "rock": 80, "azalea": 48, "violet": 46, "gold": 46, "star": 46, "reed": 46, "pulsa": 42, "deadfall": 42, "sapling": 42, "spice": 42, "spirea": 42, "chip": 38, "shrub": 36, "turf": 30, "grass": 28, "erythro": 28, "stone": 24, "branch": 22, "fern": 22, "leaf": 13, "sprout": 12}
-SIMPLE = {"rock": 16, "block": 17, "azalea": 14, "sapling": 15, "shrub": 13, "reed": 14, "grass": 10, "turf": 8.5, "stone": 8, "violet": 8.5, "gold": 8.5, "star": 8.5, "pulsa": 8.5, "erythro": 9}
+REACH = {"block": 115, "rock": 80, "azalea": 48, "violet": 34, "gold": 34, "star": 34, "reed": 46, "pulsa": 34, "deadfall": 42, "sapling": 42, "spice": 42, "spirea": 42, "chip": 38, "shrub": 36, "goldlawn": 72, "starlawn": 72, "violawn": 72, "erylawn": 72, "mixlawn": 72, "turf": 48, "mead": 48, "hay": 40, "sod": 32, "grass": 28, "erythro": 28, "stone": 24, "branch": 22, "fern": 22, "leaf": 13, "sprout": 12}
+SIMPLE = {"rock": 16, "block": 17, "azalea": 14, "sapling": 15, "shrub": 13, "reed": 14, "grass": 10, "turf": 13, "mead": 13, "hay": 12, "sod": 12, "goldlawn": 13, "starlawn": 13, "violawn": 13, "erylawn": 13, "mixlawn": 13, "stone": 8, "violet": 6.5, "gold": 6.5, "star": 6.5, "pulsa": 7.5, "erythro": 9}
 far_name = lambda k: (stem(k).replace("azalea", "az") + "far" + k[len(stem(k)):]) if stem(k) in SIMPLE else ""
 stem = lambda k: k.rstrip("0123456789"); names = sorted({k for z in S.values() for k in z if k != "trees"}, key=lambda k: (-REACH[stem(k)], k)); w = index["world"]
 w["small_names"], w["small_reach"], w["reach"] = names, [REACH[stem(k)] for k in names], REACH; w["small_simple"] = [far_name(k) for k in names]; w["small_simple_at"] = [SIMPLE.get(stem(k), 999) for k in names]; w["tree_names"] = KINDS[:-1]
@@ -70,7 +71,7 @@ for g in range(1, 17):
     for k, m, f in files[g]:
         d = np.load(f); c = d["c"] * np.array([.7, .7, .7, 1]) if m in ("wood", "log") else d["c"]; tris += len(d["i"]); uv2 = None; uv = d["uv"] if m != "step" else None
         if m == "ground": e = d["c2"] if "c2" in d else np.zeros((len(d["v"]), 4)); uv, uv2 = np.clip(e[:, :2], 0, 1), np.clip(e[:, 2:], 0, 1)      # (솔잎, 풀), (암반, 마사토)
-        if m == "rockface": l = np.load(f"{LIGHT}/face_{k}.npz")["l"]; uv, uv2 = l[:, :2], np.stack([l[:, 2], l[:, 2] * 0], 1)
+        if m == "rockface": l = np.load(f"{LIGHT}/face_{k}.npz")["l"]; l = gaussian_filter(l.reshape(104, -1, 3), (.8, .8, 0)).reshape(-1, 3) if "cliff" in k else l; uv, uv2 = l[:, :2], np.stack([l[:, 2], l[:, 2] * 0], 1)
         q["meshes"][k] = {"mat": m, "s": surf(d["v"], d["n"], uv, c, d["i"], uv2, tail=d["tail"] if "tail" in d else None)}
     z = S[g]; sm = [k for k in names if k in z]; a, t = grouped(neat(np.concatenate([z[k] for k in sm])), np.concatenate([np.full(len(z[k]), names.index(k)) for k in sm]), 8.); q["small"], q["small_groups"] = put(full(a), "<f4"), put(t, "<i4")
     a = z["trees"]; a = neat(a[a[:, 15] < 5]); a, t = grouped(a, np.zeros(len(a)), 8.); q["trees"], q["tree_groups"] = put(full(a), "<f4"), put(t, "<i4")

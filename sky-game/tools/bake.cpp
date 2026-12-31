@@ -12,7 +12,7 @@
 #include <vector>
 using namespace std;
 typedef unsigned int uint;
-enum { GROUND = 1, TRUNK = 2, CROWN = 4, SHELL = 8 };      // SHELL: 그늘은 만들지만 위에서 볼 때는 건너뛰는 것(동굴 지붕, 절벽)
+enum { GROUND = 1, TRUNK = 2, CROWN = 4, SHELL = 8, LEDGE = 16 };      // SHELL: 그늘은 만들지만 위에서 볼 때는 건너뛰는 것(동굴 지붕)  LEDGE: 절벽. 밑의 땅이 훨씬 깊이 묻혀 있으면 절벽을 땅으로 친다
 struct V3 { float x, y, z; };
 static V3 operator+(V3 a, V3 b) { return {a.x + b.x, a.y + b.y, a.z + b.z}; }
 static V3 operator-(V3 a, V3 b) { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
@@ -46,6 +46,11 @@ static bool hit(RTCScene s, V3 o, V3 d, uint mask, V3 &p, V3 &n, uint id) {
 	if (q.hit.instID[0] != RTC_INVALID_GEOMETRY_ID) { float X[16]; rtcGetGeometryTransformEx(rtcGetGeometry(s, q.hit.instID[0]), 0, 0, RTC_FORMAT_FLOAT3X4_ROW_MAJOR, X); V3 a = {X[0], X[4], X[8]}, b = {X[1], X[5], X[9]}, c = {X[2], X[6], X[10]}; g = cross(b, c) * g.x + cross(c, a) * g.y + cross(a, b) * g.z; if (dot(cross(a, b), c) < 0) g = g * -1; }
 	n = norm(g); if (dot(n, d) > 0) n = n * -1; p = o + d * r.tfar; return true;
 }
+static bool below(RTCScene s, V3 o, V3 &p, V3 &n) {      // 바로 밑의 땅
+	const V3 d = {0, -1, 0}; bool a = hit(s, o, d, GROUND, p, n, 0); V3 q, m;
+	if (hit(s, o, d, GROUND | LEDGE, q, m, 0) && (!a || q.y > p.y + 2.5f)) { p = q; n = m; return true; }
+	return a;
+}
 static void basis(V3 n, V3 &a, V3 &b) { a = norm(cross(n, fabsf(n.y) < .9f ? V3{0, 1, 0} : V3{1, 0, 0})); b = cross(n, a); }
 static V3 sunray(V3 a, V3 b, float u, float v) { float r = SUN_R * sqrtf(u), t = 6.2831853f * v; return norm(SUN + a * (r * cosf(t)) + b * (r * sinf(t))); }
 static V3 cosray(V3 n, V3 a, V3 b, float u, float v) { float r = sqrtf(u), t = 6.2831853f * v; return norm(a * (r * cosf(t)) + b * (r * sinf(t)) + n * sqrtf(max(0.f, 1 - u))); }
@@ -72,17 +77,17 @@ int main(int c, char **v) {
 	int nr; rd(f, &nr); vector<Rect> R(nr); for (auto &r : R) { rd(f, &r.x0, 4); rd(f, &r.rx, 6); }
 	int np; rd(f, &np); vector<Pts> P(np); for (auto &p : P) { rd(f, &p.n); rd(f, &p.ss, 3); rd(f, &p.albedo); p.p.resize(p.n * 3); p.nn.resize(p.n * 3); p.out.resize(p.n * 3); rd(f, p.p.data(), p.n * 3); rd(f, p.nn.data(), p.n * 3); }
 	fclose(f); FILE *o = fopen(v[2], "wb");
-	const uint ALL = GROUND | TRUNK | CROWN | SHELL;
+	const uint ALL = GROUND | TRUNK | CROWN | SHELL | LEDGE;
 	for (auto &r : R) {
 		vector<uint8_t> A(size_t(r.rx) * r.ry * 3); int gx = r.rx / r.div, gy = r.ry / r.div; vector<uint8_t> G(size_t(gx) * gy); double px = r.w / r.rx, pz = r.l / r.ry;
 		par(r.ry, NT, [&](int j) { for (int i = 0; i < r.rx; i++) {
 			Rng g{hsh(uint(j) * 73856093u ^ uint(i) * 19349663u ^ uint(int(r.x0 * 7 + r.z0 * 131)))}; float a = 0, b = 0; uint8_t *q = &A[(size_t(j) * r.rx + i) * 3]; V3 p, n; int m = max(r.ss, r.sc), side = max(1, int(sqrtf(m)));
 			// 한 점이 아니라 픽셀 안의 네 자리에서 재어 가장자리가 톱니처럼 보이지 않게 한다
-			V3 pp[4]; bool ok[4]; for (int k = 0; k < 4; k++) { V3 org = {float(r.x0 + (i + .25 + .5 * (k & 1)) * px), 900, float(r.z0 + (j + .25 + .5 * (k >> 1)) * pz)}; ok[k] = hit(W, org, {0, -1, 0}, GROUND, p, n, 0); pp[k] = p + V3{0, .02f, 0}; }
+			V3 pp[4]; bool ok[4]; for (int k = 0; k < 4; k++) { V3 org = {float(r.x0 + (i + .25 + .5 * (k & 1)) * px), 900, float(r.z0 + (j + .25 + .5 * (k >> 1)) * pz)}; ok[k] = below(W, org, p, n); pp[k] = p + V3{0, .02f, 0}; }
 			for (int k = 0; k < m; k++) { int e = k & 3; if (!ok[e]) continue; V3 d = sunray(sa, sb, ((k % side) + g.f()) / side, ((k / side) + g.f()) / side); uint id = g.s; if (k < r.ss && !occluded(W, pp[e], d, ALL, id)) a++; if (k < r.sc && !occluded(W, pp[e], d, CROWN, id)) b++; }
 			q[0] = uint8_t(a / r.ss * 255 + .5f); q[2] = uint8_t(b / max(1, r.sc) * 255 + .5f); } });
 		par(gy, NT, [&](int j) { for (int i = 0; i < gx; i++) {
-			Rng g{hsh(uint(j) * 83492791u ^ uint(i) * 2971215073u ^ 77u)}; V3 p, n, a, b; float e = 0; bool got = false; for (int k = 0; k < 4 && !got; k++) { V3 org = {float(r.x0 + (i + .3 + .4 * g.f()) * px * r.div), 900, float(r.z0 + (j + .3 + .4 * g.f()) * pz * r.div)}; got = hit(W, org, {0, -1, 0}, GROUND, p, n, 0); } if (!got) { G[size_t(j) * gx + i] = 255; continue; }
+			Rng g{hsh(uint(j) * 83492791u ^ uint(i) * 2971215073u ^ 77u)}; V3 p, n, a, b; float e = 0; bool got = false; for (int k = 0; k < 4 && !got; k++) { V3 org = {float(r.x0 + (i + .3 + .4 * g.f()) * px * r.div), 900, float(r.z0 + (j + .3 + .4 * g.f()) * pz * r.div)}; got = below(W, org, p, n); } if (!got) { G[size_t(j) * gx + i] = 255; continue; }
 			basis(n, a, b); p = p + n * .03f; int side = max(1, int(sqrtf(r.sk))), m = side * side; for (int k = 0; k < m; k++) { V3 d = cosray(n, a, b, ((k % side) + g.f()) / side, ((k / side) + g.f()) / side); if (d.y > 0 && !occluded(W, p, d, ALL, g.s)) e++; }
 			G[size_t(j) * gx + i] = uint8_t(min(1.f, e / m) * 255 + .5f); } });
 		fwrite(A.data(), 1, A.size(), o); fwrite(G.data(), 1, G.size(), o); fflush(o);

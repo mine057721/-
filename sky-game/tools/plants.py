@@ -400,6 +400,22 @@ def grass(seed, n=30, L=.40, w=.0024, droop=1.0, plume=False, green=0.0, lod=0, 
     return M
 
 
+def lawn(seed, cells, n=12, R=.62, lod=0, tall=(.85, 1.2), more=3.2, thin=0.):
+    """빽빽한 풀 그림(render_lawn.py)을 이리저리 세운 조각. cells 는 쓸 그림의 번호. 그림은 가로 40cm, 세로 20cm 이고 풀뿌리가 밑에서 1cm 에서 5cm 사이에 흩어져 있다.
+    넓은 카드 n 장은 멀리서도 그대로 쓰고, 가까이서는 폭이 반쯤인 카드를 more 배 더 세운다 (색의 네 번째 값이 0. 멀어지면 셰이더가 눕힌다)"""
+    M = Mesh(); r = np.random.default_rng(seed)
+    for small in range(1 if lod else 2):
+        m = round(n * more) if small else n
+        for i in range(m):
+            a = i * 2.39996 + r.normal(0, .35) + small; d = R * np.sqrt((i + .5) / m); p = np.array([np.cos(a) * d, 0, np.sin(a) * d]); y = r.uniform(0, 6.28); x, f = np.array([np.cos(y), 0, np.sin(y)]), np.array([-np.sin(y), 0, np.cos(y)]); l = r.uniform(.04, .50 if small else .34); up = unit(UP * np.cos(l) + f * np.sin(l))
+            w, h = .20 * r.uniform(.95, 1.2), .10 * r.uniform(*tall); k = cells[int(r.integers(len(cells)))]; u = [k % 4 / 4 + .002, k // 4 / 4 + .004, (k % 4 + 1) / 4 - .002, (k // 4 + 1) / 4 - .001]
+            if small or thin: q = r.uniform(.34, .58) if not thin else r.uniform(.6, 1.4) * thin; u0 = u[0] + (u[2] - u[0]) * r.uniform(0, 1 - q); u[2] = u0 + (u[2] - u[0]) * q; u[0] = u0; w *= q; h *= r.uniform(.9, 1.15)
+            if r.random() < .5: u[0], u[2] = u[2], u[0]
+            M.card(p + up * h * .80, x * w, up * h, u, unit(UP + f * .30), np.ones(3) * r.uniform(.86, 1.14))
+            if small: M.k["c"][-1][:, 3] = 0
+    return M
+
+
 def branch(seed, L=1.3):
     """땅에 떨어진 가지"""
     r = np.random.default_rng(seed); M = Mesh(); col = np.array([.175, .145, .118])
@@ -535,10 +551,14 @@ SMALL = {
     "spice0": lambda: shrub(31, 2.3, 6, BLOOM[6:7], .058, (.30, .27, .22), .85, .5), "spirea0": lambda: shrub(41, 1.25, 13, BLOOM[7:8], .068, (.27, .18, .12), 1.0, .95),
     "branch0": lambda: branch(1), "branch1": lambda: branch(4, .9), "deadfall0": lambda: deadfall(2), "deadfall1": lambda: deadfall(5, 4.2, .075),
     "grass0": lambda: grass(1, green=.45), "grass1": lambda: grass(2, 22, .56, .0026, 1.2, green=.25), "grass2": lambda: grass(3, 34, .26, .0021, .8, green=.85),
-    "turf0": lambda: grass(11, 50, .115, .0026, .9, green=.82, R=.36), "turf1": lambda: grass(12, 44, .165, .0027, 1.0, green=.62, R=.36), "turf2": lambda: grass(13, 54, .085, .0025, .8, green=.90, R=.36),
+    "turf0": lambda: lawn(11, (0, 1, 2, 0, 3)), "turf1": lambda: lawn(12, (1, 3, 0, 4, 2)), "turf2": lambda: lawn(13, (2, 0, 2, 1)), "mead0": lambda: lawn(14, (4, 3, 5, 4, 1)), "mead1": lambda: lawn(15, (5, 6, 4, 7, 5)), "hay0": lambda: lawn(16, (6, 7, 5, 6), 7, .42),
+    "sod0": lambda: lawn(17, (0, 2, 1), 7, .22, tall=(.6, 1.1), more=1.4, thin=.24), "sod1": lambda: lawn(18, (3, 0, 4), 7, .22, tall=(.6, 1.1), more=1.4, thin=.24), "sod2": lambda: lawn(19, (4, 5, 7), 7, .22, tall=(.6, 1.1), more=1.4, thin=.24),
+    "goldlawn0": lambda: lawn(21, (8, 9, 8, 1, 15)), "starlawn0": lambda: lawn(22, (10, 11, 10, 0, 10)), "violawn0": lambda: lawn(23, (12, 0, 12, 15, 11)), "erylawn0": lambda: lawn(24, (13, 14, 1, 13)), "mixlawn0": lambda: lawn(25, (15, 1, 9, 11, 14, 0)),
     "reed0": lambda: grass(5, 24, .95, .0036, .8, True, .12), "reed1": lambda: grass(6, 18, .80, .0034, .9, True, .2),
     "grassfar0": lambda: grass(1, green=.45, lod=1), "grassfar1": lambda: grass(2, 22, .56, .0026, 1.2, green=.25, lod=1), "grassfar2": lambda: grass(3, 34, .26, .0021, .8, green=.85, lod=1),
-    "turffar0": lambda: grass(11, 50, .115, .0026, .9, green=.82, R=.36, lod=1), "turffar1": lambda: grass(12, 44, .165, .0027, 1.0, green=.62, R=.36, lod=1), "turffar2": lambda: grass(13, 54, .085, .0025, .8, green=.90, R=.36, lod=1),
+    "turffar0": lambda: lawn(11, (0, 1, 2, 0, 3), lod=1), "turffar1": lambda: lawn(12, (1, 3, 0, 4, 2), lod=1), "turffar2": lambda: lawn(13, (2, 0, 2, 1), lod=1), "meadfar0": lambda: lawn(14, (4, 3, 5, 4, 1), lod=1), "meadfar1": lambda: lawn(15, (5, 6, 4, 7, 5), lod=1), "hayfar0": lambda: lawn(16, (6, 7, 5, 6), 7, .42, lod=1),
+    "sodfar0": lambda: lawn(17, (0, 2, 1), 7, .22, lod=1, tall=(.6, 1.1), more=1.4, thin=.24), "sodfar1": lambda: lawn(18, (3, 0, 4), 7, .22, lod=1, tall=(.6, 1.1), more=1.4, thin=.24), "sodfar2": lambda: lawn(19, (4, 5, 7), 7, .22, lod=1, tall=(.6, 1.1), more=1.4, thin=.24),
+    "goldlawnfar0": lambda: lawn(21, (8, 9, 8, 1, 15), lod=1), "starlawnfar0": lambda: lawn(22, (10, 11, 10, 0, 10), lod=1), "violawnfar0": lambda: lawn(23, (12, 0, 12, 15, 11), lod=1), "erylawnfar0": lambda: lawn(24, (13, 14, 1, 13), lod=1), "mixlawnfar0": lambda: lawn(25, (15, 1, 9, 11, 14, 0), lod=1),
     "saplingfar0": lambda: sapling(3, lod=1), "saplingfar1": lambda: sapling(8, 2.6, RED + SM, .095, lod=1),
     "shrubfar0": lambda: shrub(1, uvs=SM, size=.075, dens=.75, lod=1), "shrubfar1": lambda: shrub(2, 1.1, 7, SM + RED, .065, dens=.8, lod=1), "shrubfar2": lambda: shrub(3, 1.9, 6, lod=1),
     "violetfar0": lambda: flowers(1, "violet", lod=1), "goldfar0": lambda: flowers(2, "gold", 5, lod=1), "erythrofar0": lambda: flowers(3, "erythro", 5, .20, 1), "pulsafar0": lambda: flowers(4, "pulsa", 2, .10, 1), "starfar0": lambda: flowers(5, "star", 6, .14, 1),

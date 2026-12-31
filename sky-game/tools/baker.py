@@ -3,7 +3,7 @@ import os, struct, subprocess, tempfile
 import numpy as np
 from PIL import Image
 
-GROUND, TRUNK, CROWN, SHELL = 1, 2, 4, 8
+GROUND, TRUNK, CROWN, SHELL, LEDGE = 1, 2, 4, 8, 16
 BAKE = os.environ.get("BAKE", "bake")
 
 

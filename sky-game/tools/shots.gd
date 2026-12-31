@@ -30,6 +30,18 @@ func _initialize() -> void:
 			var e := q.trim_prefix("nig:").split("=")
 			s.dark[e[0]] = str_to_var(e[1])
 			continue
+		if q == "map":                            # 지도를 펼친 모습
+			s.get_node("UI").visible = true
+			s.get_node("UI/Veil").visible = false
+			var h: Control = s.get_node("UI/Hud")
+			h.shown = true
+			for i in 20: await process_frame
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png(a[0] + "map" + tag + ".png")
+			h.shown = false
+			h._open = 0.0
+			s.get_node("UI").visible = false
+			continue
 		var p := q.split(",")
 		var x := 0.0
 		var z := 0.0

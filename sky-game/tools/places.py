@@ -122,7 +122,7 @@ def logs():
 
 def slab(c, a, f, u, hx, hy, hz, seed):
     """거칠게 다듬은 디딤돌. 위는 발에 닳아 평평하고 옆은 곧게 땅속으로 들어간다"""
-    r = np.random.default_rng(seed); n = 13; th = (np.arange(n) + r.uniform(-.28, .28, n)) / n * 2 * np.pi; k = (np.abs(np.cos(th)) ** 3.6 + np.abs(np.sin(th)) ** 3.6) ** (-1 / 3.6) * r.uniform(.90, 1.04, n); ox, oz = np.cos(th) * k, np.sin(th) * k; tl = r.normal(0, .010, 2); V, N = [], []
+    r = np.random.default_rng(seed); n = 17; th = (np.arange(n) + r.uniform(-.28, .28, n)) / n * 2 * np.pi; k = (np.abs(np.cos(th)) ** 5.0 + np.abs(np.sin(th)) ** 5.0) ** (-1 / 5.0) * r.uniform(.92, 1.03, n); ox, oz = np.cos(th) * k, np.sin(th) * k; tl = r.normal(0, .010, 2); V, N = [], []
     def ring(s, y, ny, out, j=0.): px, pz = ox * s * hx, oz * s * hz; V.append(np.stack([px, y + tl[0] * ox + tl[1] * oz + r.normal(0, j, n), pz], 1)); m = np.stack([ox / hx, np.zeros(n), oz / hz], 1); m /= np.linalg.norm(m, axis=1, keepdims=True); N.append(unit(m * out + np.array([0, ny, 0])))
     ring(.45, hy, 1, .0, .003); ring(.86, hy - .003, 1, .08, .004); ring(.985, hy - .022, .75, .75, .005); ring(1.03, hy - .075, .12, 1, .008); ring(1.05, hy - .20, -.02, 1); ring(.99, -hy - .10, -.05, 1)
     V = np.concatenate([[[0, hy, 0]], *V]); N = np.concatenate([[[0, 1, 0]], *N]); q = np.arange(n); I = [np.stack([0 * q, 1 + q, 1 + (q + 1) % n], 1)]
@@ -138,7 +138,7 @@ def stones():
         for s, y in zip(S, Y):
             P, T, R = fr(s); T = unit(T * [1, 0, 1]); hw = float(W.half(s)); n = g.choice([1, 2, 2, 3]); w = g.dirichlet(np.full(n, 6)) * 2 * (hw + .06); x = -hw - .06
             for i in range(n):
-                q = np.array([P[0], y + g.uniform(-.012, .018), P[2]]) + R * (x + w[i] / 2) + T * (g.uniform(.10, .18)); a = g.normal(0, .09); R2, T2 = R * np.cos(a) + T * np.sin(a), T * np.cos(a) - R * np.sin(a); hy = g.uniform(.13, .17); up = unit(UP + R * g.normal(0, .025) + T * g.normal(0, .02)); parts.setdefault((int(W.seg_of(s)), int(s // 60)), []).append(slab(q - UP * hy, unit(R2 - up * (R2 @ up)), T2, up, w[i] / 2 * 1.02, hy, g.uniform(.20, .28), int(g.integers(1 << 30)))); x += w[i]
+                q = np.array([P[0], y + g.uniform(-.012, .018), P[2]]) + R * (x + w[i] / 2) + T * (g.uniform(.10, .18)); a = g.normal(0, .09); R2, T2 = R * np.cos(a) + T * np.sin(a), T * np.cos(a) - R * np.sin(a); hy = g.uniform(.13, .17); up = unit(UP + R * g.normal(0, .025) + T * g.normal(0, .02)); parts.setdefault((int(W.seg_of(s)), int(s // 60)), []).append(slab(q - UP * hy, unit(R2 - up * (R2 @ up)), T2, up, w[i] / 2 * 1.04, hy, g.uniform(.21, .29), int(g.integers(1 << 30)))); x += w[i]
     # 계곡을 건너는 징검돌
     B = W.BROOK; s0 = 1189.; hop = np.arange(-3.0, 3.31, .62)
     for d in hop:

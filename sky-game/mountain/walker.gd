@@ -13,6 +13,7 @@ const NONE := -(1 << 40)          # 손가락 없음. 아이폰은 손가락 번
 var yaw := 0.0
 var pitch := 0.03
 var frozen := false
+var held := false                 # 지도를 펼친 동안은 걷지 않는다
 var _vel := Vector2.ZERO
 var _stride := 0.0
 var _y := 0.0
@@ -38,6 +39,13 @@ func stand(x: float, z: float, to_yaw := yaw, to_pitch := 0.03) -> void:
 	pitch = to_pitch
 	_vel = Vector2.ZERO
 	_place(0.0)
+
+
+func hold(on: bool) -> void:
+	held = on
+	_move_id = NONE
+	_look_id = NONE
+	_vel = Vector2.ZERO
 
 
 func look_by(d: Vector2, k: float) -> void:
@@ -107,7 +115,7 @@ func stick_center() -> Vector2:
 
 
 func _process(dt: float) -> void:
-	if frozen:
+	if frozen or held:
 		return
 	dt = minf(dt, 0.1)
 	var vs := get_viewport().get_visible_rect().size
