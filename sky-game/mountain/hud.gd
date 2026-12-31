@@ -48,7 +48,7 @@ func _draw() -> void:
 		pts.append(pts[0])
 		draw_polyline(pts, ink, 1.2, true)         # 가장자리를 매끈하게
 	var s := walker.stick()
-	if walker._move_id >= 0:
+	if walker._move_id != Walker.NONE:
 		var q := walker.stick_center()
 		var r := walker.stick_size()
 		draw_arc(q, r, 0, TAU, 48, Color(1, 1, 1, 0.22), 2.0, true)

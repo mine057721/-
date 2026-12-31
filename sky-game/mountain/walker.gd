@@ -2,6 +2,8 @@ class_name Walker
 extends Node3D
 ## 걷기와 둘러보기. 휴대폰: 왼쪽 절반을 끌면 걷고 오른쪽 절반을 끌면 둘러본다. PC: WASD 와 마우스.
 
+const NONE := -(1 << 40)          # 손가락 없음. 아이폰은 손가락 번호가 음수일 수도 있어서 -1 을 쓰지 않는다
+
 @export var scatter: Scatter
 @export var walk_speed := 1.7
 @export var run_speed := 4.2
@@ -13,8 +15,10 @@ var frozen := false
 var _vel := Vector2.ZERO
 var _stride := 0.0
 var _y := 0.0
-var _move_id := -1
-var _look_id := -1
+var _move_id := NONE              # 걷는 손가락, 둘러보는 손가락의 번호
+var _look_id := NONE
+var _look_at := Vector2.ZERO      # 둘러보는 손가락이 마지막으로 있던 자리
+var _touched := -10000            # 마지막으로 손가락이 닿은 시각(ms)
 var _move_from := Vector2.ZERO
 var _move_at := Vector2.ZERO
 var _grabbed := 0                 # 마우스를 고정한 시각(ms)
@@ -34,19 +38,26 @@ func look_by(d: Vector2, k: float) -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	var size := get_viewport().get_visible_rect().size
 	if e is InputEventScreenTouch:
+		_touched = Time.get_ticks_msec()
 		if e.pressed:
-			if e.position.x < size.x * 0.45 and _move_id < 0:
+			if e.position.x < size.x * 0.45 and _move_id == NONE:
 				_move_id = e.index
 				_move_from = e.position
 				_move_at = e.position
-			elif _look_id < 0:
+			else:      # 새로 닿은 손가락이 이어받는다. 떼었다는 신호를 놓쳐도 굳지 않는다
 				_look_id = e.index
+				_look_at = e.position
 		else:
-			if e.index == _move_id: _move_id = -1
-			if e.index == _look_id: _look_id = -1
+			if e.index == _move_id: _move_id = NONE
+			if e.index == _look_id: _look_id = NONE
 	elif e is InputEventScreenDrag:
 		if e.index == _move_id: _move_at = e.position
-		elif e.index == _look_id: look_by(e.relative, 3.4 / minf(size.x, size.y))
+		elif e.index == _look_id:
+			# e.relative 는 쓰지 않는다. 웹에서는 손가락이 둘일 때 다른 손가락과 섞여 계산돼서 화면이 튄다
+			look_by(e.position - _look_at, 3.4 / minf(size.x, size.y))
+			_look_at = e.position
+	elif e is InputEventMouse and Time.get_ticks_msec() - _touched < 1000:
+		return      # 터치 뒤에 브라우저가 흉내 내어 보내는 마우스 신호
 	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed:
 		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			_grabbed = Time.get_ticks_msec()
@@ -63,9 +74,15 @@ func _unhandled_input(e: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT or what == NOTIFICATION_APPLICATION_FOCUS_OUT:      # 알림창 따위로 화면을 벗어나면 손을 뗀 것으로 친다
+		_move_id = NONE
+		_look_id = NONE
+
+
 func stick() -> Vector2:
 	## 왼손 조이스틱 (-1..1). 화면에 그릴 때도 쓴다
-	if _move_id < 0:
+	if _move_id == NONE:
 		return Vector2.ZERO
 	return ((_move_at - _move_from) / stick_size()).limit_length(1.0)
 

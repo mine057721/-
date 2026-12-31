@@ -124,6 +124,22 @@ func _initialize() -> void:
 	for k in 60: w._process(DT)
 	check(w._vel.length() < 0.01, "손을 떼면 멈춘다")
 
+	# 웹에서는 손가락이 둘일 때 relative 가 엉뚱하게 온다. 아이폰은 손가락 번호가 음수일 수도 있다
+	w.yaw = 0.0
+	touch.call(-700, size * Vector2(0.2, 0.7), true)
+	touch.call(-701, size * Vector2(0.8, 0.5), true)
+	var most := 0.0
+	for k in range(1, 21):
+		var was := w.yaw
+		drag.call(-700, size * Vector2(0.2, 0.7) + Vector2(0, -k), size * Vector2(-0.6, 0.2))
+		drag.call(-701, size * Vector2(0.8, 0.5) + Vector2(-4 * k, 0), size * Vector2(0.6, -0.2))
+		most = maxf(most, absf(angle_difference(was, w.yaw)))
+	var due := 3.4 / minf(size.x, size.y)
+	check(absf(angle_difference(80.0 * due, w.yaw)) < 0.001 and most < 4.1 * due, "두 손가락을 같이 움직여도 화면이 튀지 않는다 (4px 끌 때마다 %.1fpx)" % (most / due))
+	check(w.stick().y < -0.1, "번호가 음수인 손가락으로도 걷는다")
+	touch.call(-700, Vector2.ZERO, false)
+	touch.call(-701, Vector2.ZERO, false)
+
 	# 4. 숲 목록을 새로 짜는 데 걸리는 시간
 	var worst := 0
 	var sum := 0
