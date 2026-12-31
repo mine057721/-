@@ -68,11 +68,11 @@ void fragment() {
 		vec4 s = textureGrad(ground_a, vec3(u, 6.0), ux, uy);
 		vec2 b = textureGrad(ground_n, vec3(u, 6.0), ux, uy).xy * 2.0 - 1.0;
 		float k = smoothstep(0.25, 0.55, COLOR.r + (mid.b - 0.5) * 0.35);
-		a = mix(a, s.rgb * vec3(0.66, 0.60, 0.52) * mix(0.75, 1.05, mid.g), k);
+		a = mix(a, s.rgb * vec3(1.18, 1.06, 0.90) * mix(0.75, 1.05, mid.g), k);
 		n = normalize(mix(n, normalize(g + vec3(b.x, 0.0, -b.y)), k));
 	}
 	float open = mix(0.55, 1.0, smoothstep(0.05, 0.75, hollow));
-	vec3 back = at.x < -0.5 ? vec3(L.z * 2.2 + 0.05) : vec3(L.z);                                  // 굴 속은 벽끼리 되튄 빛이 여러 번 돈다
+	vec3 back = at.x < -0.5 ? vec3(L.z * (2.2 + 2.0 * COLOR.r) + 0.05 + 0.03 * COLOR.r) : vec3(L.z);                                  // 굴 속은 벽끼리 되튄 빛이 여러 번 돈다
 	vec3 col = lit(a, n, L.x, L.y * open) + a * (g_sky * 0.35 + g_sun * 0.10) * back * open * (0.6 + 0.4 * dot(n, g));
 	vec3 v = normalize(CAMERA_POSITION_WORLD - wp), h = normalize(v + g_sun_dir);
 	col += g_sun * L.x * pow(max(dot(n, h), 0.0), mix(12.0, 40.0, clamp(wet, 0.0, 1.0))) * mix(0.012, 0.07, clamp(wet, 0.0, 1.0));

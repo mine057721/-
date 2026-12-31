@@ -1,10 +1,13 @@
 shader_type spatial;
 render_mode unshaded, skip_vertex_transform;
-// 먼 산비탈. 색과 숲의 높이는 위에서 내려다본 그림(map_a)에서 읽고, 멀어지면 땅을 우듬지 높이까지 들어 올려 숲이 비어 보이지 않게 한다
+// 먼 산비탈. 가까운 비탈은 나무 사이로 보이는 땅의 색(map_g)을 입히고, 멀어지면 위에서 내려다본 숲의 색(map_a)으로 바꾸면서
+// 땅을 우듬지 높이까지 들어 올려 숲이 비어 보이지 않게 한다
 #include "common.gdshaderinc"
 
 uniform sampler2D map_a : source_color, repeat_disable, filter_linear_mipmap;
+uniform sampler2D map_g : source_color, repeat_disable, filter_linear_mipmap;
 uniform sampler2D masks : repeat_enable, filter_linear_mipmap;
+uniform sampler2DArray ground_a : source_color, repeat_enable, filter_linear_mipmap;
 uniform float lift_from = 150.0;
 uniform float lift_to = 300.0;
 
@@ -43,7 +46,6 @@ void fragment() {
 	vec4 t = texture(map_a, uv);
 	vec3 a = mix(wild, t.rgb, far.y);
 	float wood = mix(1.0, smoothstep(0.05, 0.25, t.a), far.y);
-	a = mix(mix(a, vec3(0.105, 0.075, 0.052), wood * 0.75), a, max(far.x, 0.15));         // 가까우면 나무 사이의 낙엽 바닥
 	a *= mix(1.0, 0.62 + 0.76 * m2.b, wood);
 	// 멀리서도 산줄기마다 볕 드는 쪽과 그늘진 쪽이 갈린다
 	float wide = smoothstep(120.0, 420.0, d) * mix(1.0, wood, far.y);
@@ -55,5 +57,13 @@ void fragment() {
 	vec3 n = normalize(base + vec3((m2.g - 0.5) * 1.7, 0.0, (texture(masks, wp.xz / 17.0).b - 0.5) * 1.7) * wood * fine);
 	vec3 b = texture(map_b, uv).rgb;
 	float sun = mix(0.9, b.r, far.y), sky = mix(0.85, b.g, far.y);
-	ALBEDO = fogged(lit(a, n, sun * mix(1.0, 0.85, wood), sky * mix(1.0, 0.8, wood)), wp, CAMERA_POSITION_WORLD);
+	vec3 c = lit(a, n, sun * mix(1.0, 0.85, wood), sky * mix(1.0, 0.8, wood));
+	float lift = max(far.x, 1.0 - far.y);
+	if (lift < 1.0) {                              // 나무 사이의 땅. 자세한 땅(ground.gdshader)과 색과 빛이 같아서 이어지는 자리가 티 나지 않는다
+		vec3 g = texture(map_g, uv).rgb * mix(0.72, 1.16, smoothstep(0.2, 0.8, texture(masks, wp.xz / 13.0).b * 0.6 + texture(masks, wp.zx / 3.7 + 0.31).g * 0.4)) / 0.94;
+		if (d < 160.0) g *= mix(0.30 + 6.5 * dot(texture(ground_a, vec3(wp.xz / 1.5, 0.0)).rgb, vec3(0.3333)), 1.0, smoothstep(60.0, 160.0, d));
+		vec3 L = light_map_at(wp.xz);
+		c = mix(lit(g, normalize(wn + vec3(m2.g - 0.5, 0.0, m1.b - 0.5) * 0.3), L.r, L.g), c, lift);
+	}
+	ALBEDO = fogged(c, wp, CAMERA_POSITION_WORLD);
 }

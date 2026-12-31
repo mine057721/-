@@ -49,7 +49,7 @@ land)
   "$PY" ground.py "$GEO"; "$PY" places.py "$GEO"
   "$PY" far.py "$GEO" "$TEXOUT" & "$PY" forest.py "$GEO" "$ONE/instances.npz"; wait
   "$PY" walk.py "$GEO" "$ONE/walk.npz"; "$PY" make_map.py "$TEXOUT" "$TEXOUT/paper_map.png"
-  cp "$TEXOUT"/{cliff_n,map_a,map_b,paper_map}.png "$TEX"; import ;;
+  cp "$TEXOUT"/{cliff_n,map_a,map_b,map_g,paper_map}.png "$TEX"; import ;;
 light) "$PY" light.py "$GEO" "$PLANT" "$TEXOUT" "$LIGHT" "$@" ;;
 scene)
   "$PY" to_godot.py "$GEO" "$PLANT" "$TEXOUT" "$LIGHT" "$WORK/out" "$GAME/mountain/seg"

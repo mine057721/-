@@ -5,7 +5,7 @@ var day := {
 	sun = Color(1.0, 0.89, 0.72), sun_k = 1.8, sky = Color(0.46, 0.60, 0.86), sky_k = 1.5, gnd = Color(0.36, 0.29, 0.22), gnd_k = 1.1,
 	fog = Color(0.60, 0.71, 0.86), fog_k = 0.78, air = 0.0040, glow = 0.55, exposure = 1.6}
 var dark := {
-	sun = Color(0.55, 0.68, 1.0), sun_k = 1.30, sky = Color(0.45, 0.60, 1.0), sky_k = 0.52, gnd = Color(0.40, 0.45, 0.60), gnd_k = 0.30,
+	sun = Color(0.55, 0.68, 1.0), sun_k = 1.30, sky = Color(0.45, 0.60, 1.0), sky_k = 0.80, gnd = Color(0.40, 0.45, 0.60), gnd_k = 0.48,
 	fog = Color(0.40, 0.54, 0.86), fog_k = 0.21, air = 0.0055, glow = 1.0, exposure = 1.6}
 
 @export var night := false: set = set_night
@@ -124,10 +124,12 @@ func look(dt: float) -> void:
 	var f := -walker.cam.global_basis.z
 	var p := Vector2(c.x, c.z)
 	var d := Vector2(f.x, f.z).normalized()
-	var l := Vector2.ZERO
-	for q: Vector2 in [Vector2(0.0, 0.5), Vector2(2.5, 0.3), Vector2(6.0, 0.2)]: l += lights.at(p + d * q.x) * q.y
+	var l := lights.at(p)
+	var out := smoothstep(0.02, 0.07, l.y)         # 굴 속(0)에서는 벽 너머 바깥의 밝기를 섞지 않는다
+	l = l.lerp(l * 0.5 + lights.at(p + d * 2.5) * 0.3 + lights.at(p + d * 6.0) * 0.2, out)
 	var b := l.x * 0.95 + (0.16 + 0.84 * l.y) * 0.90
-	var want := clampf(pow(0.62 / b, 1.05), 0.95, lerpf(3.6, 2.4, _mix))
+	var x := 0.62 / b                              # 보통 숲 그늘은 조금만, 빽빽한 숲과 굴에서는 훨씬 더 눈이 익는다
+	var want := clampf(pow(x, 1.1) * (1.0 + 1.1 * smoothstep(1.3, 2.8, x)), 0.95, lerpf(lerpf(4.0, 5.5, _mix), lerpf(7.0, 8.0, _mix), out))
 	_eye = lerpf(want, _eye, exp(-dt * 1.4))
 
 

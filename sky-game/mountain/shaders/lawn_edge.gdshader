@@ -4,7 +4,8 @@ render_mode unshaded, skip_vertex_transform, cull_disabled, blend_mix, depth_dra
 
 void fragment() {
 	vec4 t = texture(tex, UV);
-	if (t.a >= cut || t.a < 0.04 || !rooted(UV)) discard;
+	float r = root(UV), a = min(t.a / cut, 1.0) * r;
+	if ((t.a >= cut && r >= foot) || a < 0.04) discard;
 	ALBEDO = shade(t.rgb, CAMERA_POSITION_WORLD);
-	ALPHA = t.a / cut;
+	ALPHA = a;
 }

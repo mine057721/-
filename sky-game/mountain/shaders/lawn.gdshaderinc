@@ -9,6 +9,7 @@ uniform float fade_from = 1000.0;
 uniform float fade_to = 1001.0;
 uniform vec3 tint = vec3(0.98, 1.12, 0.92);
 uniform float sway = 0.8;
+uniform float foot = 0.98;        // 밑동을 또렷하게 그리기 시작하는 진하기. 가장자리를 따로 그리지 않는 먼 풀은 0.5
 
 varying vec3 wp;
 varying vec3 wn;
@@ -31,15 +32,18 @@ void vertex() {
 	VERTEX = (VIEW_MATRIX * vec4(p, 1.0)).xyz;
 }
 
-// 풀잎마다 다른 높이에서 시작하게 해서, 카드의 밑동이 한 줄로 잘려 보이지 않게 한다
-bool rooted(vec2 uv) {
-	float j = fract(sin(floor(uv.x * 760.0) * 12.9898) * 43758.5453);
-	return hh > j * j * 0.055 - 0.004;
+// 풀포기의 밑동. 손가락 두 마디 너비의 포기마다 가운데는 땅에 닿고 양옆은 조금 들려서, 카드의 밑이 한 줄로 잘려 보이지 않는다.
+// 0 은 비어 있음, 1 은 풀. 땅에 닿는 데서 부드럽게 옅어진다
+float root(vec2 uv) {
+	float x = uv.x * 46.0, i = floor(x), r = fract(sin(i * 12.9898) * 43758.5453), f = fract(x) - 0.5 + (r - 0.5) * 0.35;
+	float g = abs(fract(uv.x * 171.0 + r) - 0.5);                               // 포기 안의 잔가닥
+	return smoothstep(0.0, max(0.012, fwidth(hh) * 1.5), hh + 0.006 - 0.012 * r - f * f * 0.15 - g * 0.014);
 }
 
 vec3 shade(vec3 a, vec3 cam) {
 	vec3 v = normalize(wp - cam);
 	a *= c * tint;
+	a *= mix(0.55, 1.0, smoothstep(-0.005, 0.07, hh));                            // 풀뿌리 쪽은 서로 가려서 어둡다
 	vec3 col = lit(a, normalize(wn), vis.x, vis.y);
 	col += a * g_sun * vis.x * 0.55 * pow(max(dot(v, g_sun_dir), 0.0), 3.0);      // 해를 마주 보면 풀잎이 비친다
 	return fogged(col, wp, cam);

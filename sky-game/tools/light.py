@@ -60,6 +60,7 @@ def scene():
                 if "k_v" in d: d["k_v"] = (d["k_v"] - d["k_b"] * (1 - g)).astype("f4")
                 for a in sc.plant(d, tex(base), .32 if leafy or base == "cherry" else .06): sc.put(a, A[q, :12])
                 n += q.sum()
+    m = sc.plant(np.load(f"{PLANT}/azalea0.npz"), f"{TEX}/bloom_a.png", .3); [sc.put(a, np.concatenate([T[T[:, 14] == 15, :12], FX[F[:, 4] == 15]])) for a in m]      # 늘 그림으로 그리는 먼 비탈의 진달래
     for k in sorted({n_ for z_ in S for n_ in z_.files}):
         b = k.rstrip("0123456789")
         if b in ("rock", "stone", "block", "chip"): d = np.load(f"{PLANT}/{k}.npz"); m = sc.add(d["t_v"], d["t_i"], GROUND); [sc.put(m, a[:, :12]) for a in get(k)]

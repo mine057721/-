@@ -49,6 +49,12 @@ vec3 light_low_at(vec2 p) {
 	return light_unpack(textureLod(light_near, vec3((fract(p / CELL_M) * 504.0 + 4.0) / 512.0, m - 1.0), 0.0).rgb);
 }
 
+// 땅에 붙은 것이 받는 (해, 하늘). 절벽에 매달린 것은 위에서 내려다본 그늘 그림에 제 자리가 없어서,
+// 심을 때 뿌리내린 바위의 빛을 INSTANCE_CUSTOM.z 에 적어 둔다: 1 + 해(0~31) + 하늘(0~0.98)
+vec2 light_root(vec2 p, float z) {
+	return z > 0.5 ? vec2(floor(z - 1.0) / 31.0, fract(z)) : light_low_at(p).rg;
+}
+
 // 화면 점마다: 가까운 곳은 촘촘한 조각, 먼 곳과 조각이 끊기는 곳은 넓은 조각.
 // 흐린 정도(lod)를 직접 정한다. 조각이 바뀌는 자리에서 기기마다 다르게 어림해 금이 보이는 일이 없다
 vec3 light_at(vec2 p) {

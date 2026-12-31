@@ -88,6 +88,8 @@ def mesh():
     keep[q[(vd.min(1) < .10) | ((np.abs(ca[q] - CV.mid(cb[q])) < CV.wide(cb[q]) + .3) & (vy[:, 3] < 2.5) & (vy[:, 3] > -.1) & (cb[q] > .55))]] = False
     # 절벽이 덮어 주는 가파른 면도 걷어낸다 (그대로 두면 절벽 앞으로 삐져나온다)
     e1, e2 = V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]; tn = np.abs(norm(np.cross(e1, e2))[:, 1]); cd = W.cliff_d(*c3.T)[0]; q = np.where((cd > -1) & (cd < 16) & (tn < .60))[0]; keep[q[CL.covers(*c3[q].T)]] = False; q = np.where((cd > -1) & (cd < 16))[0]; keep[q[CL.buried(*c3[q].T)]] = False; T, key = T[keep], key[keep]
+    # 칸과 칸이 맞닿는 변: 이웃 칸이 성긴 땅으로 보일 때 그 사이로 하늘이 비치지 않게 긴 치마를 단다
+    sg = np.array([BL[tuple(k)] for k in key.tolist()]); e = np.sort(np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [0, 2]]]), 1); e = e[:, 0].astype("i8") * len(P) + e[:, 1]; sg = np.tile(sg, 3); o_ = np.lexsort((sg, e)); e, sg = e[o_], sg[o_]; seam = e[1:][(e[1:] == e[:-1]) & (sg[1:] != sg[:-1])]
     for (i, j), s in BL.items():
         t_ = T[(key[:, 0] == i) & (key[:, 1] == j)]; u, f = np.unique(t_, return_inverse=True); f = f.reshape(-1, 3); v, n, c1, c2 = V[u], N[u], C[u], D[u]
         # 바깥 테두리에 치마를 달아 틈을 가린다
@@ -98,9 +100,9 @@ def mesh():
             v = np.concatenate([v, v[idx] - [0, 5, 0]]); n = np.concatenate([n, n[idx]]); c1 = np.concatenate([c1, c1[idx]]); c2 = np.concatenate([c2, c2[idx]]); a, b = idx[:-1], idx[1:]; a2, b2 = k + np.arange(m - 1), k + np.arange(1, m); f = np.concatenate([f, np.stack([a, b, b2], 1), np.stack([a, b2, a2], 1), np.stack([b, a, b2], 1), np.stack([b2, a, a2], 1)])
         a = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])[:, 1]; m = a > 1e-6; f[m] = f[m][:, ::-1]      # Godot 은 시계 방향이 앞면
         # 네모끼리 맞닿는 곳의 실금을 가리는 짧은 치마
-        t3 = np.sort(np.searchsorted(u, t_), 1); e = np.concatenate([t3[:, [0, 1]], t3[:, [1, 2]], t3[:, [0, 2]]]); o_ = np.concatenate([t3[:, 2], t3[:, 0], t3[:, 1]]); _, fi, cn = np.unique(e[:, 0] * 100000 + e[:, 1], return_index=True, return_counts=True); e, o_ = e[fi[cn == 1]], o_[fi[cn == 1]]; n0 = len(u); k = len(v)
+        t3 = np.sort(np.searchsorted(u, t_), 1); e = np.concatenate([t3[:, [0, 1]], t3[:, [1, 2]], t3[:, [0, 2]]]); o_ = np.concatenate([t3[:, 2], t3[:, 0], t3[:, 1]]); _, fi, cn = np.unique(e[:, 0] * 100000 + e[:, 1], return_index=True, return_counts=True); e, o_ = e[fi[cn == 1]], o_[fi[cn == 1]]; n0 = len(u); k = len(v); dip = np.full(n0, .07); q = e[np.isin(u[e[:, 0]].astype("i8") * len(P) + u[e[:, 1]], seam)]; dip[q.ravel()] = 5.
         if len(e):
-            v = np.concatenate([v, v[:n0] - [0, .07, 0]]); n = np.concatenate([n, n[:n0]]); c1 = np.concatenate([c1, c1[:n0]]); c2 = np.concatenate([c2, c2[:n0]]); a, b = e.T; q1 = np.stack([a, b, k + b], 1); q2 = np.stack([a, k + b, k + a], 1); cr = np.cross(v[b] - v[a], [0, -1., 0]); fl = (cr * (v[a] - v[o_])).sum(1) > 0; q1[fl] = q1[fl][:, ::-1]; q2[fl] = q2[fl][:, ::-1]; f = np.concatenate([f, q1, q2]); us = np.unique(f); re = np.zeros(len(v), int); re[us] = np.arange(len(us)); v, n, c1, c2, f = v[us], n[us], c1[us], c2[us], re[f]
+            v = np.concatenate([v, v[:n0] - dip[:, None] * [0, 1., 0]]); n = np.concatenate([n, n[:n0]]); c1 = np.concatenate([c1, c1[:n0]]); c2 = np.concatenate([c2, c2[:n0]]); a, b = e.T; q1 = np.stack([a, b, k + b], 1); q2 = np.stack([a, k + b, k + a], 1); cr = np.cross(v[b] - v[a], [0, -1., 0]); fl = (cr * (v[a] - v[o_])).sum(1) > 0; q1[fl] = q1[fl][:, ::-1]; q2[fl] = q2[fl][:, ::-1]; f = np.concatenate([f, q1, q2]); us = np.unique(f); re = np.zeros(len(v), int); re[us] = np.arange(len(us)); v, n, c1, c2, f = v[us], n[us], c1[us], c2[us], re[f]
         save(f"g{s:02d}_{i}_{j}", v=v, n=n, uv=v[:, [0, 2]], c=c1, c2=c2, i=f); tri += len(f)
     print("땅 네모", len(BL), "삼각형", tri, "칸마다", np.bincount([s for s in BL.values()])[1:], round(time.time() - t, 1), flush=True)
 

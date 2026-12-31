@@ -92,7 +92,7 @@ func materials() -> void:
 	for k: String in ["turf", "hay", "sod", "goldlawn"]:       # 빽빽한 풀 (turf 는 mead 와, goldlawn 은 다른 꽃밭과 같이 쓴다)
 		material(k + "_edge", "lawn_edge", fade(k, 0.74).merged({tex = tex.lawn_a, masks = tex.masks}), 4)
 		material(k, "lawn", fade(k, 0.74).merged({tex = tex.lawn_a, masks = tex.masks}), 0, mats[k + "_edge"])
-		material(k + "_far", "lawn", fade(k, 0.74).merged({tex = tex.lawn_a, masks = tex.masks, cut = 0.34}))
+		material(k + "_far", "lawn", fade(k, 0.74).merged({tex = tex.lawn_a, masks = tex.masks, cut = 0.34, foot = 0.5}))
 	material("shrub", "ribbon", fade("shrub").merged({ground = 1.0, thick = 0.0008}))
 	material("bush", "ribbon", fade("azalea", 0.80).merged({ground = 1.0, thick = 0.0006}))
 	for k: String in ["gold", "erythro", "sprout"]:       # 키 작은 꽃: 보이는 거리가 셋이다

@@ -83,7 +83,7 @@ def clumps():
 
 
 def maps():
-    for n in ("map_a", "map_b"): Image.open(f"{T}/{n}.png").save(f"{OUT}/{n}.png")
+    for n in ("map_a", "map_b", "map_g"): Image.open(f"{T}/{n}.png").save(f"{OUT}/{n}.png")
 
 
 for f in sys.argv[3:]: globals()[f]()

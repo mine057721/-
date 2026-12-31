@@ -41,8 +41,8 @@ void vertex() {
 	ax = t;
 	c = COLOR.rgb * INSTANCE_CUSTOM.y;
 	if (ground > 0.5) {
-		vec3 L = light_low_at(INSTANCE_CUSTOM.z > 0.5 ? MODEL_MATRIX[3].xz + vec2(0.0, 0.3) : p.xz);
-		vis = vec2(L.r, L.g * mix(0.45, 1.0, clamp(h * 4.0, 0.0, 1.0)));
+		vec2 L = light_root(p.xz, INSTANCE_CUSTOM.z);
+		vis = vec2(L.x, L.y * mix(0.45, 1.0, clamp(h * 4.0, 0.0, 1.0)));
 	} else {
 		vec3 L = light_far_at(shadow_foot(p, h));
 		vis = vec2(mix(L.b, 1.0, smoothstep(4.0, 11.0, h) * 0.6), mix(L.g, 1.0, smoothstep(1.0, 9.0, h) * 0.7));

@@ -38,7 +38,7 @@ void vertex() {
 		vis = light_low_at(p.xz).rg;
 	} else if (ground > 0.5) {
 		wn = normalize(wn + vec3(0.0, 0.8, 0.0));
-		vis = light_low_at(INSTANCE_CUSTOM.z > 0.5 ? MODEL_MATRIX[3].xz + vec2(0.0, 0.3) : p.xz).rg * vec2(1.0, mix(0.55, 1.0, clamp(h * 5.0, 0.0, 1.0)));
+		vis = light_root(p.xz, INSTANCE_CUSTOM.z) * vec2(1.0, mix(0.55, 1.0, clamp(h * 5.0, 0.0, 1.0)));
 	} else {
 		vec3 L = light_far_at(shadow_foot(p, h));
 		vis = vec2(mix(L.b, 1.0, smoothstep(-0.5, open.z, h) * 0.35 + 0.4 * smoothstep(open.z, open.w, h)), mix(L.g, 1.0, smoothstep(open.x, open.y, h) * 0.7));
