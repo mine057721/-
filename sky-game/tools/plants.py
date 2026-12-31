@@ -289,15 +289,18 @@ def snag(seed, H=9.0, r0=.16, lod=0):
     return M
 
 
-def sapling(seed, H=3.6, uvs=None, size=.115, n=12):
+def sapling(seed, H=3.6, uvs=None, size=.115, n=12, lod=0):
     """어린 참나무. 새잎이 막 펴졌다"""
     r = np.random.default_rng(seed); M = Mesh(); bs, bt = BARK_S * 1.55, BARK_T * 1.7; uvs = uvs or YOUNG[:2]
     for s in range(r.integers(1, 3)):
         tr = walk(r, np.array([r.normal(0, .05) * s, -.1, r.normal(0, .05) * s]), UP + r.normal(0, .12, 3), H * r.uniform(.75, 1), 9, .09, .07)
-        M.tube(tr, .020 * (1 - np.linspace(0, 1, 10) * .8), 5, 1); az = r.uniform(0, 6)
+        M.tube(tr[::3] if lod else tr, .020 * (1 - np.linspace(0, 1, 4 if lod else 10) * .8), 3 if lod else 5, 1); az = r.uniform(0, 6)
         for i in range(n):
             t = .25 + .74 * i / n; p, d = at(tr, t); az += 2.4
-            L = H * .27 * (1.05 - .6 * t); q = walk(r, p, around(d, r.uniform(.8, 1.15), az), L, 4, .14, .08); M.ribbon(q, .0065, .002, bs, bt); cluster(M, r, q[-1], q[-1] - q[-2], size * r.uniform(.8, 1.15), uvs, tr[5], r.uniform(.85, 1.05))
+            L = H * .27 * (1.05 - .6 * t); q = walk(r, p, around(d, r.uniform(.8, 1.15), az), L, 4, .14, .08); M.ribbon(q[[0, 2, 4]] if lod else q, .0065, .002, bs, bt); cluster(M, r, q[-1], q[-1] - q[-2], size * r.uniform(.8, 1.15) * (1.5 if lod else 1), uvs, tr[5], r.uniform(.85, 1.05))
+            if lod:                                   # 잔가지 없이 큰 잎 뭉치 몇 개만
+                for u in (.35, .62, .85): cluster(M, r, at(q, u)[0] + r.normal(0, L * .10, 3), at(q, u)[1], size * r.uniform(1.4, 1.9), uvs, tr[5], r.uniform(.8, 1.05))
+                continue
             for j in range(6):
                 u = .25 + .75 * j / 6; pp, dd = at(q, u); q2 = walk(r, pp, around(dd, .8, (0 if j % 2 else np.pi) + r.normal(0, .5)), L * .33, 2, .15, .05); M.ribbon(q2, .0030, .0013, bt)
                 if r.random() < .8: cluster(M, r, q2[-1], q2[-1] - q2[-2], size * r.uniform(.7, 1.1), uvs, tr[5], r.uniform(.8, 1.05))
@@ -335,9 +338,14 @@ def fern(seed, n=8, L=.62):
     return M
 
 
-def flowers(seed, kind, n=6, R=.16):
+def flowers(seed, kind, n=6, R=.16, lod=0):
     """violet 제비꽃, gold 양지꽃, erythro 얼레지, pulsa 할미꽃, star 개별꽃"""
     r = np.random.default_rng(seed); M = Mesh(); G0, G1 = (.115, .165, .045), (.165, .245, .065)
+    if lod:
+        k, h0, h1, s0, up, row = dict(violet=(6, .05, .10, .021, .5, 8), gold=(8, .05, .11, .021, 1.4, 9), star=(7, .06, .10, .019, 1.2, 12), erythro=(4, .08, .10, .085, 0, 10), pulsa=(3, .07, .09, .080, 0, 11))[kind]
+        for i in range(k):
+            a, b = r.uniform(0, 6.28, 2); d = R * np.sqrt((i + r.random()) / k); p = np.array([np.cos(a) * d, r.uniform(h0, h1), np.sin(a) * d]); f = unit(np.array([np.cos(b), up, np.sin(b)])); x = unit(np.cross(f, UP)); y = np.cross(x, f); M.card(p, x * s0, y * s0, BLOOM[row], unit(f + UP * .8), np.ones(3) * r.uniform(.9, 1.08), p)
+        return M
     for i in range(n):
         a = r.uniform(0, 6.28); d = R * np.sqrt(r.random()); o = np.array([np.cos(a) * d, -.008, np.sin(a) * d]); b = r.uniform(0, 6.28)
         def stem(h, bend, w=.0016, c=(G0, G1)): e = np.array([np.cos(b), 0, np.sin(b)]); t = np.linspace(0, 1, 4)[:, None]; q = o + UP * h * t + e * bend * t ** 2; M.ribbon(q, w, w * .7, *c); return q[-1], e
@@ -368,18 +376,20 @@ def sprout(seed, n=5, R=.13):
     return M
 
 
-def grass(seed, n=30, L=.40, w=.0024, droop=1.0, plume=False, green=0.0, lod=0):
-    """풀 한 포기. green 은 새 풀의 비율, plume 이면 억새."""
+def grass(seed, n=30, L=.40, w=.0024, droop=1.0, plume=False, green=0.0, lod=0, R=0.):
+    """풀 한 포기. green 은 새 풀의 비율, plume 이면 억새. R 이 있으면 그 반지름에 고루 난 잔디 조각"""
     r = np.random.default_rng(seed); M = Mesh()
     if lod: n, w = max(6, round(n * .36)), w * 2.1
     for i in range(n):
         a = r.uniform(0, 6.28); o = np.array([np.cos(a), 0, np.sin(a)]); l = L * r.uniform(.55, 1.15); k = r.uniform(.15, .75)
-        d = unit(UP + o * k); p = o * r.uniform(0, .05) * (1 + 2 * plume) + np.array([0, -.03, 0]); pts = [p]; m = 3
+        d = unit(UP + o * k); p = o * r.uniform(0, .05) * (1 + 2 * plume) + np.array([0, -.03, 0])
+        if R: b = r.uniform(0, 6.28); p = np.array([np.cos(b), 0, np.sin(b)]) * R * np.sqrt((i + r.random()) / n) + np.array([0, -.012, 0])
+        pts = [p]; m = 3
         for j in range(m):
             d = unit(d - UP * droop * r.uniform(.10, .30) * (j + .5) / m * 1.8 + o * .06); pts.append(pts[-1] + d * l / m)
         base = np.array([.430, .335, .190]) * r.uniform(.6, 1.15) * np.array([1, r.uniform(.92, 1.06), r.uniform(.8, 1.1)])
-        if r.random() < green: base = np.array([.150, .245, .055]) * r.uniform(.7, 1.3) * np.array([r.uniform(.8, 1.35), 1, r.uniform(.8, 1.1)])
-        M.ribbon(np.array(pts)[[0, 2, 3] if lod else slice(None)], w * r.uniform(.7, 1.2), .0006 * (1 + lod), base * (.55 if not lod else .75), base * 1.15, 2.2)
+        if r.random() < green: base = np.array([.170, .270, .058] if R else [.150, .245, .055]) * r.uniform(.7, 1.3) * np.array([r.uniform(.8, 1.35), 1, r.uniform(.8, 1.1)])
+        M.ribbon(np.array(pts)[([0, 3] if lod else [0, 2, 3]) if R else [0, 2, 3] if lod else slice(None)], w * r.uniform(.7, 1.2), .0006 * (1 + lod), base * (.55 if not lod else .75), base * 1.15, 2.2)
     if plume:
         for i in range(5):
             if lod and i > 3: break
@@ -476,13 +486,22 @@ def leaf(seed):
     return dict(k_v=v.astype("f4"), k_n=n.astype("f4"), k_uv=uv.astype("f4"), k_c=np.ones((len(v), 4), "f4"), k_i=f.astype("i4"))
 
 
-def block(seed, n=30, shape=(1, .62, .8), wear=.10, faces=5):
+def block(seed, n=30, shape=(1, .62, .8), wear=.10, faces=5, lod=0):
     """모난 돌덩이. 쪼개진 면이 그대로 남아 있다"""
     from scipy.spatial import ConvexHull
     r = np.random.default_rng(seed); p = unit(r.normal(0, 1, (n * 3, 3))); p = p * (1 / np.maximum(np.abs(p) ** 5 @ np.ones(3), 1e-9) ** .2)[:, None] * r.uniform(.86, 1.0, (n * 3, 1))
     for _ in range(faces): a = unit(r.normal(0, 1, 3)); h = r.uniform(.60, .85); e = p @ a - h; p = p - a * np.maximum(e, 0)[:, None]
-    p = p * np.array(shape); H = ConvexHull(p); f = H.simplices.copy(); c = p.mean(0); a = np.cross(p[f[:, 1]] - p[f[:, 0]], p[f[:, 2]] - p[f[:, 0]]); m = (a * (p[f[:, 0]] - c)).sum(1) < 0; f[m] = f[m][:, ::-1]
-    vn = np.zeros_like(p); fn = H.equations[:, :3]; ar = np.linalg.norm(a, axis=1, keepdims=True); [np.add.at(vn, f[:, k], fn * ar) for k in range(3)]; vn = unit(vn); V = p[f].reshape(-1, 3); N = unit(np.repeat(fn, 3, 0) + vn[f].reshape(-1, 3) * wear * 3); C = np.ones((len(V), 4)); C[:, :3] = np.clip(.72 + .28 * N[:, 1], .4, 1)[:, None]
+    p = p * np.array(shape); H = ConvexHull(p)
+    if lod:                                          # 가장 멀리 떨어진 꼭짓점 열한 개만
+        q = p[H.vertices]; k = [int(np.argmax(q[:, 0]))]
+        while len(k) < 11: k.append(int(np.argmax(np.linalg.norm(q[:, None] - q[k], axis=2).min(1))))
+        p = q[k]; H = ConvexHull(p)
+    f = H.simplices.copy(); c = p.mean(0); a = np.cross(p[f[:, 1]] - p[f[:, 0]], p[f[:, 2]] - p[f[:, 0]]); m = (a * (p[f[:, 0]] - c)).sum(1) < 0; f[m] = f[m][:, ::-1]
+    fn = unit(np.cross(p[f[:, 1]] - p[f[:, 0]], p[f[:, 2]] - p[f[:, 0]]))
+    if not lod:                                      # 면마다 넷으로 나누고 모서리를 군데군데 이지러뜨린다
+        e = np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), 1); u, inv = np.unique(e, axis=0, return_inverse=True); inv = inv.ravel(); m = len(f); mid = p[u].mean(1); dn = np.zeros((len(u), 3)); np.add.at(dn, inv, np.tile(fn, (3, 1))); sharp = 1 - np.linalg.norm(dn, axis=1) / 2; k = len(p)
+        q = np.concatenate([p, mid]); d = unit(q - c); amp = np.concatenate([np.full(k, .5), np.clip(sharp * 3.2, 0, 1)]); q = q - d * (.055 * amp * (vnoise(q * 3.1 + 9, seed + 40) * .5 + .5) + .022 * vnoise(q * 5.3 + 4, seed + 41))[:, None]; p = q; ab, bc, ca = inv[:m] + k, inv[m:2 * m] + k, inv[2 * m:] + k; f = np.concatenate([np.stack(t, 1) for t in ((f[:, 0], ab, ca), (ab, f[:, 1], bc), (ca, bc, f[:, 2]), (ab, bc, ca))]); fn = unit(np.cross(p[f[:, 1]] - p[f[:, 0]], p[f[:, 2]] - p[f[:, 0]]))
+    ar = np.linalg.norm(np.cross(p[f[:, 1]] - p[f[:, 0]], p[f[:, 2]] - p[f[:, 0]]), axis=1, keepdims=True); vn = np.zeros_like(p); [np.add.at(vn, f[:, k], fn * ar) for k in range(3)]; vn = unit(vn); V = p[f].reshape(-1, 3); N = unit(np.repeat(fn, 3, 0) + vn[f].reshape(-1, 3) * (wear * 3 if lod else .55)); C = np.ones((len(V), 4)); C[:, :3] = np.clip(.72 + .28 * N[:, 1], .4, 1)[:, None]
     return dict(t_v=V.astype("f4"), t_n=N.astype("f4"), t_uv=np.zeros((len(V), 2), "f4"), t_c=C.astype("f4"), t_i=np.arange(len(V)).reshape(-1, 3).astype("i4"))
 
 
@@ -496,7 +515,7 @@ TREES = {
     "pine0": (pine, dict(seed=5, H=10.5, r0=.150, bend=.22)),
     "pine1": (pine, dict(seed=9, H=8.5, r0=.120, bend=.34)),
     "pine2": (pine, dict(seed=17, H=12.0, r0=.170, bend=.14)),
-    "cherry0": (oak, dict(seed=53, H=8.5, r0=.105, fork=.38, lean=.10, dens=1.15, leaf=BLOOM[4:6], size=.130, first=.28)),
+    "cherry0": (oak, dict(seed=53, H=8.5, r0=.105, fork=.38, lean=.10, dens=1.5, leaf=BLOOM[4:6], size=.108, first=.28)),
     "fir0": (fir, dict(seed=61, H=18.0, r0=.200)),
     "fir1": (fir, dict(seed=67, H=15.0, r0=.170, bare=.36, korean=True)),
     "dwarf0": (dwarf, dict(seed=71, H=3.7)),
@@ -516,10 +535,13 @@ SMALL = {
     "spice0": lambda: shrub(31, 2.3, 6, BLOOM[6:7], .058, (.30, .27, .22), .85, .5), "spirea0": lambda: shrub(41, 1.25, 13, BLOOM[7:8], .068, (.27, .18, .12), 1.0, .95),
     "branch0": lambda: branch(1), "branch1": lambda: branch(4, .9), "deadfall0": lambda: deadfall(2), "deadfall1": lambda: deadfall(5, 4.2, .075),
     "grass0": lambda: grass(1, green=.45), "grass1": lambda: grass(2, 22, .56, .0026, 1.2, green=.25), "grass2": lambda: grass(3, 34, .26, .0021, .8, green=.85),
-    "turf0": lambda: grass(11, 30, .17, .0022, .9, green=.9), "turf1": lambda: grass(12, 26, .24, .0023, 1.0, green=.7), "turf2": lambda: grass(13, 34, .12, .0020, .8, green=.95),
+    "turf0": lambda: grass(11, 50, .115, .0026, .9, green=.82, R=.36), "turf1": lambda: grass(12, 44, .165, .0027, 1.0, green=.62, R=.36), "turf2": lambda: grass(13, 54, .085, .0025, .8, green=.90, R=.36),
     "reed0": lambda: grass(5, 24, .95, .0036, .8, True, .12), "reed1": lambda: grass(6, 18, .80, .0034, .9, True, .2),
     "grassfar0": lambda: grass(1, green=.45, lod=1), "grassfar1": lambda: grass(2, 22, .56, .0026, 1.2, green=.25, lod=1), "grassfar2": lambda: grass(3, 34, .26, .0021, .8, green=.85, lod=1),
-    "turffar0": lambda: grass(11, 30, .17, .0022, .9, green=.9, lod=1), "turffar1": lambda: grass(12, 26, .24, .0023, 1.0, green=.7, lod=1), "turffar2": lambda: grass(13, 34, .12, .0020, .8, green=.95, lod=1),
+    "turffar0": lambda: grass(11, 50, .115, .0026, .9, green=.82, R=.36, lod=1), "turffar1": lambda: grass(12, 44, .165, .0027, 1.0, green=.62, R=.36, lod=1), "turffar2": lambda: grass(13, 54, .085, .0025, .8, green=.90, R=.36, lod=1),
+    "saplingfar0": lambda: sapling(3, lod=1), "saplingfar1": lambda: sapling(8, 2.6, RED + SM, .095, lod=1),
+    "shrubfar0": lambda: shrub(1, uvs=SM, size=.075, dens=.75, lod=1), "shrubfar1": lambda: shrub(2, 1.1, 7, SM + RED, .065, dens=.8, lod=1), "shrubfar2": lambda: shrub(3, 1.9, 6, lod=1),
+    "violetfar0": lambda: flowers(1, "violet", lod=1), "goldfar0": lambda: flowers(2, "gold", 5, lod=1), "erythrofar0": lambda: flowers(3, "erythro", 5, .20, 1), "pulsafar0": lambda: flowers(4, "pulsa", 2, .10, 1), "starfar0": lambda: flowers(5, "star", 6, .14, 1),
     "reedfar0": lambda: grass(5, 24, .95, .0036, .8, True, .12, 1), "reedfar1": lambda: grass(6, 18, .80, .0034, .9, True, .2, 1),
     "fern0": lambda: fern(1), "fern1": lambda: fern(2, 6, .44), "sprout0": lambda: sprout(1), "sprout1": lambda: sprout(2, 4, .10),
     "violet0": lambda: flowers(1, "violet"), "gold0": lambda: flowers(2, "gold", 5), "erythro0": lambda: flowers(3, "erythro", 5, .20), "pulsa0": lambda: flowers(4, "pulsa", 2, .10), "star0": lambda: flowers(5, "star", 6, .14),
@@ -528,6 +550,9 @@ ROCKS = {
     "rock0": lambda: rock(1, 3), "rock1": lambda: rock(2, 3, (1.15, .60, .9), 9), "rock2": lambda: rock(3, 3, (.9, .85, 1.0), 6, .2),
     "rockfar0": lambda: rock(1, 2), "rockfar1": lambda: rock(2, 2, (1.15, .60, .9), 9), "rockfar2": lambda: rock(3, 2, (.9, .85, 1.0), 6, .2),
     "stone0": lambda: rock(4, 2, (1, .55, .8), 4), "stone1": lambda: rock(5, 2, (1, .7, .75), 5), "stone2": lambda: rock(6, 2, (1.1, .45, .9), 4),
+    "stonefar0": lambda: rock(4, 1, (1, .55, .8), 4), "stonefar1": lambda: rock(5, 1, (1, .7, .75), 5), "stonefar2": lambda: rock(6, 1, (1.1, .45, .9), 4),
+    "blockfar0": lambda: block(1, lod=1), "blockfar1": lambda: block(2, 26, (1, .48, .72), lod=1), "blockfar2": lambda: block(3, 34, (.85, .7, 1), lod=1), "blockfar3": lambda: block(4, 28, (1.2, .38, .85), lod=1),
+    "chip0": lambda: block(5, 20, (1, .6, .8), lod=1), "chip1": lambda: block(6, 20, (1, .42, .7), lod=1), "chip2": lambda: block(7, 20, (.9, .7, 1), lod=1), "chip3": lambda: block(8, 20, (1.2, .4, .8), lod=1),
     "block0": lambda: block(1), "block1": lambda: block(2, 26, (1, .48, .72)), "block2": lambda: block(3, 34, (.85, .7, 1)), "block3": lambda: block(4, 28, (1.2, .38, .85)),
 }
 LEAVES = {"leaf0": lambda: leaf(1), "leaf1": lambda: leaf(4), "leaf2": lambda: leaf(9)}

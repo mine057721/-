@@ -82,6 +82,16 @@ def rock():
     save("rock_a", c); save("rock_n", normal(blur(h, .7), 7.0), False)
 
 
+def crag():
+    """깨진 바위의 요철 (3m 짜리). R, G = 면이 보는 쪽, B = 옴폭한 정도"""
+    r = np.random.default_rng(77); f = lambda b, lo, hi: field(N, N, r, b, lo, hi); h = 0
+    for n, tilt, step, wp, a in ((5, 1.0, .30, .05, 1.0), (12, .9, .22, .05, .45), (30, .8, .2, .06, .16)):
+        w = [f(1.7, 2, 60) * wp, f(1.7, 2, 60) * wp]; (d1, d2), i = worley(N, N, n, n, r, w); m = i.max() + 1; y, x = np.mgrid[0:N, 0:N] / N * n; g = lambda q, v: np.sin(2 * np.pi * (q / n)) * n / 6.2832 * v[0][i] + np.cos(2 * np.pi * (q / n)) * n / 6.2832 * v[1][i]
+        e = np.exp(-((d2 - d1) / .05) ** 2); h = h + a / n * 5 * (g(x, r.normal(0, tilt, (2, m))) * .12 + g(y, r.normal(0, tilt, (2, m))) * .12 + r.normal(0, step, m)[i] - .16 * e)
+    wp = [f(1.9, 2, 30) * .07, f(1.9, 2, 30) * .07]; (c1, c2), _ = worley(N, N, 3, 3, r, wp); crack = np.exp(-((c2 - c1) / .010) ** 2) * smooth(-.5, .4, f(1.8, 1, 5)); h = h + .05 * f(1.9, 3, 60) + .012 * f(1.0, 40, 400) - .35 * crack
+    hol = blur(h, 9) - h; n_ = normal(blur(h, .8), 26.0); n_[..., 2] = np.clip(.72 - 1.3 * hol - .5 * crack, 0, 1); save("crag_n", n_, False)
+
+
 def wood():
     """가로로 긴 판자 8장. 판자 하나의 높이는 텍스처의 1/8."""
     r = np.random.default_rng(12)
@@ -137,6 +147,6 @@ def water():
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    pick = sys.argv[2:] or ["oak", "pine", "rock", "wood", "water"]
+    pick = sys.argv[2:] or ["oak", "pine", "rock", "crag", "wood", "water"]
     for p in pick:
         globals()[p]()

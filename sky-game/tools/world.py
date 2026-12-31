@@ -322,7 +322,7 @@ def height(x, z, full=False, bare=False):
     # 굴 둘레: 바위 둔덕을 올리고 굴 앞은 평평하게 고른다
     a, b = cave_ab(x, z); near = np.hypot(a, b - 3) < 30; o["ca"], o["cb"] = a, b
     if near.any():
-        q = np.hypot(a / 9.5, (b - 6.5) / 8.5) + .10 * noise2(x, z, 4, 160); dome = CAVE_Y + 6.6 * np.sqrt(np.clip(1 - q ** 2, 0, 1)) - 1.2; y = np.where(near & (b > -1), np.maximum(y, y + smooth(1.02, .80, q) * np.maximum(dome - y, 0)), y)
+        q = np.abs(a + 1.5 * noise2(x, z, 5, 160)); top = CAVE_Y + 3.05 + .115 * np.clip(b, 0, 30) + .75 * gnoise(x, z, 2.9, 163) + .35 * gnoise(x, z, 1.3, 164) - .35 * smooth(2, 7, q); y = np.where(near & (b > -1.5), y + np.maximum(top - y, 0) * smooth(9.8, 5.2, q) * smooth(-.6, 2.1, b + .7 * noise2(x, z, 2.2, 165)), y)      # 산자락에서 나온 바위 등성이
         k = smooth(5.6, 3.4, np.abs(a) + .5 * noise2(x, z, 3, 161)) * smooth(-9.5, -6.5, b) * smooth(1.9, .5, b); y = y * (1 - k) + (py + (CAVE_Y - py) * smooth(-6.5, -2.0, b) + .04 * noise2(x, z, 1.4, 162)) * k
     # 물
     for br, nm in ((BROOK, "b"), (TRICKLE, "t")):

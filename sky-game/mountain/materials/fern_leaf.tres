@@ -17,4 +17,5 @@ shader_parameter/fade_to = 21.34
 shader_parameter/sway = 0.0
 shader_parameter/bud = 0.0
 shader_parameter/ground = 1.0
+shader_parameter/edge = 0.0
 shader_parameter/tint = Vector3(1, 1, 1)

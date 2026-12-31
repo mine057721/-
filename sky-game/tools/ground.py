@@ -82,8 +82,12 @@ def mesh():
         x, z = P.T; R = split(_hf, x, z, pool); y = np.concatenate([r[0] for r in R]); o = {k: np.concatenate([r[1][k] for r in R]) for k in R[0][1]}; q = .22
         hx = np.concatenate(split(_h, x + q, z, pool)) - np.concatenate(split(_h, x - q, z, pool)); hz = np.concatenate(split(_h, x, z + q, pool)) - np.concatenate(split(_h, x, z - q, pool)); N = norm(np.stack([-hx / (2 * q), np.ones_like(hx), -hz / (2 * q)], 1)); print("높이", round(time.time() - t, 1), flush=True)
     C, D = cover(x, z, y, N, o); V = np.stack([x, y, z], 1); tri = 0; np.savez(os.path.join(OUT, "tin.npz"), P=P.astype("f4"), y=y.astype("f4"), T=T.astype("i4"))
-    # 굴 앞면과 굴 속은 동굴 그물이 맡는다
-    ca, cb = W.cave_ab(*P[T].mean(1).T); keep = ~((np.abs(ca) < 8.2) & (cb > -1.2) & (cb < 11.2)); T, key = T[keep], key[keep]
+    # 굴의 빈 속을 가로막는 땅은 걷어낸다
+    import cave as CV, cliff as CL
+    c3 = P[T].mean(1); ca, cb = W.cave_ab(*c3.T); q = np.where((np.abs(ca) < 4.5) & (cb > .3) & (cb < 10))[0]; keep = np.ones(len(T), bool); va, vb = W.cave_ab(*P[T[q]].reshape(-1, 2).T); va, vb, vy = np.c_[va.reshape(-1, 3), ca[q]], np.c_[vb.reshape(-1, 3), cb[q]], np.c_[y[T[q]], y[T[q]].mean(1)] - W.CAVE_Y; vd = np.stack([CV.void(va[:, [k]], vy[:, [k]], vb[:, [k]], False)[:, 0] for k in range(4)], 1)
+    keep[q[(vd.min(1) < .10) | ((np.abs(ca[q] - CV.mid(cb[q])) < CV.wide(cb[q]) + .3) & (vy[:, 3] < 2.5) & (vy[:, 3] > -.1) & (cb[q] > .55))]] = False
+    # 절벽이 덮어 주는 가파른 면도 걷어낸다 (그대로 두면 절벽 앞으로 삐져나온다)
+    e1, e2 = V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]; tn = np.abs(norm(np.cross(e1, e2))[:, 1]); cd = W.cliff_d(*c3.T)[0]; q = np.where((cd > -1) & (cd < 16) & (tn < .60))[0]; keep[q[CL.covers(*c3[q].T)]] = False; T, key = T[keep], key[keep]
     for (i, j), s in BL.items():
         t_ = T[(key[:, 0] == i) & (key[:, 1] == j)]; u, f = np.unique(t_, return_inverse=True); f = f.reshape(-1, 3); v, n, c1, c2 = V[u], N[u], C[u], D[u]
         # 바깥 테두리에 치마를 달아 틈을 가린다
@@ -93,6 +97,10 @@ def mesh():
             line = np.abs((xx - (i + (da > 0)) * B) if da else (zz - (j + (db > 0)) * B)) < 1e-3; idx = np.where(line)[0]; idx = idx[np.argsort(zz[idx] if da else xx[idx])]; k = len(v); m = len(idx)
             v = np.concatenate([v, v[idx] - [0, 5, 0]]); n = np.concatenate([n, n[idx]]); c1 = np.concatenate([c1, c1[idx]]); c2 = np.concatenate([c2, c2[idx]]); a, b = idx[:-1], idx[1:]; a2, b2 = k + np.arange(m - 1), k + np.arange(1, m); f = np.concatenate([f, np.stack([a, b, b2], 1), np.stack([a, b2, a2], 1), np.stack([b, a, b2], 1), np.stack([b2, a, a2], 1)])
         a = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])[:, 1]; m = a > 1e-6; f[m] = f[m][:, ::-1]      # Godot 은 시계 방향이 앞면
+        # 네모끼리 맞닿는 곳의 실금을 가리는 짧은 치마
+        t3 = np.sort(np.searchsorted(u, t_), 1); e = np.concatenate([t3[:, [0, 1]], t3[:, [1, 2]], t3[:, [0, 2]]]); o_ = np.concatenate([t3[:, 2], t3[:, 0], t3[:, 1]]); _, fi, cn = np.unique(e[:, 0] * 100000 + e[:, 1], return_index=True, return_counts=True); e, o_ = e[fi[cn == 1]], o_[fi[cn == 1]]; n0 = len(u); k = len(v)
+        if len(e):
+            v = np.concatenate([v, v[:n0] - [0, .07, 0]]); n = np.concatenate([n, n[:n0]]); c1 = np.concatenate([c1, c1[:n0]]); c2 = np.concatenate([c2, c2[:n0]]); a, b = e.T; q1 = np.stack([a, b, k + b], 1); q2 = np.stack([a, k + b, k + a], 1); cr = np.cross(v[b] - v[a], [0, -1., 0]); fl = (cr * (v[a] - v[o_])).sum(1) > 0; q1[fl] = q1[fl][:, ::-1]; q2[fl] = q2[fl][:, ::-1]; f = np.concatenate([f, q1, q2]); us = np.unique(f); re = np.zeros(len(v), int); re[us] = np.arange(len(us)); v, n, c1, c2, f = v[us], n[us], c1[us], c2[us], re[f]
         save(f"g{s:02d}_{i}_{j}", v=v, n=n, uv=v[:, [0, 2]], c=c1, c2=c2, i=f); tri += len(f)
     print("땅 네모", len(BL), "삼각형", tri, "칸마다", np.bincount([s for s in BL.values()])[1:], round(time.time() - t, 1), flush=True)
 
@@ -115,6 +123,7 @@ def cover(x, z, y, N, o):
     peb = smooth(wb + 1.5, wb + .4, db + .45 * nz); wet = smooth(wb + .8, wb + .15, db); peb = np.maximum(peb, smooth(wt + .5, wt + .05, dt + .2 * nz) * on * .9); wet = np.maximum(wet, smooth(wt + .30, wt + .05, dt) * on); peb = np.maximum(peb, smooth(.30, -.05, o["dp"] + .15 * nz)); wet = np.maximum(wet, smooth(.22, .02, o["dp"]))
     peb = np.maximum(peb, o["talus"] * smooth(-.15, .45, n1 + .4 * n3) * .75)
     moss = np.maximum(smooth(wb + 7, wb + 1.2, db) * .9, smooth(2.6, .5, dt) * on * .9) * smooth(-.35, .45, n3 + .5 * n1 + .1); moss = np.maximum(moss, dark_k(x, z, s) * smooth(-.05, .5, n3 + .4 * n1) * .75); moss = np.maximum(moss, smooth(12, 5, np.hypot(a, b - 4)) * smooth(0, .5, n1 + n3) * .6)
+    moss = moss * (1 - .88 * me)
     f = o["first"]; m = f > .001                      # 첫 칸
     if m.any():
         X, Z = x[m], z[m]; _, U, S, ds, dl, t = L.height(X, Z, True); AU = np.abs(U); w = np.interp(t, L.st_t, L.st_w); wat = t < L.st_end + .4; q = nz[m]

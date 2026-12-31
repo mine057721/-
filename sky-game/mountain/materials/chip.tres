@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://mountain/shaders/rock.gdshader" id="1_8kesi"]
+[ext_resource type="Texture2D" path="res://mountain/tex/crag_n.png" id="2_ffl5i"]
+[ext_resource type="Texture2D" path="res://mountain/tex/map_b.png" id="3_5drkg"]
+[ext_resource type="Texture2D" path="res://mountain/tex/masks.png" id="4_78dhl"]
+[ext_resource type="Texture2D" path="res://mountain/tex/rock_a.png" id="5_3k54v"]
+[ext_resource type="Texture2D" path="res://mountain/tex/rock_n.png" id="6_tioyk"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_8kesi")
+shader_parameter/map_b = ExtResource("3_5drkg")
+shader_parameter/rock_a = ExtResource("5_3k54v")
+shader_parameter/rock_n = ExtResource("6_tioyk")
+shader_parameter/masks = ExtResource("4_78dhl")
+shader_parameter/crag_n = ExtResource("2_ffl5i")
+shader_parameter/crag = 0.6
+shader_parameter/fade_from = 28.5
+shader_parameter/fade_to = 36.86

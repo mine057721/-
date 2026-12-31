@@ -11,6 +11,7 @@ uniform float fade_to = 1001.0;
 uniform float sway = 0.0;
 uniform float bud = 0.0;          // 1 이면 INSTANCE_CUSTOM.w 만큼만 자란 잎
 uniform float ground = 0.0;       // 1 이면 땅에 붙은 풀꽃: 땅 그늘을 그대로 읽는다
+uniform float edge = 0.0;         // 1 이면 옆에서 본 종이 같은 조각을 지운다
 uniform vec3 tint = vec3(1.0);
 
 varying vec3 wp;
@@ -42,6 +43,11 @@ void vertex() {
 		vis = vec2(mix(L.b, 1.0, 0.35 + 0.4 * smoothstep(4.0, 10.0, h)), mix(L.g, 1.0, smoothstep(1.0, 8.0, h) * 0.7));
 	}
 	VERTEX = (VIEW_MATRIX * vec4(p, 1.0)).xyz;
+}
+
+// 옆으로 누워 종잇장처럼 보이는 정도 (0 이면 지운다)
+float side_on(vec3 cam) {
+	return edge < 0.5 ? 1.0 : smoothstep(0.05, 0.26, abs(dot(normalize(cross(dFdx(wp), dFdy(wp))), normalize(cam - wp))));
 }
 
 vec3 shade(vec3 a, vec3 cam) {

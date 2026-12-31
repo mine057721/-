@@ -22,6 +22,7 @@ var _stale := true
 var _task := -1                                   # 뒤에서 그림을 푸는 일
 var _task_key := Vector3i.ZERO
 var _task_image: Image
+var _dim := {}                                    # Vector3i -> 16x16 로 줄인 그늘. 눈이 어둠에 익는 정도를 정할 때 읽는다
 
 
 func _ready() -> void:
@@ -126,12 +127,29 @@ func _put(k: Vector3i, im: Image) -> void:
 			return
 		spare.append(_slot[out])
 		_slot.erase(out)
+		_dim.erase(out)
 	var layer := spare[spare.size() - 1]
 	spare.resize(spare.size() - 1)
 	_spare[k.x] = spare
 	_arrays[k.x].update_layer(im, layer)
 	_slot[k] = layer
+	var o := im.get_mipmap_offset(5)
+	_dim[k] = im.get_data().slice(o, o + 768)
 	_index()
+
+
+## 그 자리의 (해가 닿는 정도, 하늘이 보이는 정도). 셰이더의 light_unpack 과 같은 셈
+func at(p: Vector2) -> Vector2:
+	for w in 2:
+		var s: float = SIZE[w]
+		var k := Vector3i(w, floori(p.x / s), floori(p.y / s))
+		if not _dim.has(k):
+			continue
+		var i := (floori(fposmod(p.y, s) / s * 16.0) * 16 + floori(fposmod(p.x, s) / s * 16.0)) * 3
+		var c := Vector3(_dim[k][i], _dim[k][i + 1], _dim[k][i + 2]) / 255.0
+		var y := c.dot(Vector3(0.299, 0.587, 0.114))
+		return Vector2(clampf((y - 0.25) * 2.0, 0.0, 1.0), clampf((c.x - y) * 2.02632 + 0.5, 0.0, 1.0))
+	return Vector2(0.5, 0.6)
 
 
 func _index() -> void:

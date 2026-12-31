@@ -45,7 +45,9 @@ def scene():
             for m, a in ((fl, GROUND), (~fl, SHELL)):
                 if m.any(): sc.put(sc.add(v, i[m], a))
     far = np.load(GEO + "/coarse.npz") if os.path.exists(GEO + "/coarse.npz") else None      # 멀리서 그늘을 던지는 산등성이
-    if far is not None: sc.put(sc.add(far["v"] - np.array([0, 1.5, 0]), far["i"], CROWN * 0 + SHELL))
+    if far is not None:                              # 자세한 땅이 있는 자리의 성긴 땅은 뺀다 (절벽이나 골짜기 앞을 가로막는다)
+        from ground import BL
+        q = np.floor(far["v"][far["i"]].mean(1)[:, [0, 2]] / 51.2).astype(int); out = np.array([(a, b) not in BL for a, b in q.tolist()]); sc.put(sc.add(far["v"] - np.array([0, 1.5, 0]), far["i"][out], SHELL))
     S = [np.load(f) for f in sorted(glob.glob(GEO + "/scatter_*.npz"))]; get = lambda n: [z[n] for z in S if n in z.files]; T = np.concatenate(get("trees")); tex = lambda k: None if LOOK[k][1] is None else f"{TEX}/{LOOK[k][1]}.png"
     F = np.load(GEO + "/far_trees.npz")["a"]; c = np.cos(F[:, 6] * 6.283) * F[:, 3]; s = np.sin(F[:, 6] * 6.283) * F[:, 3]; z = np.zeros(len(F)); FX = np.stack([c, z, s, F[:, 0], z, F[:, 3], z, F[:, 1], -s, z, c, F[:, 2]], 1); n = 0
     for i, k in enumerate(KINDS[:-1]):
@@ -60,7 +62,7 @@ def scene():
                 n += q.sum()
     for k in sorted({n_ for z_ in S for n_ in z_.files}):
         b = k.rstrip("0123456789")
-        if b in ("rock", "stone", "block"): d = np.load(f"{PLANT}/{k}.npz"); m = sc.add(d["t_v"], d["t_i"], GROUND); [sc.put(m, a[:, :12]) for a in get(k)]
+        if b in ("rock", "stone", "block", "chip"): d = np.load(f"{PLANT}/{k}.npz"); m = sc.add(d["t_v"], d["t_i"], GROUND); [sc.put(m, a[:, :12]) for a in get(k)]
         elif b in ("sapling", "shrub", "azalea", "spice", "spirea", "deadfall", "fern"):
             for m in sc.plant(np.load(f"{PLANT}/{k}.npz"), None if b in ("deadfall",) else f"{TEX}/{'young_a' if b in ('sapling', 'shrub') else 'bloom_a'}.png", .3): [sc.put(m, a[:, :12]) for a in get(k)]
     print("장면", round(time.time() - t, 1), "초, 나무", n, "놓은 것", sum(map(len, sc.im)), "모양", len(sc.mesh), flush=True); return sc, faces

@@ -80,24 +80,27 @@ func materials() -> void:
 	var pair := func(name: String, p: Dictionary) -> void:
 		material(name + "_edge", "card_edge", p, 5)
 		material(name, "card", p, 0, mats[name + "_edge"])
-	pair.call("needle", {tex = tex.needles_a, cut = 0.60, through = 0.22, sway = 0.0006, tint = Vector3(1.12, 1.14, 1.26)})
-	pair.call("fir", {tex = tex.fir_a, cut = 0.55, through = 0.16, sway = 0.0004})
-	pair.call("young", {tex = tex.young_a, cut = 0.45, through = 0.55, sway = 0.0010, bud = 1.0})
-	pair.call("bloom", {tex = tex.bloom_a, cut = 0.45, through = 0.45, sway = 0.0010})
+	pair.call("needle", {tex = tex.needles_a, cut = 0.60, through = 0.22, sway = 0.0006, edge = 1.0, tint = Vector3(1.14, 1.14, 1.00)})
+	pair.call("fir", {tex = tex.fir_a, cut = 0.55, through = 0.16, sway = 0.0004, edge = 1.0})
+	pair.call("young", {tex = tex.young_a, cut = 0.45, through = 0.46, sway = 0.0010, bud = 1.0, edge = 1.0, tint = Vector3(0.70, 0.80, 0.50)})
+	pair.call("bloom", {tex = tex.bloom_a, cut = 0.45, through = 0.40, sway = 0.0010, edge = 1.0, tint = Vector3(0.90, 0.88, 0.86)})
 	# 덤불과 풀, 꽃
 	var i := idx.world.reach as Dictionary
 	for k: String in ["grass", "turf", "reed"]: material(k, "ribbon", fade(k).merged({sway = 0.035 if k == "reed" else 0.05, soft = 0.6, ground = 1.0, min_px = 1.1}))
 	material("shrub", "ribbon", fade("shrub").merged({ground = 1.0, thick = 0.0008}))
 	material("bush", "ribbon", fade("azalea", 0.80).merged({ground = 1.0, thick = 0.0006}))
-	material("stem", "ribbon", fade("gold").merged({ground = 1.0, soft = 0.5, sway = 0.05}))
+	for k: String in ["gold", "erythro", "sprout"]:       # 키 작은 꽃: 보이는 거리가 셋이다
+		material("stem_" + k, "ribbon", fade(k).merged({ground = 1.0, soft = 0.5, sway = 0.05}))
+		material("flower_" + k, "card", fade(k).merged({tex = tex.bloom_a, cut = 0.45, through = 0.50, ground = 1.0, sway = 0.05}))
 	material("frond", "ribbon", fade("fern").merged({ground = 1.0, soft = 0.5}))
-	material("shrub_leaf", "card", fade("shrub").merged({tex = tex.young_a, cut = 0.45, through = 0.55, bud = 1.0, ground = 1.0}))
-	material("bush_flower", "card", fade("azalea", 0.80).merged({tex = tex.bloom_a, cut = 0.45, through = 0.55, ground = 1.0, sway = 0.004}))
-	material("flower", "card", fade("gold").merged({tex = tex.bloom_a, cut = 0.45, through = 0.50, ground = 1.0, sway = 0.05}))
+	material("shrub_leaf", "card", fade("shrub").merged({tex = tex.young_a, cut = 0.45, through = 0.46, bud = 1.0, ground = 1.0, edge = 1.0, tint = Vector3(0.70, 0.80, 0.50)}))
+	material("bush_flower", "card", fade("azalea", 0.80).merged({tex = tex.bloom_a, cut = 0.45, through = 0.50, ground = 1.0, sway = 0.004, edge = 1.0, tint = Vector3(0.98, 0.78, 0.82)}))
+	material("spring_flower", "card", fade("azalea", 0.80).merged({tex = tex.bloom_a, cut = 0.45, through = 0.50, ground = 1.0, sway = 0.004, edge = 1.0}))
 	material("fern_leaf", "card", fade("fern").merged({tex = tex.bloom_a, cut = 0.45, through = 0.50, ground = 1.0}))
 	material("fallen", "card", fade("leaf").merged({tex = tex.leaves_a, cut = 0.45, through = 0.1, fallen = 1.0, tint = Vector3(1.15, 1.05, 0.92)}))
-	material("rock", "rock", fade("rock", 0.85))
-	material("block", "rock", fade("block", 0.85))
+	material("rock", "rock", fade("rock", 0.85).merged({crag = 0.5}))
+	material("block", "rock", fade("block", 0.85).merged({crag = 0.85}))
+	material("chip", "rock", fade("chip", 0.75).merged({crag = 0.6}))
 	material("stone", "rock", fade("stone", 0.75))
 	# 먼 숲
 	var sz := PackedVector2Array()
@@ -116,18 +119,22 @@ func dress(k: String) -> Dictionary:
 		"fir": return {t = "oak", r = "twig", k = "fir"}
 		"cherry": return {t = "oak", r = "twig", k = "bloom"}
 		"snag": return {t = "oak", r = "twig"}
-		"sapling", "shrub": return {t = "oak", r = "shrub", k = "shrub_leaf"}
+		"sapling", "saplingfar", "shrub", "shrubfar": return {t = "oak", r = "shrub", k = "shrub_leaf"}
 		"branch", "deadfall": return {t = "oak", r = "shrub"}
-		"azalea", "azfar", "spice", "spirea": return {r = "bush", k = "bush_flower"}
+		"azalea", "azfar": return {r = "bush", k = "bush_flower"}
+		"spice", "spirea": return {r = "bush", k = "spring_flower"}
 		"grass", "grassfar": return {r = "grass"}
 		"turf", "turffar": return {r = "turf"}
 		"reed", "reedfar": return {r = "reed"}
 		"fern": return {r = "frond", k = "fern_leaf"}
 		"rock", "rockfar": return {t = "rock"}
-		"block": return {t = "block"}
-		"stone": return {t = "stone"}
+		"block", "blockfar": return {t = "block"}
+		"chip": return {t = "chip"}
+		"stone", "stonefar": return {t = "stone"}
 		"leaf": return {k = "fallen"}
-	return {r = "stem", k = "flower"}                 # 작은 꽃과 새싹
+		"erythro", "erythrofar": return {r = "stem_erythro", k = "flower_erythro"}
+		"sprout": return {r = "stem_sprout", k = "flower_sprout"}
+	return {r = "stem_gold", k = "flower_gold"}       # 작은 꽃과 새싹
 
 
 func _init() -> void:

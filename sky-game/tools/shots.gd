@@ -58,6 +58,7 @@ func _initialize() -> void:
 		var ms := Time.get_ticks_msec() - c0
 		s._mix = 1.0 if s.night else 0.0
 		w.scatter.refresh(w.cam, true)
+		s.look(1e3)
 		for i in 2: await process_frame
 		var t := Time.get_ticks_msec()
 		await RenderingServer.frame_post_draw
@@ -72,7 +73,7 @@ func _initialize() -> void:
 			g = g.rstrip("0123456789") if not k.contains("_") else k.left(3) + k[-1]
 			tri[g] = tri.get(g, 0) + c * int(w.scatter.stats[k]) / 1000
 		print("   천 삼각형: ", tri)
-		print(p[0], " ", w.scatter.stats.trees, " trees, far ", w.scatter.stats.far, ", clumps ", w.scatter.stats.clumps, ", 칸 ", seg.here, ", 올리는 데 ", ms, "ms, draw calls ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+		print(p[0], " ", w.scatter.stats.trees, " trees, far ", w.scatter.stats.far, ", clumps ", w.scatter.stats.clumps, ", 눈 ", snappedf(s._eye, 0.01), ", 칸 ", seg.here, ", 올리는 데 ", ms, "ms, draw calls ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 	quit()
 
 

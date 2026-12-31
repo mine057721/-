@@ -19,6 +19,7 @@ varying vec3 vis;    // 해, 하늘, 투명도
 varying float bright;
 varying flat vec4 cell;      // 새잎 칸 xy, 좌우 뒤집기, 잎눈 칸까지의 거리(칸 두 개면 .25, 없으면 0)
 varying flat float leaf;
+varying flat float pink;
 
 void vertex() {
 	vec3 o = MODEL_MATRIX[3].xyz;
@@ -38,7 +39,8 @@ void vertex() {
 	float n = two ? 2.0 : 4.0, flip = q > n - 0.5 ? -1.0 : 1.0;
 	float i = float(k) * 4.0 + mod(q, n);
 	cell = vec4(mod(i, 8.0) / 8.0, floor(i / 8.0) / 8.0, flip, two ? 0.25 : 0.0);
-	float show = max(smoothstep(near_from, near_to, d), always ? 1.0 : 0.0) * (1.0 - smoothstep(far_from, far_to, d));
+	float az = k == 15 ? 11.0 : 0.0;                    // 진달래는 조금 더 멀리까지 진짜로 그린다
+	float show = max(smoothstep(near_from + az, near_to + az, d), always ? 1.0 : 0.0) * (1.0 - smoothstep(far_from, far_to, d));
 	vec2 v = vec2(VERTEX.x, VERTEX.y);            // x -0.5..0.5, y 0..1
 	vec3 up = normalize(MODEL_MATRIX[1].xyz);
 	vec3 p = o + right * v.x * wh.x + up * v.y * wh.y;
@@ -49,6 +51,7 @@ void vertex() {
 	float hi = clamp(h / 9.0, 0.0, 1.0);
 	vis = vec3(mix(L.b, 1.0, smoothstep(0.35, 0.9, v.y) * 0.65 * hi), mix(L.g, 1.0, smoothstep(0.1, 0.8, v.y) * 0.75), show);
 	bright = INSTANCE_CUSTOM.y;
+	pink = k == 15 ? 1.0 : 0.0;
 	UV = vec2(v.x * flip + 0.5, 1.0 - v.y);
 	VERTEX = (VIEW_MATRIX * vec4(p, 1.0)).xyz;
 }
@@ -67,9 +70,9 @@ void fragment() {
 	if (t.a < 0.012) discard;
 	m = m * 2.0 - 1.0;
 	vec3 n = normalize(right * m.x * cell.z + vec3(0.0, m.y, 0.0) + fwd * max(m.z, 0.05));
-	vec3 a = t.rgb * bright;
-	vec3 col = lit(a, n, vis.x, vis.y);
 	float thin = smoothstep(0.02, 0.10, t.g - t.r * 0.75);      // 잎이 있는 곳은 빛이 비쳐 나온다
+	vec3 a = t.rgb * bright * mix(mix(vec3(1.0, 0.96, 0.80), vec3(0.70, 0.80, 0.50), thin), vec3(0.92, 0.76, 0.80), pink);
+	vec3 col = lit(a, n, vis.x, vis.y);
 	vec3 v = normalize(wp - CAMERA_POSITION_WORLD);
 	col += a * (g_sun * vis.x * (0.10 + thin * (0.12 + 0.45 * pow(max(dot(v, g_sun_dir), 0.0), 4.0))) + g_sky * vis.y * 0.22 * thin);
 	ALBEDO = fogged(col, wp, CAMERA_POSITION_WORLD);

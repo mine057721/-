@@ -1,17 +1,20 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://mountain/shaders/rock.gdshader" id="1_qvqon"]
-[ext_resource type="Texture2D" path="res://mountain/tex/map_b.png" id="2_fdbjl"]
-[ext_resource type="Texture2D" path="res://mountain/tex/masks.png" id="3_a56el"]
-[ext_resource type="Texture2D" path="res://mountain/tex/rock_a.png" id="4_mhora"]
-[ext_resource type="Texture2D" path="res://mountain/tex/rock_n.png" id="5_v5tto"]
+[ext_resource type="Shader" path="res://mountain/shaders/rock.gdshader" id="1_fdbjl"]
+[ext_resource type="Texture2D" path="res://mountain/tex/crag_n.png" id="2_a56el"]
+[ext_resource type="Texture2D" path="res://mountain/tex/map_b.png" id="3_mhora"]
+[ext_resource type="Texture2D" path="res://mountain/tex/masks.png" id="4_v5tto"]
+[ext_resource type="Texture2D" path="res://mountain/tex/rock_a.png" id="5_gbfv2"]
+[ext_resource type="Texture2D" path="res://mountain/tex/rock_n.png" id="6_77rxi"]
 
 [resource]
 render_priority = 0
-shader = ExtResource("1_qvqon")
-shader_parameter/map_b = ExtResource("2_fdbjl")
-shader_parameter/rock_a = ExtResource("4_mhora")
-shader_parameter/rock_n = ExtResource("5_v5tto")
-shader_parameter/masks = ExtResource("3_a56el")
+shader = ExtResource("1_fdbjl")
+shader_parameter/map_b = ExtResource("3_mhora")
+shader_parameter/rock_a = ExtResource("5_gbfv2")
+shader_parameter/rock_n = ExtResource("6_77rxi")
+shader_parameter/masks = ExtResource("4_v5tto")
+shader_parameter/crag_n = ExtResource("2_a56el")
+shader_parameter/crag = 0.5
 shader_parameter/fade_from = 68.0
 shader_parameter/fade_to = 77.6

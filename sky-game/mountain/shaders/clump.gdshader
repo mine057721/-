@@ -41,7 +41,7 @@ void fragment() {
 	if (t.a < 0.02) discard;
 	vec3 m = texture(clumps_n, uv).rgb * 2.0 - 1.0;
 	vec3 n = normalize(right * m.x * cell.z + vec3(0.0, m.y + 0.25, 0.0) + fwd * max(m.z, 0.05));
-	vec3 a = t.rgb * bright, col = lit(a, n, vis.x, vis.y);
+	vec3 a = t.rgb * bright * vec3(0.90, 0.98, 0.76), col = lit(a, n, vis.x, vis.y);
 	col += a * g_sun * vis.x * 0.16;
 	ALBEDO = fogged(col, wp, CAMERA_POSITION_WORLD);
 	ALPHA = min(t.a * 1.25, 1.0) * vis.z;

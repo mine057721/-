@@ -50,9 +50,10 @@ def barks():
         a = rd(n + "_a")[..., :3]
         if n == "pine": a = a * .62 + gaussian_filter(a, (5, 5, 0), mode="wrap") * .38      # 껍질 틈이 새까맣지 않게
         wr(n + "_a", a); wr(n + "_n", rd(n + "_n")[..., :3], (512, 512))
-    wr("water_n", rd("water_n")[..., :3]); wr("masks", rd("masks")[..., :3])
+    wr("water_n", rd("water_n")[..., :3]); wr("masks", rd("masks")[..., :3]); wr("crag_n", rd("crag_n")[..., :3])
 
 
+def cliff(): wr("cliff_n", rd("cliff_n"))
 def cards():
     for n in ("leaves", "needles", "young", "bloom", "fir"): a = rd(n + "_a"); wr(n + "_a", np.concatenate([bleed(a[..., :3], a[..., 3]), a[..., 3:]], -1))
 def raw(w): return sum(np.load(f).astype("f4") for f in sorted(glob.glob(f"{T}/trees_raw_{w}[0-9].npy")))

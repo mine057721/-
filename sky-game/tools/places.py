@@ -11,7 +11,7 @@ def save(name, **k): np.savez(os.path.join(OUT, name + ".npz"), **{a: np.asarray
 
 
 # 지도에서 누르면 서는 자리: (길 위의 거리, 오른쪽으로, 바라볼 곳 = 길 위의 거리나 (x, z), 고개)
-SPOTS = [(-3, 0, 10, .03), (W.S2 + 14, 0, W.S2 + 40, .06), (W.S3 + 16, 0, W.S3 + 42, .06), (W.S4 + 34, 0, W.S4 + 62, .05), (W.CAVE_S - 6.5, .1, tuple(W.CAVE_M + W.CAVE_IN * 3), .04), (W.S6 + 92, 0, W.S6 + 116, .0), (W.S7 + 128, 0, W.S7 + 150, .22), (W.S8 + 38, 0, W.S8 + 60, .16),
+SPOTS = [(-3, 0, 10, .03), (W.S2 + 14, 0, W.S2 + 40, .06), (W.S3 + 16, 0, W.S3 + 42, .06), (W.S4 + 34, 0, W.S4 + 62, .05), (W.CAVE_S - 2.4, .2, tuple(W.CAVE_M + W.CAVE_IN * 3), .05), (W.S6 + 92, 0, W.S6 + 116, .0), (W.S7 + 128, 0, W.S7 + 150, .22), (W.S8 + 38, 0, W.S8 + 60, .16),
          (W.S9 + 62, 0, W.S9 + 100, .02), (W.S10 + 96, 0, W.S10 + 130, .02), (W.S11 + 90, 0, W.S11 + 116, .05), (W.S12 + 22, 0, tuple(W.MEADOW), .08), (W.S13 + 80, 0, W.S13 + 104, .03), (W.S14 + 70, 0, W.S14 + 96, .03), (W.S15 + 60, 0, W.S15 + 84, .10), (W._smax - 5, 0, (560., -800.), -.03)]
 
 
@@ -36,50 +36,25 @@ def fr(s):
 
 # ================================================= 동굴
 def cave():
-    """입구 너비 3.4m, 깊이 9m 쯤 되는 작은 굴. 거리 함수를 만들고 그 겉을 떠낸다"""
+    """바윗덩이 사이의 굴. 거리 함수의 겉을 떠낸다"""
+    import cave as CV
     from skimage.measure import marching_cubes
-    h = .17; a = np.arange(-9.4, 9.41, h); b = np.arange(-2.6, 13.4, h); y = np.arange(-1.6, 8.6, h); Y0 = W.CAVE_Y; A, Yy, B = np.meshgrid(a, y, b, indexing="ij"); M, I, AL = W.CAVE_M, W.CAVE_IN, W.CAVE_AL
-    X = M[0] + AL[0] * A + I[0] * B; Z = M[1] + AL[1] * A + I[1] * B; gx = X[:, 0]; gz = Z[:, 0]; top = W.height(gx.ravel(), gz.ravel()).reshape(gx.shape)[:, None] - Y0
-    P = np.stack([A.ravel(), Yy.ravel(), B.ravel()], 1); n = lambda f, s: vnoise(P * f + 11, s).reshape(A.shape); n1, n2, n3 = n(.42, 1), n(1.1, 2), n(2.9, 3)
-    # 바위 둔덕: 앞면이 가파르고, 땅 그물보다 조금 솟아 둔덕을 덮는다
-    face = B + .34 * (Yy - 1) + .5 * n1 - .15; body = np.maximum(-(face), Yy - top - .16 - .30 * n1 - .16 * n2 - .10 * smooth(6.5, 3, np.abs(A))); body = np.maximum(body, np.abs(A + .3 * n1) - 8.6); body = np.maximum(body, B - 12.2)
-    # 굴 속: 안으로 갈수록 좁아지고 왼쪽으로 조금 휜다
-    t = np.clip(B, -2, 9.4); cx = .55 * np.sin(t * .34) - .10 * t; wd = 1.75 - .055 * t + .35 * np.sin(t * .9 + .5) * .5; ht = 2.25 - .060 * t + .22 * np.sin(t * 1.3); end = np.maximum(B - 8.2, 0)
-    q = np.sqrt(((A - cx) / wd) ** 2 + (np.maximum(Yy - .55, 0) / (ht - .55)) ** 2 + (end / 1.25) ** 2); hole = (q - 1) * 1.25 + .16 * n1 + .15 * n2 + .05 * n3; floor = -(Yy - (.02 + .07 * n1 + .035 * n3 + .05 * np.clip(t, 0, 9) + .30 * smooth(.55, 1.0, np.abs(A - cx) / wd))); hole = np.maximum(hole, floor)
-    solid = np.maximum(body + .16 * np.abs(n2) + .05 * n3, -hole); solid = np.maximum(solid, np.where(B < -.2, 9, -9) * 0 + solid)
-    solid = np.pad(solid, 1, constant_values=5.); v, f, _, _ = marching_cubes(solid, 0, spacing=(h,) * 3); v = v - h + np.array([a[0], y[0], b[0]]); e = .06
-    from scipy.interpolate import RegularGridInterpolator; F = RegularGridInterpolator((np.concatenate([[a[0] - h], a, [a[-1] + h]]), np.concatenate([[y[0] - h], y, [y[-1] + h]]), np.concatenate([[b[0] - h], b, [b[-1] + h]])), solid, bounds_error=False, fill_value=5.)
-    g = np.stack([F(v + d * e) - F(v - d * e) for d in np.eye(3)], 1); nn = unit(g); keep = (v[f][:, :, 1].max(1) > -1.1) & (v[f][:, :, 2].max(1) < 12.0) & (np.abs(v[f][:, :, 0]).max(1) < 8.7)
-    # 땅 밑에 묻힌 면은 버린다
-    vt = W.height(M[0] + AL[0] * v[:, 0] + I[0] * v[:, 2], M[1] + AL[1] * v[:, 0] + I[1] * v[:, 2]) - Y0; inside = F(v + nn * .4) > 0; q2 = np.sqrt(((v[:, 0] - np.interp(v[:, 2], b, .55 * np.sin(np.clip(b, -2, 9.4) * .34) - .10 * np.clip(b, -2, 9.4))) / 2.4) ** 2); cavev = (v[:, 2] > -.4) & (v[:, 2] < 10.4) & (q2 < 1.05) & (v[:, 1] < 3.0); bury = (v[:, 1] < vt - .55) & ~cavev; f = f[keep & ~bury[f].all(1)]
-    R = np.array([[AL[0], 0, I[0]], [0, 1, 0], [AL[1], 0, I[1]]]); V = v @ R.T + np.array([M[0], Y0, M[1]]); N = nn @ R.T; u, j = np.unique(f, return_inverse=True); f = j.reshape(-1, 3); V, N, vl = V[u], N[u], v[u]
-    fl = cavev[u] * smooth(.55, .85, N[:, 1]) * smooth(1.5, .9, vl[:, 1]); mo = smooth(.1, .7, N[:, 1]) * smooth(3.5, 0, vl[:, 2]) + .8 * smooth(.3, .8, N[:, 1]) * ~cavev[u]; C = np.stack([fl, np.clip(mo, 0, 1), cavev[u] * 1., np.ones(len(V))], 1)      # 흙바닥, 이끼, 굴 속
-    save("rockface_cave_05", v=V, n=N, uv=np.zeros((len(V), 2)), c=C, i=cw(V, f, N)); np.savez(os.path.join(OUT, "cavewalk.npz"), a=a, b=b, h=np.where((hole.min(1) < -.1) & (B[:, 0] > -.6), np.take_along_axis(Yy, np.argmax((-hole < -.02) | (hole < 0), axis=1)[:, None], 1)[:, 0], np.nan)); print("동굴", len(f))
+    from scipy.interpolate import RegularGridInterpolator
+    h = .12; a = np.arange(-8.6, 8.61, h); b = np.arange(-2.4, 11.8, h); y = np.arange(-1.7, 6.0, h); Y0 = W.CAVE_Y; A, Yy, B = np.meshgrid(a, y, b, indexing="ij"); M, I, AL = W.CAVE_M, W.CAVE_IN, W.CAVE_AL
+    gx = M[0] + AL[0] * A[:, 0] + I[0] * B[:, 0]; gz = M[1] + AL[1] * A[:, 0] + I[1] * B[:, 0]; top = W.height(gx.ravel(), gz.ravel()).reshape(gx.shape)[:, None] - Y0; S = CV.solid(A, Yy, B, np.broadcast_to(top, A.shape))
+    S = np.pad(S, 1, constant_values=3.); v, f, _, _ = marching_cubes(S, 0, spacing=(h,) * 3); v = v - h + np.array([a[0], y[0], b[0]]); e = .05; F = RegularGridInterpolator([np.concatenate([[t[0] - h], t, [t[-1] + h]]) for t in (a, y, b)], S, bounds_error=False, fill_value=3.); nn = unit(np.stack([F(v + d * e) - F(v - d * e) for d in np.eye(3)], 1))
+    # 땅 밑에 묻힌 면은 버린다. 굴 속은 남긴다
+    vd = CV.void(v[:, 0], v[:, 1], v[:, 2]); inn = (vd < .35) & (v[:, 2] > -.3) & (v[:, 1] < 3.1); vt = W.height(M[0] + AL[0] * v[:, 0] + I[0] * v[:, 2], M[1] + AL[1] * v[:, 0] + I[1] * v[:, 2]) - Y0; bury = (v[:, 1] < vt - .30) & ~inn; f = f[~bury[f].all(1) & (v[f][:, :, 1].max(1) > -.9) & (v[f][:, :, 2].max(1) < 11.2)]
+    R = np.array([[AL[0], 0, I[0]], [0, 1, 0], [AL[1], 0, I[1]]]); V = v @ R.T + np.array([M[0], Y0, M[1]]); N = nn @ R.T; u, j = np.unique(f, return_inverse=True); f = j.reshape(-1, 3); V, N, vl, inn, vd = V[u], N[u], v[u], inn[u], vd[u]; ins = inn * smooth(.2, 1.6, vl[:, 2])
+    fl = ins * smooth(.55, .85, N[:, 1]) * smooth(1.2, .7, vl[:, 1]); mo = smooth(.25, .75, N[:, 1]) * (1 - ins) * (.55 + .6 * vnoise(vl * .9 + 3, 21)) + .35 * smooth(.6, .0, vl[:, 1]) * (1 - ins); C = np.stack([fl, np.clip(mo, 0, 1), ins, 1 - .55 * smooth(.1, .6, vnoise(vl * np.array([1.1, .18, 1.1]) + 5, 22)) * (1 - ins)], 1)      # 흙바닥, 이끼, 굴 속, 마른 정도
+    save("rockface_cave_05", v=V, n=N, uv=np.zeros((len(V), 2)), c=C, tail=np.tile([-1., 0, 0], (len(V), 1)), i=cw(V, f, N))
+    A2, B2 = np.meshgrid(a, b, indexing="ij"); head = np.stack([CV.solid(A2, CV.floor(A2, B2) + t, B2, np.broadcast_to(top[:, 0], A2.shape)) for t in (.5, .9, 1.3, 1.62)]).min(0); fy = np.stack([CV.floor(A2, B2) + .05 * CV.noise(A2, 0 * A2, B2, 1.1, 9), CV.floor(A2, B2)]).max(0); np.savez(os.path.join(OUT, "cavewalk.npz"), a=a, b=b, h=np.where((head > .16) & (B2 > .35) & (B2 < 8.6) & (np.abs(A2 - CV.mid(B2)) < CV.wide(B2) + .2), fy, np.nan)); print("동굴", len(f), "걸을 수 있는 넓이", round(float(np.isfinite(np.load(os.path.join(OUT, "cavewalk.npz"))["h"]).sum() * h * h), 1))
 
 
 # ================================================= 절벽
 def cliff():
-    """화강암 절벽. 세로로 갈라진 틈과 턱, 물 자국"""
-    ct, cx, cz, nx, nz, hh, top = W.cliff_line(); T0, T1 = ct[0] + 1, ct[-1] - 1; keep = np.interp(np.arange(T0, T1, .5), ct, hh) > 3.0; ts = np.arange(T0, T1, .5); ts = ts[keep]; du = .62; t = np.arange(ts[0], ts[-1], du); H = np.interp(t, ct, hh); k = 84; w = np.linspace(-.075, 1.085, k)
-    Tt, Ww = np.meshgrid(t, w); Hh = np.interp(Tt, ct, hh); S = Ww * Hh                                  # 아래로 잰 거리
-    P = np.stack([Tt / 1, S / 1, 0 * S], -1).reshape(-1, 3); n = lambda sx, sy, s: vnoise(P / np.array([sx, sy, 1.]) + 31.7 * s, s).reshape(S.shape)
-    # 큰 기둥 모양으로 갈라진 면: 가로 6~11m 짜리 덩어리마다 앞뒤로 어긋난다
-    r = np.random.default_rng(4); e = np.cumsum(r.uniform(4.0, 11.0, 80)) + ts[0] - 5; off = r.normal(0, .95, 80); wob = Tt + 1.3 * n(9, 14, 1) + .5 * n(3, 6, 2); i = np.clip(np.searchsorted(e, wob) - 1, 0, 78); f = (wob - e[i]) / (e[i + 1] - e[i]); c = off[i] + (off[i + 1] - off[i]) * smooth(.93, 1.0, f); crack = np.exp(-((f - .965) / .022) ** 2) + np.exp(-((f - .005) / .015) ** 2)
-    lv = r.uniform(5.5, 10.0, 12); le = np.cumsum(lv); s2 = S + 1.6 * n(12, 9, 3) + i * 1.7; j = np.clip(np.searchsorted(le, s2), 0, 11); fj = (s2 - np.concatenate([[0], le])[j]) / lv[j]; ledge = smooth(.90, 1.0, fj); lean = np.concatenate([[0], np.cumsum(r.uniform(.25, .85, 12))])[j] + ledge * .35                       # 턱: 아래로 갈수록 앞으로 나온다
-    back = .10 * S; D = -.6 + back * .55 + lean * .62 + c * smooth(0, 5, S) + 1.15 * n(16, 13, 5) + .62 * n(5.5, 6.5, 6) + .26 * n(1.9, 2.3, 7) + .11 * n(.8, .9, 8) - .55 * crack * smooth(0, 4, S); D = D * smooth(-.6, 2.6, S) - 1.3 * smooth(.6, -1.6, S); D = np.minimum(D, 4.6 + .4 * n(5, 5, 9)); D = D + 1.0 * smooth(.95, 1.06, Ww)
-    X = np.interp(Tt, ct, cx) + np.interp(Tt, ct, nx) * D; Z = np.interp(Tt, ct, cz) + np.interp(Tt, ct, nz) * D; tp = W.height(np.interp(t, ct, cx) - np.interp(t, ct, nx) * 1.0, np.interp(t, ct, cz) - np.interp(t, ct, nz) * 1.0); Y = tp[None] + .15 - S; Y = np.where(S < 0, tp[None] - .30 + .45 * smooth(-2.4, 0, S), Y)
-    V = np.stack([X, Y, Z], -1); F = grid(k, len(t)); v = V.reshape(-1, 3); N = normals(v, F); out = np.stack([np.interp(Tt, ct, nx), 0 * Tt, np.interp(Tt, ct, nz)], -1).reshape(-1, 3); sg = np.sign((N * out).sum(1).mean()); N = N * sg
-    ed = np.interp(t, [t[0], t[0] + 3, t[-1] - 3, t[-1]], [0, 1, 1, 0]); wet = smooth(.18, .62, n(3.2, 60, 11) + .25 * n(1.1, 30, 12)) * smooth(0, 6, S); mo = np.clip(smooth(.35, .8, N[:, 1].reshape(S.shape)) * .9 + .5 * smooth(.75, 1.0, Ww) * smooth(-.2, .6, n(4, 4, 13)), 0, 1); C = np.stack([0 * S, mo, 0 * S, 1 - .6 * wet], -1).reshape(-1, 4)
-    m = len(t) // 6 + 1
-    for q in range(6):                               # 가로로 여섯 조각
-        a, b = q * m, min((q + 1) * m, len(t) - 1)
-        if b <= a: continue
-        sl = np.arange(k)[:, None] * len(t) + np.arange(a, b + 1)[None]; vv, nn = v[sl].reshape(-1, 3), N[sl].reshape(-1, 3); tm = (t[a] + t[b]) / 2; p = np.array([np.interp(tm, ct, cx), np.interp(tm, ct, cz)]); seg = 7; save(f"rockface_cliff{q}_{seg:02d}", v=vv, n=nn, uv=np.zeros((len(vv), 2)), c=C[sl.ravel()], i=cw(vv, grid(k, b - a + 1), nn))
-    # 틈과 턱에 자라는 소나무, 덤불의 자리
-    pl = [(v[q], N[q]) for q in r.permutation(len(v)) if N[q, 1] > .42 and 3 < S.ravel()[q] < Hh.ravel()[q] - 4][:240]; got = []
-    for p, n_ in pl:
-        if all(np.linalg.norm(p - g[0]) > 4.5 for g in got): got.append((p, n_))
-    np.savez(os.path.join(OUT, "cliffspots.npz"), p=np.array([g[0] for g in got]), n=np.array([g[1] for g in got])); print("절벽", len(F), "턱의 자리", len(got))
+    import cliff as CL
+    CL.build(save, grid, cw, OUT, os.environ.get("TEXOUT", OUT))
 
 
 # ================================================= 물
@@ -146,8 +121,13 @@ def logs():
 
 
 def slab(c, a, f, u, hx, hy, hz, seed):
-    """납작하게 다듬은 디딤돌"""
-    d = block(seed, 34, (1, 1, 1), .10, 4); v = d["t_v"]; v = v / np.abs(v).max(0); v[:, 1] = np.sign(v[:, 1]) * np.minimum(np.abs(v[:, 1]), .55) / .55; M = np.stack([a * hx, u * hy, f * hz], 1); V = v @ M.T + c; N = unit(d["t_n"] @ np.stack([a / hx, u / hy, f / hz], 1).T); C = np.ones((len(V), 4)); C[:, :3] = (np.clip(.55 + .45 * N[:, 1], .35, 1) * g.uniform(.80, 1.10))[:, None]; C[:, 3] = g.random(); return dict(v=V, n=N, uv=np.zeros((len(V), 2)), c=C, i=cw(V, d["t_i"], N))
+    """거칠게 다듬은 디딤돌. 위는 발에 닳아 평평하고 옆은 곧게 땅속으로 들어간다"""
+    r = np.random.default_rng(seed); n = 13; th = (np.arange(n) + r.uniform(-.28, .28, n)) / n * 2 * np.pi; k = (np.abs(np.cos(th)) ** 3.6 + np.abs(np.sin(th)) ** 3.6) ** (-1 / 3.6) * r.uniform(.90, 1.04, n); ox, oz = np.cos(th) * k, np.sin(th) * k; tl = r.normal(0, .010, 2); V, N = [], []
+    def ring(s, y, ny, out, j=0.): px, pz = ox * s * hx, oz * s * hz; V.append(np.stack([px, y + tl[0] * ox + tl[1] * oz + r.normal(0, j, n), pz], 1)); m = np.stack([ox / hx, np.zeros(n), oz / hz], 1); m /= np.linalg.norm(m, axis=1, keepdims=True); N.append(unit(m * out + np.array([0, ny, 0])))
+    ring(.45, hy, 1, .0, .003); ring(.86, hy - .003, 1, .08, .004); ring(.985, hy - .022, .75, .75, .005); ring(1.03, hy - .075, .12, 1, .008); ring(1.05, hy - .20, -.02, 1); ring(.99, -hy - .10, -.05, 1)
+    V = np.concatenate([[[0, hy, 0]], *V]); N = np.concatenate([[[0, 1, 0]], *N]); q = np.arange(n); I = [np.stack([0 * q, 1 + q, 1 + (q + 1) % n], 1)]
+    for w in range(5): x, z = 1 + w * n + q, 1 + w * n + (q + 1) % n; I += [np.stack([x, z, z + n], 1), np.stack([x, z + n, x + n], 1)]
+    M = np.stack([a, u, f], 1); V = V @ M.T + c; N = unit(N @ M.T); C = np.ones((len(V), 4)); C[:, :3] = (np.clip(.62 + .38 * N[:, 1], .4, 1) * r.uniform(.80, 1.10))[:, None]; C[:, 3] = r.random(); return dict(v=V, n=N, uv=np.zeros((len(V), 2)), c=C, i=cw(V, np.concatenate(I), N))
 
 
 def stones():

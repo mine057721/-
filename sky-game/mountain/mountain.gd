@@ -12,6 +12,7 @@ var dark := {
 @onready var walker: Walker = $Walker
 @onready var segments: Segments = $Segments
 @onready var scatter: Scatter = $Scatter
+@onready var lights: LightTiles = $Light
 @onready var env: Environment = $World.environment
 @onready var mirror_view: SubViewport = $Mirror
 @onready var mirror_cam: Camera3D = $Mirror/Camera
@@ -24,6 +25,7 @@ var _fast := 0.0
 var _warm := 0.0
 var _best := 1.0                   # 3D 해상도의 윗선
 var _going := false                # 다른 자리로 옮기는 중
+var _eye := 1.0                    # 어두운 숲이나 굴에서는 눈이 익어 조금 밝게 보인다
 
 
 func _ready() -> void:
@@ -103,13 +105,27 @@ func _apply() -> void:
 	for k in ["sun", "sky", "gnd", "fog"]:
 		RenderingServer.global_shader_parameter_set("g_" + k, _lerp_color(k))
 	RenderingServer.global_shader_parameter_set("g_air", Vector4(lerpf(day.air, dark.air, _mix), lerpf(day.glow, dark.glow, _mix), _mix, _t))
-	env.tonemap_exposure = lerpf(day.exposure, dark.exposure, _mix)
+	env.tonemap_exposure = lerpf(day.exposure, dark.exposure, _mix) * _eye
 	mirror_cam.environment.tonemap_exposure = 0.5
+
+
+## 둘레의 그늘을 읽어 눈이 어둠에 익는 만큼을 정한다
+func look(dt: float) -> void:
+	var c := walker.cam.global_position
+	var f := -walker.cam.global_basis.z
+	var p := Vector2(c.x, c.z)
+	var d := Vector2(f.x, f.z).normalized()
+	var l := Vector2.ZERO
+	for q: Vector2 in [Vector2(0.0, 0.5), Vector2(2.5, 0.3), Vector2(6.0, 0.2)]: l += lights.at(p + d * q.x) * q.y
+	var b := l.x * 0.95 + (0.16 + 0.84 * l.y) * 0.90
+	var want := clampf(pow(0.62 / b, 0.55), 0.86, lerpf(2.7, 1.9, _mix))
+	_eye = lerpf(want, _eye, exp(-dt * 1.4))
 
 
 func _process(dt: float) -> void:
 	_t = fmod(_t + minf(dt, 0.1), 3600.0)
 	_mix = move_toward(_mix, 1.0 if night else 0.0, dt / 1.6)
+	look(dt)
 	_apply()
 	_mirror()
 	_adapt(dt)

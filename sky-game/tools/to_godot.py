@@ -52,10 +52,11 @@ def grouped(a, kind, cell):
 
 S = {int(f[-6:-4]): dict(np.load(f)) for f in sorted(glob.glob(GEO + "/scatter_*.npz"))}; 
 # 작은 것들이 보이는 거리(m)와, 멀리서 대신 그릴 간단한 모양과 바꾸는 거리
-REACH = {"block": 130, "rock": 80, "azalea": 48, "reed": 48, "deadfall": 42, "sapling": 42, "spice": 42, "spirea": 42, "shrub": 36, "turf": 34, "grass": 28, "stone": 24, "branch": 22, "fern": 22, "violet": 16, "gold": 16, "star": 16, "pulsa": 14, "leaf": 13, "erythro": 13, "sprout": 11}
-SIMPLE = {"rock": ("rockfar", 20), "grass": ("grassfar", 11), "turf": ("turffar", 10), "reed": ("reedfar", 15), "azalea": ("azfar", 15)}
+REACH = {"block": 115, "rock": 80, "azalea": 48, "violet": 46, "gold": 46, "star": 46, "reed": 46, "pulsa": 42, "deadfall": 42, "sapling": 42, "spice": 42, "spirea": 42, "chip": 38, "shrub": 36, "turf": 30, "grass": 28, "erythro": 28, "stone": 24, "branch": 22, "fern": 22, "leaf": 13, "sprout": 12}
+SIMPLE = {"rock": 16, "block": 17, "azalea": 14, "sapling": 15, "shrub": 13, "reed": 14, "grass": 10, "turf": 8.5, "stone": 8, "violet": 8.5, "gold": 8.5, "star": 8.5, "pulsa": 8.5, "erythro": 9}
+far_name = lambda k: (stem(k).replace("azalea", "az") + "far" + k[len(stem(k)):]) if stem(k) in SIMPLE else ""
 stem = lambda k: k.rstrip("0123456789"); names = sorted({k for z in S.values() for k in z if k != "trees"}, key=lambda k: (-REACH[stem(k)], k)); w = index["world"]
-w["small_names"], w["small_reach"], w["reach"] = names, [REACH[stem(k)] for k in names], REACH; w["small_simple"] = [SIMPLE[stem(k)][0] + k[len(stem(k)):] if stem(k) in SIMPLE else "" for k in names]; w["small_simple_at"] = [SIMPLE.get(stem(k), ("", 999))[1] for k in names]; w["tree_names"] = KINDS[:-1]
+w["small_names"], w["small_reach"], w["reach"] = names, [REACH[stem(k)] for k in names], REACH; w["small_simple"] = [far_name(k) for k in names]; w["small_simple_at"] = [SIMPLE.get(stem(k), 999) for k in names]; w["tree_names"] = KINDS[:-1]
 WK = np.load(GEO + "/walk.npz"); TILES = {w: np.array(sorted(tuple(map(int, re.findall(r"-?\d+", os.path.basename(f)))) for f in glob.glob(f"{LIGHT}/{w}_*.webp"))).reshape(-1, 2) for w in ("near", "mid")}; tp = W.path_at(np.arange(-20, W._smax, 2.)); ts = W.seg_of(np.arange(-20, W._smax, 2.)); from ground import BL
 def rects(ij, size, q, pad):                         # 점 q 들 가운데 하나라도 pad 안에 드는 네모
     lo = ij * size; d = np.maximum(np.maximum(lo[:, None] - q[None], q[None] - lo[:, None] - size), 0); return (np.hypot(d[..., 0], d[..., 1]) < pad).any(1)
@@ -70,7 +71,7 @@ for g in range(1, 17):
         d = np.load(f); c = d["c"] * np.array([.7, .7, .7, 1]) if m in ("wood", "log") else d["c"]; tris += len(d["i"]); uv2 = None; uv = d["uv"] if m != "step" else None
         if m == "ground": e = d["c2"] if "c2" in d else np.zeros((len(d["v"]), 4)); uv, uv2 = np.clip(e[:, :2], 0, 1), np.clip(e[:, 2:], 0, 1)      # (솔잎, 풀), (암반, 마사토)
         if m == "rockface": l = np.load(f"{LIGHT}/face_{k}.npz")["l"]; uv, uv2 = l[:, :2], np.stack([l[:, 2], l[:, 2] * 0], 1)
-        q["meshes"][k] = {"mat": m, "s": surf(d["v"], d["n"], uv, c, d["i"], uv2)}
+        q["meshes"][k] = {"mat": m, "s": surf(d["v"], d["n"], uv, c, d["i"], uv2, tail=d["tail"] if "tail" in d else None)}
     z = S[g]; sm = [k for k in names if k in z]; a, t = grouped(neat(np.concatenate([z[k] for k in sm])), np.concatenate([np.full(len(z[k]), names.index(k)) for k in sm]), 8.); q["small"], q["small_groups"] = put(full(a), "<f4"), put(t, "<i4")
     a = z["trees"]; a = neat(a[a[:, 15] < 5]); a, t = grouped(a, np.zeros(len(a)), 8.); q["trees"], q["tree_groups"] = put(full(a), "<f4"), put(t, "<i4")
     m = WK["at"][:, 0] == g; h = WK["h"][m]; lo = np.floor(h.min((1, 2))); assert (h.max((1, 2)) - lo).max() < 65; q["walk_at"] = put(WK["at"][m][:, 1:], "<i4"); q["walk_base"] = put(lo, "<f4"); q["walk_h"] = put(np.round((h - lo[:, None, None]) * 1000), "<u2"); q["walk_ok"] = put(WK["ok"][m], "u1")

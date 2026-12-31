@@ -5,6 +5,7 @@ render_mode unshaded, skip_vertex_transform, cull_disabled, blend_mix, depth_dra
 
 void fragment() {
 	vec4 t = texture(tex, UV);
+	t.a *= side_on(CAMERA_POSITION_WORLD);
 	if (t.a >= cut || t.a < 0.03) discard;
 	ALBEDO = shade(t.rgb * c * tint, CAMERA_POSITION_WORLD);
 	ALPHA = t.a / cut;

@@ -1,19 +1,21 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://mountain/shaders/rockface.gdshader" id="1_hnfap"]
-[ext_resource type="CompressedTexture2DArray" path="res://mountain/tex/ground_a.png" id="2_sfirj"]
-[ext_resource type="CompressedTexture2DArray" path="res://mountain/tex/ground_n.png" id="3_56fdq"]
-[ext_resource type="Texture2D" path="res://mountain/tex/map_b.png" id="4_y246s"]
-[ext_resource type="Texture2D" path="res://mountain/tex/masks.png" id="5_fywqt"]
-[ext_resource type="Texture2D" path="res://mountain/tex/rock_a.png" id="6_dwp7y"]
-[ext_resource type="Texture2D" path="res://mountain/tex/rock_n.png" id="7_dwtfe"]
+[ext_resource type="Shader" path="res://mountain/shaders/rockface.gdshader" id="1_sfirj"]
+[ext_resource type="Texture2D" path="res://mountain/tex/cliff_n.png" id="2_56fdq"]
+[ext_resource type="Texture2D" path="res://mountain/tex/crag_n.png" id="3_y246s"]
+[ext_resource type="CompressedTexture2DArray" path="res://mountain/tex/ground_a.png" id="4_fywqt"]
+[ext_resource type="CompressedTexture2DArray" path="res://mountain/tex/ground_n.png" id="5_dwp7y"]
+[ext_resource type="Texture2D" path="res://mountain/tex/map_b.png" id="6_dwtfe"]
+[ext_resource type="Texture2D" path="res://mountain/tex/masks.png" id="7_22hfq"]
+[ext_resource type="Texture2D" path="res://mountain/tex/rock_a.png" id="8_q84qi"]
 
 [resource]
 render_priority = 0
-shader = ExtResource("1_hnfap")
-shader_parameter/map_b = ExtResource("4_y246s")
-shader_parameter/rock_a = ExtResource("6_dwp7y")
-shader_parameter/rock_n = ExtResource("7_dwtfe")
-shader_parameter/ground_a = ExtResource("2_sfirj")
-shader_parameter/ground_n = ExtResource("3_56fdq")
-shader_parameter/masks = ExtResource("5_fywqt")
+shader = ExtResource("1_sfirj")
+shader_parameter/map_b = ExtResource("6_dwtfe")
+shader_parameter/rock_a = ExtResource("8_q84qi")
+shader_parameter/crag_n = ExtResource("3_y246s")
+shader_parameter/cliff_n = ExtResource("2_56fdq")
+shader_parameter/ground_a = ExtResource("4_fywqt")
+shader_parameter/ground_n = ExtResource("5_dwp7y")
+shader_parameter/masks = ExtResource("7_22hfq")

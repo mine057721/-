@@ -1,6 +1,6 @@
 """그림마다 Godot 가져오기 설정을 정한다: 밉맵을 켜고, 용량을 줄이도록 손실 압축. ground_a, ground_n 은 여덟 겹짜리 그림(4 x 2 로 붙인 것)이다."""
 import glob, re, sys, os
-Q = {"trees_a": .86, "clumps_a": .86, "needles_a": .86, "leaves_a": .86, "young_a": .86, "bloom_a": .86, "fir_a": .86, "water_n": .9, "masks": .8, "map_b": .9, "map_a": .88}
+Q = {"trees_a": .86, "clumps_a": .86, "needles_a": .86, "leaves_a": .86, "young_a": .86, "bloom_a": .86, "fir_a": .86, "water_n": .9, "masks": .8, "map_b": .9, "map_a": .88, "cliff_n": .93, "crag_n": .90}
 LAYERS = {"ground_a": (4, 2), "ground_n": (4, 2)}
 if __name__ == "__main__":
     for n, (a, b) in LAYERS.items():

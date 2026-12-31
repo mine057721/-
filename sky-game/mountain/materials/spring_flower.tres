@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://mountain/shaders/card.gdshader" id="1_ry8w2"]
+[ext_resource type="Texture2D" path="res://mountain/tex/map_b.png" id="2_txs5w"]
+[ext_resource type="Texture2D" path="res://mountain/tex/bloom_a.png" id="3_j3kxj"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_ry8w2")
+shader_parameter/map_b = ExtResource("2_txs5w")
+shader_parameter/tex = ExtResource("3_j3kxj")
+shader_parameter/cut = 0.45
+shader_parameter/through = 0.5
+shader_parameter/fallen = 0.0
+shader_parameter/fade_from = 38.400000000000006
+shader_parameter/fade_to = 46.56
+shader_parameter/sway = 0.004
+shader_parameter/bud = 0.0
+shader_parameter/ground = 1.0
+shader_parameter/edge = 1.0
+shader_parameter/tint = Vector3(1, 1, 1)

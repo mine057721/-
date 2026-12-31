@@ -24,6 +24,11 @@ vec2 nor(float i, vec2 uv, vec2 dx, vec2 dy) { return textureGrad(ground_n, vec3
 
 void fragment() {
 	vec2 p = wp.xz, dx = dFdx(p), dy = dFdy(p);
+	vec3 v = normalize(CAMERA_POSITION_WORLD - wp), gn = normalize(wn), fn = normalize(cross(dFdx(wp), dFdy(wp)));
+	fn *= sign(dot(fn, v));
+	float bl = mix(2.6, 1.0, smoothstep(0.05, 0.32, abs(dot(gn, v))));       // 스치듯 보이는 비탈에서 무늬가 길게 끌리지 않게 부드럽게 읽는다
+	dx *= bl;
+	dy *= bl;
 	vec3 m1 = texture(masks, p / 13.0).rgb, m2 = texture(masks, p.yx / 3.7 + 0.31).rgb;
 	const mat2 R = mat2(vec2(0.78, 0.6258), vec2(-0.6258, 0.78));
 	vec2 u1 = p / 1.5, d1x = dx / 1.5, d1y = dy / 1.5, u2 = (R * p) / 1.62 + 0.37, d2x = (R * dx) / 1.62, d2y = (R * dy) / 1.62;
@@ -53,7 +58,7 @@ void fragment() {
 	if (c2.y > 0.02) {
 		vec4 s = mix(col(4.0, u1, d1x, d1y), col(4.0, u2, d2x, d2y), smoothstep(-0.25, 0.25, mixk));
 		float a = smoothstep(-0.16, 0.16, c2.y * 1.3 - 0.48 + (s.a - c.a) * 0.35 + (m2.b - 0.5) * 0.35);
-		c = mix(c, vec4(s.rgb * mix(vec3(0.80, 0.78, 0.66), vec3(0.92, 1.02, 0.74), m1.g) * mix(0.78, 1.10, m2.g), s.a), a);
+		c = mix(c, vec4(s.rgb * mix(vec3(0.78, 0.96, 0.46), vec3(0.84, 1.16, 0.50), m1.g) * mix(0.76, 1.02, m2.g), s.a), a);
 		nn = mix(nn, nor(4.0, u1, d1x, d1y), a);
 	}
 	// 흙
@@ -86,20 +91,24 @@ void fragment() {
 		vec4 s = col(5.0, u, dx / 2.3, dy / 2.3);
 		float big = dot(col(5.0, v, (R * dx) / 7.1, (R * dy) / 7.1).rgb, vec3(0.3333));
 		slab = smoothstep(-0.10, 0.10, c2.z * 1.25 - 0.55 + (m2.g - 0.5) * 0.5 + (m1.b - 0.5) * 0.3);
-		c = mix(c, vec4(s.rgb * vec3(0.88, 0.85, 0.79) * (0.45 + big * 1.15) * mix(0.72, 1.05, m2.b), 0.6), slab);
+		vec3 m3 = texture(masks, p / 29.0 + 0.13).rgb;
+		s.rgb *= vec3(0.64, 0.605, 0.55) * (0.38 + big * 1.45) * mix(0.70, 1.05, m2.b) * mix(0.62, 1.06, smoothstep(0.25, 0.70, m3.g * 0.65 + m1.r * 0.35));
+		s.rgb = mix(s.rgb, vec3(0.105, 0.110, 0.088) * (0.6 + big), smoothstep(0.56, 0.76, m1.b * 0.55 + m2.r * 0.45) * 0.62);      // 바위옷
+		c = mix(c, vec4(s.rgb, 0.6), slab);
 		nn = mix(nn, nor(5.0, u, dx / 2.3, dy / 2.3) * 0.9, slab);
 	}
-	vec3 gn = normalize(wn), n = normalize(gn + vec3(nn.x, 0.0, -nn.y));
-	// 깎인 비탈은 옆에서 본 무늬로 덮는다 (위에서 내려 입힌 무늬는 길게 늘어진다)
-	float st = smoothstep(0.86, 0.74, wn.y + (m2.b - 0.5) * 0.08);
+	vec3 n = normalize(gn + vec3(nn.x, 0.0, -nn.y));
+	// 깎인 비탈과 계단 앞면은 옆에서 본 무늬로 덮는다 (위에서 내려 입힌 무늬는 길게 늘어진다)
+	float riser = smoothstep(0.48, 0.30, abs(fn.y)) * smoothstep(0.25, 0.55, max(COLOR.r, UV2.y)), st = max(smoothstep(0.79, 0.65, wn.y + (m2.b - 0.5) * 0.10), riser);
 	if (st > 0.01) {
-		bool ex = abs(wn.x) > abs(wn.z);
-		vec2 q = (ex ? wp.zy : wp.xy) / 1.5, qx = dFdx(ex ? wp.zy : wp.xy) / 1.5, qy = dFdy(ex ? wp.zy : wp.xy) / 1.5;
-		float hard = step(0.5, slab);
+		vec3 sn = riser > 0.5 ? fn : gn;
+		bool ex = abs(sn.x) > abs(sn.z);
+		vec2 q = (ex ? wp.zy : wp.xy) * mat2(vec2(0.42, -0.21), vec2(0.21, 0.42)), qx = dFdx(q), qy = dFdy(q);
+		float hard = step(0.5, slab) * (1.0 - riser);
 		vec4 s = col(mix(1.0, 5.0, hard), q, qx, qy);
 		vec2 b = nor(mix(1.0, 5.0, hard), q, qx, qy);
-		c = mix(c, vec4(s.rgb * mix(vec3(0.84, 0.72, 0.58), vec3(0.62, 0.60, 0.56), hard) * mix(0.62, 1.05, m2.g), s.a), st);
-		n = normalize(mix(n, normalize(gn + (ex ? vec3(0.0, b.y, b.x) : vec3(b.x, b.y, 0.0)) * 0.9), st));
+		c = mix(c, vec4(s.rgb * mix(vec3(0.84, 0.72, 0.58), vec3(0.58, 0.55, 0.50), hard) * mix(0.62, 1.05, m2.g) * mix(1.0, 0.72, riser), s.a), st);
+		n = normalize(mix(n, normalize(sn + (ex ? vec3(0.0, b.y, b.x) : vec3(b.x, b.y, 0.0)) * 0.55), st));
 	}
 	// 이끼와 물기
 	float moss = COLOR.a * smoothstep(0.35, 0.75, m2.b + n.y * 0.25 - 0.1);
@@ -114,7 +123,6 @@ void fragment() {
 	c.rgb *= mix(1.0, 0.42, wet);
 
 	vec3 L = light_at(p);
-	vec3 v = normalize(CAMERA_POSITION_WORLD - wp);
 	vec3 o = lit(c.rgb, n, L.r, L.g);
 	if (wet > 0.02) {
 		float f = 0.03 + 0.45 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
