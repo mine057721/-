@@ -1,20 +1,22 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://mountain/shaders/step.gdshader" id="1_notsm"]
-[ext_resource type="Texture2D" path="res://mountain/tex/map_b.png" id="2_efbjn"]
-[ext_resource type="Texture2D" path="res://mountain/tex/masks.png" id="3_m7dsf"]
-[ext_resource type="Texture2D" path="res://mountain/tex/oak_a.png" id="4_ecpsq"]
-[ext_resource type="Texture2D" path="res://mountain/tex/oak_n.png" id="5_gf4jx"]
-[ext_resource type="Texture2D" path="res://mountain/tex/rock_a.png" id="6_k1av8"]
-[ext_resource type="Texture2D" path="res://mountain/tex/rock_n.png" id="7_6jjiy"]
+[ext_resource type="Shader" path="res://mountain/shaders/step.gdshader" id="1_efbjn"]
+[ext_resource type="Texture2D" path="res://mountain/tex/crag_n.png" id="2_m7dsf"]
+[ext_resource type="Texture2D" path="res://mountain/tex/map_b.png" id="3_ecpsq"]
+[ext_resource type="Texture2D" path="res://mountain/tex/masks.png" id="4_gf4jx"]
+[ext_resource type="Texture2D" path="res://mountain/tex/oak_a.png" id="5_k1av8"]
+[ext_resource type="Texture2D" path="res://mountain/tex/oak_n.png" id="6_6jjiy"]
+[ext_resource type="Texture2D" path="res://mountain/tex/rock_a.png" id="7_bfsn0"]
+[ext_resource type="Texture2D" path="res://mountain/tex/rock_n.png" id="8_jj5af"]
 
 [resource]
 render_priority = 0
-shader = ExtResource("1_notsm")
-shader_parameter/map_b = ExtResource("2_efbjn")
+shader = ExtResource("1_efbjn")
+shader_parameter/map_b = ExtResource("3_ecpsq")
 shader_parameter/kind = 2
-shader_parameter/rock_a = ExtResource("6_k1av8")
-shader_parameter/rock_n = ExtResource("7_6jjiy")
-shader_parameter/oak_a = ExtResource("4_ecpsq")
-shader_parameter/oak_n = ExtResource("5_gf4jx")
-shader_parameter/masks = ExtResource("3_m7dsf")
+shader_parameter/rock_a = ExtResource("7_bfsn0")
+shader_parameter/rock_n = ExtResource("8_jj5af")
+shader_parameter/oak_a = ExtResource("5_k1av8")
+shader_parameter/oak_n = ExtResource("6_6jjiy")
+shader_parameter/masks = ExtResource("4_gf4jx")
+shader_parameter/crag_n = ExtResource("2_m7dsf")

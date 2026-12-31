@@ -121,13 +121,23 @@ def logs():
 
 
 def slab(c, a, f, u, hx, hy, hz, seed):
-    """거칠게 다듬은 디딤돌. 위는 발에 닳아 평평하고 옆은 곧게 땅속으로 들어간다"""
-    r = np.random.default_rng(seed); n = 17; th = (np.arange(n) + r.uniform(-.28, .28, n)) / n * 2 * np.pi; k = (np.abs(np.cos(th)) ** 5.0 + np.abs(np.sin(th)) ** 5.0) ** (-1 / 5.0) * r.uniform(.92, 1.03, n); ox, oz = np.cos(th) * k, np.sin(th) * k; tl = r.normal(0, .010, 2); V, N = [], []
-    def ring(s, y, ny, out, j=0.): px, pz = ox * s * hx, oz * s * hz; V.append(np.stack([px, y + tl[0] * ox + tl[1] * oz + r.normal(0, j, n), pz], 1)); m = np.stack([ox / hx, np.zeros(n), oz / hz], 1); m /= np.linalg.norm(m, axis=1, keepdims=True); N.append(unit(m * out + np.array([0, ny, 0])))
-    ring(.45, hy, 1, .0, .003); ring(.86, hy - .003, 1, .08, .004); ring(.985, hy - .022, .75, .75, .005); ring(1.03, hy - .075, .12, 1, .008); ring(1.05, hy - .20, -.02, 1); ring(.99, -hy - .10, -.05, 1)
-    V = np.concatenate([[[0, hy, 0]], *V]); N = np.concatenate([[[0, 1, 0]], *N]); q = np.arange(n); I = [np.stack([0 * q, 1 + q, 1 + (q + 1) % n], 1)]
-    for w in range(5): x, z = 1 + w * n + q, 1 + w * n + (q + 1) % n; I += [np.stack([x, z, z + n], 1), np.stack([x, z + n, x + n], 1)]
-    M = np.stack([a, u, f], 1); V = V @ M.T + c; N = unit(N @ M.T); C = np.ones((len(V), 4)); C[:, :3] = (np.clip(.62 + .38 * N[:, 1], .4, 1) * r.uniform(.80, 1.10))[:, None]; C[:, 3] = r.random(); return dict(v=V, n=N, uv=np.zeros((len(V), 2)), c=C, i=cw(V, np.concatenate(I), N))
+    """정으로 쪼갠 디딤돌. 위는 발에 닳아 평평하고, 모서리는 군데군데 이가 빠졌고, 옆은 거친 면으로 땅속까지 들어간다"""
+    r = np.random.default_rng(seed); P = []
+    for sx, sz in ((1, 1), (-1, 1), (-1, -1), (1, -1)):                   # 귀마다 비스듬히 깎인 정도가 다르다
+        big = r.random() < .30; e = np.array([[sx * (hx - min(r.uniform(.10, .20) if big else r.uniform(.015, .07), hx * .7)), sz * hz], [sx * hx, sz * (hz - min(r.uniform(.06, .13) if big else r.uniform(.015, .05), hz * .6))]]); P += list(e if sx * sz < 0 else e[::-1])
+    P = np.array(P) + r.normal(0, .006, (8, 2)); Q, chip = [], []
+    for p, q in zip(P, np.roll(P, -1, 0)):                                 # 긴 변은 조금 꺾이고, 잘게 나눈 점마다 이가 빠진다
+        l = np.linalg.norm(q - p); k = max(1, int(round(l / .15))); out = np.array([q[1] - p[1], p[0] - q[0]]) / max(l, 1e-6); b = r.normal(0, .014) if l > .35 else 0; t = np.arange(k) / k
+        for w in t: Q.append(p + (q - p) * w + out * (b * np.sin(w * np.pi) + (r.normal(0, .005) if w else 0))); chip.append(r.uniform(.012, .030) if r.random() < .22 else r.uniform(0, .005))
+    Q, chip = np.array(Q), np.array(chip); n = len(Q); d = np.roll(Q, -1, 0) - np.roll(Q, 1, 0); out = np.stack([d[:, 1], -d[:, 0]], 1); out /= np.linalg.norm(out, axis=1, keepdims=True); out *= np.sign((out * Q).sum(1))[:, None]; tl = r.normal(0, .009, 2); V = [[0, hy + r.normal(0, .002), 0]]
+    for k, off, y in ((.62, 0, hy + r.normal(0, .0025, n)), (1, -.034 - chip * .5, hy + r.normal(0, .002, n)), (1, -.007 - chip * .7, hy - .006 - chip * .45), (1, r.normal(0, .003, n), hy - .024 - chip * 1.2), (1, .006 + r.normal(0, .008, n), hy - .095 + r.normal(0, .012, n)), (1, .004, np.full(n, -hy - .08))): q = Q * k + out * np.broadcast_to(off, n)[:, None]; V += np.stack([q[:, 0], y + tl[0] * q[:, 0] / hx + tl[1] * q[:, 1] / hz, q[:, 1]], 1).tolist()
+    V = np.array(V); q = np.arange(n); q1 = (q + 1) % n; I = [np.stack([0 * q, 1 + q, 1 + q1], 1)]
+    for w in range(5):
+        x, z = 1 + w * n + q, 1 + w * n + q1; m = r.random(n) < .5; I += [np.where(m[:, None], np.stack([x, z, z + n], 1), np.stack([x, z, x + n], 1)), np.where(m[:, None], np.stack([x, z + n, x + n], 1), np.stack([z, z + n, x + n], 1))]
+    I = np.concatenate(I); fn = np.cross(V[I[:, 1]] - V[I[:, 0]], V[I[:, 2]] - V[I[:, 0]]); m = (fn * (V[I].mean(1) - [0, -hy * .3, 0])).sum(1) < 0; I[m] = I[m][:, ::-1]; fn[m] *= -1; un = unit(fn); at = [[] for _ in V]
+    for k, t in enumerate(I): [at[v].append(k) for v in t]
+    N = np.array([[unit((fn[at[v]] * (un[at[v]] @ un[k] > .80)[:, None]).sum(0)) for v in t] for k, t in enumerate(I)]).reshape(-1, 3); key = np.concatenate([I.reshape(-1, 1), np.round(N * 24)], 1); _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); V, N, I = V[I.ravel()[first]], N[first], inv.reshape(-1, 3)      # 꺾인 모서리에서만 노멀을 나눈다
+    M = np.stack([a, u, f], 1); C = np.ones((len(V), 4)); C[:, :3] = (np.clip(.62 + .38 * N[:, 1], .42, 1) * np.where(V[:, 1] < hy - .06, .82, 1) * r.uniform(.80, 1.08))[:, None]; C[:, 3] = r.random(); V = V @ M.T + c; N = unit(N @ M.T); return dict(v=V, n=N, uv=np.zeros((len(V), 2)), c=C, i=cw(V, I, N))
 
 
 def stones():

@@ -118,6 +118,7 @@ def cover(x, z, y, N, o):
     gravel = np.maximum(gravel, top * smooth(.05, .55, n3 + .35 * n1) * smooth(16, 6, au) * .9); gravel = np.maximum(gravel, smooth(-4.5, -.6, o["cd"] + .9 * n1) * smooth(9, 16, o["ch"]) * (o["cd"] < 1) * .8)
     # 능선과 정상에서는 암반이 드러난다. 가파른 곳일수록 많이
     rock = top * smooth(.10, .42, .62 * gnoise(x, z, 13, 170) + .45 * gnoise(x, z, 5.5, 171) + 1.1 * smooth(.90, .70, ny) + .30 * smooth(W.S16 - 30, W.S16 + 10, s) - .06) * smooth(46, 24, au); rock = np.maximum(rock, smooth(.70, .52, ny) * smooth(W.S8 - 40, W.S8 + 30, s) * .9); rock = np.maximum(rock, smooth(-2.2, -.5, o["cd"] + .7 * n1) * smooth(9, 16, o["ch"]) * np.maximum(smooth(10, 7.5, o["cd"] + .8 * n1), smooth(.88, .72, ny) * smooth(17, 12, o["cd"]))); rock = np.where(me > 0, 0, rock)
+    rock = rock * (1 - .75 * W.stepped(s) * smooth(hw + .30, hw + .02, au + .12 * nz))            # 계단 사이는 바위 위에도 흙과 마사토가 고여 있다
     pine = needle_k(x, z, s, o["mr"]) * smooth(-.35, .25, n3 + .4)
     turf = np.maximum(pk * (1 - .55 * smooth(.25, .75, gnoise(x, z, 3.4, 172) + .3 * n2)), me)
     turf = np.maximum(turf, .55 * smooth(.25, .7, gnoise(x, z, 6, 173)) * smooth(W.S10 - 10, W.S10 + 30, s) * smooth(W.S11 - 5, W.S11 - 50, s) * (au < 26)); turf = np.maximum(turf, top * .45 * smooth(.2, .6, gnoise(x, z, 5, 174))); turf = np.maximum(turf, .35 * smooth(.15, .6, gnoise(x, z, 4.4, 175)) * smooth(7, 1.5, au - hw) * by((-100, .7), (W.S3, .5), (W.S5, .2), (W.S7, .5), (W.S9, .8), (W.S11, 0), (W.S13, .4), (W.S17, .6)))
@@ -160,7 +161,7 @@ def strips():
     k = smooth(hw[:, None] - .12, hw[:, None] + .28, au); Y = Y * (1 - k) + (y - .035) * k
     br = smooth(W.BROOK.at("w", o["tb"]) + 1.1, W.BROOK.at("w", o["tb"]) + .5, o["db"]).reshape(X.shape); br = np.maximum(br, (smooth(.60, .3, o["dt"]) * smooth(0, 5, o["tt"])).reshape(X.shape)); Y = Y * (1 - br) + (y - .14) * br      # 물을 건너는 자리에서는 띠를 땅 밑으로 가라앉힌다
     f1 = o["first"].reshape(X.shape); V = np.stack([X, Y, Z], -1); nz = gnoise(X, Z, .95, 13) + .7 * gnoise(X, Z, .34, 14); e = np.abs(us)[None]; soil = np.clip(1.02 - .55 * smooth(.35, 1.0, nz * .5 + .45 * e ** 3 + .28), 0, 1)
-    zero = np.zeros(X.size); N0 = np.tile([0., 1, 0], (X.size, 1)); C, D = cover(X.ravel(), Z.ravel(), Y.ravel(), N0, o); C = C.reshape(*X.shape, 4); D = D.reshape(*X.shape, 4); t = (smooth(hw[:, None] + .15, hw[:, None] - .1, au))[..., None]; C[..., 0] = C[..., 0] * (1 - t[..., 0]) + soil * t[..., 0]; sg = W.seg_of(S); mo = smooth(24, 32, mr); C[..., 0] *= (.5 + .5 * mo)[:, None]; D[..., 2] *= np.where(st, .25, 1)
+    zero = np.zeros(X.size); N0 = np.tile([0., 1, 0], (X.size, 1)); C, D = cover(X.ravel(), Z.ravel(), Y.ravel(), N0, o); C = C.reshape(*X.shape, 4); D = D.reshape(*X.shape, 4); t = (smooth(hw[:, None] + .15, hw[:, None] - .1, au))[..., None]; C[..., 0] = C[..., 0] * (1 - t[..., 0]) + soil * t[..., 0]; sg = W.seg_of(S); mo = smooth(24, 32, mr); C[..., 0] *= (.5 + .5 * mo)[:, None]
     for g in range(1, 17):
         i0 = np.where(sg == g)[0]
         if not len(i0): continue

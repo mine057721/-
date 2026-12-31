@@ -1,9 +1,9 @@
-"""멀리서 보이는 산. 실행: python far.py <출력 폴더> <그림 폴더>
+"""멀리서 보이는 산. 실행: python far.py <출력 폴더> <그림 폴더> [구운 그늘 폴더]
  c<칸>.npz   : 자세한 땅이 아직 없을 때 대신 보이는 성긴 땅      far0.npz .. : 길에서 먼 산비탈과 지평선까지의 산줄기
  coarse.npz  : 위의 것을 모두 합친 것 (그늘 구울 때 쓴다)
- map_a.png   : 위에서 본 산의 색 + 숲의 높이(알파, /20m), 2m 에 한 점      map_b.png : (산그늘, 하늘이 트인 정도, 숲이 빽빽한 정도)
+ map_a.png   : 위에서 본 산의 색 + 숲의 높이(알파, /20m), 2m 에 한 점      map_b.png : (산그늘, 하늘이 트인 정도, 나무가 땅에 드리운 그늘)
  map_g.png   : 나무를 걷어 낸 땅의 색"""
-import glob, json, os, sys, time
+import glob, json, os, re, sys, time
 import numpy as np
 from multiprocessing import Pool
 from PIL import Image
@@ -78,6 +78,17 @@ def floor_color(c1, c2, ny):
     d = (p - G) * ok[..., None]; w = gaussian_filter(ok.astype("f4"), 7); G = G + np.where(ok[..., None], p - G, gaussian_filter(d, (7, 7, 0)) / np.maximum(w, .02)[..., None] * smooth(.0, .45, w)[..., None]); return G.reshape(-1, 3).clip(.002, 1)      # 사진이 끝나는 자리는 부드럽게 잇는다
 
 
+def shade(D, vis, op):
+    """나무가 땅에 드리운 그늘과 하늘이 트인 정도. 그늘을 구운 곳은 구운 것의 평균을, 그 밖은 거기서 배운 셈을 쓴다 (common.gdshaderinc 의 light_map_at 과 짝)"""
+    S = .50 * D ** 1.5
+    if len(sys.argv) < 4: return S, op
+    L = np.zeros((NZ, NX, 2)); n = np.zeros((NZ, NX)); q = (np.arange(504) + .5) / 504 * 102.4
+    for f in glob.glob(sys.argv[3] + "/mid_*.webp"):
+        i, j = map(int, re.findall(r"-?\d+", os.path.basename(f))); c = np.asarray(Image.open(f).convert("RGB")).astype("f4")[4:508, 4:508] / 255; y = c @ np.array([.299, .587, .114], "f4"); t = np.clip(np.stack([(y - .25) * 2, (c[..., 0] - y) * 2.02632 + .5], -1), 0, 1); x, z = ((i * 102.4 + q - X0) / STEP).astype(int), ((j * 102.4 + q - Z0) / STEP).astype(int)
+        a, b = np.floor((i * 102.4 + q) / B).astype(int).tolist(), np.floor((j * 102.4 + q) / B).astype(int).tolist(); has = {(p, r): (p, r) in BL for p in set(a) for r in set(b)}; ok = np.array([[has[p, r] for p in a] for r in b]); xx, zz = np.meshgrid(x, z); np.add.at(L, (zz[ok], xx[ok]), t[ok]); np.add.at(n, (zz[ok], xx[ok]), 1)
+    ok = (n > 40) & (vis > .4); L = L / np.maximum(n, 1)[..., None]; s = np.clip(1 - L[..., 0] / np.maximum(vis, .4), 0, .95); o = np.clip(L[..., 1] / (1 - .85 * s), 0, 1.05); w = gaussian_filter(ok.astype("f4"), 7); k = smooth(.0, .45, w) / np.maximum(w, .02); far_ = lambda a, b: np.where(ok, a, b + gaussian_filter((a - b) * ok, 7) * k); return far_(s, S).clip(0, 1), far_(o, op)
+
+
 def maps(pool):
     """위에서 내려다본 산. 나무 색은 그림 나무의 색에서 가져온다"""
     t = time.time(); X, Z = np.meshgrid(X0 + (np.arange(NX) + .5) * STEP, Z0 + (np.arange(NZ) + .5) * STEP); x, z = X.ravel(), Z.ravel(); R = par(pool, _full, x, z); y = np.concatenate([r[0] for r in R]); o = {k: np.concatenate([r[1][k] for r in R]) for k in R[0][1]}; Y = y.reshape(X.shape); gy, gx = np.gradient(Y, STEP); N = norm(np.stack([-gx, np.ones_like(gx), -gy], -1)).reshape(-1, 3)
@@ -99,7 +110,7 @@ def maps(pool):
     c1, c2 = cover(x, z, y, N, o); mix = lambda G, c, k: G * (1 - k[:, None]) + np.array(c) * k[:, None]; G = floor_color(c1, c2, N[:, 1])
     G = mix(G, (.121, .109, .089), np.clip(ta * .85 + cl, 0, 1)); G = mix(G, (.012, .018, .016), smooth(.4, -.4, lk)); Image.fromarray((np.clip(srgb(gaussian_filter(G.reshape(NZ, NX, 3), (.5, .5, 0))), 0, 1) * 255 + .5).astype("u1")).save(TEX + "/map_g.png"); az = pk * smooth(.06, .34, gnoise(x, z, 21, 62) + .3 * gnoise(x, z, 7, 63)) * smooth(2, 5, au + gnoise(x, z, 6, 64)); az = np.maximum(az, .5 * smooth(W.S13 + 20, W.S14, s) * smooth(W.S17, W.S16, s) * smooth(.0, .38, gnoise(x, z, 13, 60) + .35 * gnoise(x, z, 5, 61)) * smooth(60, 30, au)); G = mix(G, (.35, .10, .22), az * .62); G *= (.9 + .25 * gnoise(x, z, 9, 90))[:, None]
     A = (C * D[:, None] + G * (1 - D[:, None])).reshape(NZ, NX, 3); A = gaussian_filter(A, (.55, .55, 0)); H = np.where(np.isin(kind, [K["fir0"], K["fir1"]]), 11.5, np.where(np.isin(kind, [K["dwarf0"], K["dwarf1"], K["rpine0"], K["rpine1"]]), 2.6, 7.6)); H = gaussian_filter((H * D).reshape(X.shape), 1.2)
-    im = np.concatenate([srgb(np.clip(A, 0, 1)), (H / 20)[..., None]], -1); Image.fromarray((np.clip(im, 0, 1) * 255 + .5).astype("u1")).save(TEX + "/map_a.png"); Image.fromarray((np.clip(np.stack([gaussian_filter(vis, .7), op, D.reshape(X.shape)], -1), 0, 1) * 255 + .5).astype("u1")).save(TEX + "/map_b.png"); print("위에서 본 그림", round(time.time() - t, 1), "초")
+    im = np.concatenate([srgb(np.clip(A, 0, 1)), (H / 20)[..., None]], -1); Image.fromarray((np.clip(im, 0, 1) * 255 + .5).astype("u1")).save(TEX + "/map_a.png"); Image.fromarray((np.clip(np.stack([(vis := gaussian_filter(vis, .7)), *shade(D.reshape(X.shape), vis, op)[::-1]], -1), 0, 1) * 255 + .5).astype("u1")).save(TEX + "/map_b.png"); np.save(TEX + "/forest.npy", D.reshape(X.shape).astype("f4")); print("위에서 본 그림", round(time.time() - t, 1), "초")
 
 
 if __name__ == "__main__":

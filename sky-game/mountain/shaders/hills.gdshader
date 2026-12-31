@@ -61,7 +61,8 @@ void fragment() {
 	float lift = max(far.x, 1.0 - far.y);
 	if (lift < 1.0) {                              // 나무 사이의 땅. 자세한 땅(ground.gdshader)과 색과 빛이 같아서 이어지는 자리가 티 나지 않는다
 		vec3 g = texture(map_g, uv).rgb * mix(0.72, 1.16, smoothstep(0.2, 0.8, texture(masks, wp.xz / 13.0).b * 0.6 + texture(masks, wp.zx / 3.7 + 0.31).g * 0.4)) / 0.94;
-		if (d < 160.0) g *= mix(0.30 + 6.5 * dot(texture(ground_a, vec3(wp.xz / 1.5, 0.0)).rgb, vec3(0.3333)), 1.0, smoothstep(60.0, 160.0, d));
+		vec3 leaf = vec3(wp.xz / 1.5, 0.0);
+		if (d < 160.0) g *= mix(texture(ground_a, leaf).g / textureLod(ground_a, leaf, 9.0).g, 1.0, smoothstep(60.0, 160.0, d));      // 낙엽 무늬는 밝기만, 평균은 1
 		vec3 L = light_map_at(wp.xz);
 		c = mix(lit(g, normalize(wn + vec3(m2.g - 0.5, 0.0, m1.b - 0.5) * 0.3), L.r, L.g), c, lift);
 	}

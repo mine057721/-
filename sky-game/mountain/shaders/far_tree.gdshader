@@ -59,11 +59,11 @@ void vertex() {
 
 void fragment() {
 	vec2 uv = clamp(UV, vec2(0.008, 0.004), vec2(0.992, 0.998)) * vec2(0.125, 0.125) + cell.xy;
-	vec4 t = texture(trees_a, uv);
+	vec4 t = texture(trees_a, uv, -0.6 - 0.4 * pink);      // 조금 또렷하게 읽는다. 납작한 진달래는 그냥 두면 옆으로 번져 보인다
 	vec3 m = texture(trees_n, uv).rgb;
 	if (cell.w > 0.0) {                          // 덜 자란 잎: 잎눈 그림과 섞는다
 		vec2 u = uv + vec2(cell.w, 0.0), g = vec2(smoothstep(0.42, 0.95, leaf), 0.0);
-		vec4 b = texture(trees_a, u);
+		vec4 b = texture(trees_a, u, -0.6);
 		float al = mix(b.a, t.a, g.x);
 		t = vec4(mix(b.rgb * b.a, t.rgb * t.a, g.x) / max(al, 1e-3), al);
 		m = mix(texture(trees_n, u).rgb, m, g.x);

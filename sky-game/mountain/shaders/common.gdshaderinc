@@ -13,7 +13,7 @@ global uniform vec4 g_air;       // x 안개 짙기, y 해 쪽 번짐, z 밤(1)�
 uniform sampler2DArray light_near : repeat_disable, filter_linear_mipmap;   // 25.6m, 한 점이 5cm
 uniform sampler2DArray light_mid : repeat_disable, filter_linear_mipmap;    // 102.4m, 한 점이 20cm
 uniform sampler2D light_ix : repeat_disable, filter_nearest;                            // 64x64: (가까운 층 + 1, 먼 층 + 1, 이웃이 없는 쪽)
-uniform sampler2D map_b : repeat_disable, filter_linear_mipmap;                         // 산 전체: (산그늘, 하늘, 숲)
+uniform sampler2D map_b : repeat_disable, filter_linear_mipmap;                         // 산 전체: (산그늘, 하늘, 나무가 드리운 그늘)
 
 const float CELL_M = 25.6;
 const vec4 MAP_RECT = vec4(-700.0, -2100.0, 2200.0, 2700.0);
@@ -24,10 +24,10 @@ vec3 light_unpack(vec3 c) {
 	return clamp(vec3((y - 0.25) * 2.0, (c.r - y) * 2.02632 + 0.5, (c.b - y) * 2.00117 + 0.5), 0.0, 1.0);
 }
 
-// 조각이 없는 먼 곳: 산그늘만
+// 조각이 없는 먼 곳: 산그늘과, 나무 그늘의 평균
 vec3 light_map_at(vec2 p) {
 	vec3 b = textureLod(map_b, (p - MAP_RECT.xy) / MAP_RECT.zw, 0.0).rgb;
-	return vec3(b.r * mix(1.0, 0.42, b.b), b.g * mix(1.0, 0.62, b.b), b.r * mix(1.0, 0.55, b.b));
+	return vec3(b.r * (1.0 - b.b), b.g * (1.0 - 0.85 * b.b), b.r * (1.0 - 0.9 * b.b));
 }
 
 vec4 light_cell(vec2 p) {

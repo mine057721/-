@@ -25,7 +25,7 @@ for a, c in ((X, w * SS / 2), (Y, h * SS / 3), (Y, h * SS * 2 / 3)): d = (a - c)
 # 산: 옅은 그늘과 숲의 물감 자국
 g = 4.; gx, gz = np.meshgrid(np.arange(X0, X1 + g, g), np.arange(Z0, Z1 + g, g)); H = W.raster(gx, gz); lake = L.lake_d(gx.ravel(), gz.ravel()).reshape(gx.shape); H = gaussian_filter(H, 1.6); at = lambda A: map_coordinates(A, [(zs - Z0) / g, (xs - X0) / g], order=1, mode="nearest")
 dy, dx = np.gradient(gaussian_filter(H, 1.2), g); sh = (-dx * -.62 - dy * -.62 + 1) / np.sqrt(dx * dx + dy * dy + 1) / 1.33; P *= (1 + .42 * (np.clip(at(sh), .35, 1.0) - .75))[..., None]
-B = np.asarray(Image.open(TEX + "/map_b.png").convert("RGB")).astype("f4")[..., 2] / 255; fo = map_coordinates(gaussian_filter(B, 2.2), [(zs + 2100) / 2, (xs + 700) / 2], order=1, mode="nearest"); wash = smooth(.25, .75, fo + .10 * n2) * (.80 + .16 * n1).clip(.45, 1.2); P *= 1 - (wash * .30)[..., None] * (1 - np.array([.70, .80, .58]))
+B = np.load(TEX + "/forest.npy"); fo = map_coordinates(gaussian_filter(B, 2.2), [(zs + 2100) / 2, (xs + 700) / 2], order=1, mode="nearest"); wash = smooth(.25, .75, fo + .10 * n2) * (.80 + .16 * n1).clip(.45, 1.2); P *= 1 - (wash * .30)[..., None] * (1 - np.array([.70, .80, .58]))
 im = Image.fromarray((np.clip(P, 0, 1) * 255 + .5).astype("u1")); D = ImageDraw.Draw(im, "RGBA"); INK = (94, 66, 44)
 # 등고선
 for lv in range(int(H.min() // 10 + 1) * 10, int(H.max()), 10):
