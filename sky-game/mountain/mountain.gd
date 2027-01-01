@@ -172,6 +172,9 @@ func _adapt(dt: float) -> void:
 			vp.scaling_3d_scale = maxf(vp.scaling_3d_scale * 0.86, 0.38)
 		elif scatter.quality > 0.65:
 			scatter.quality -= 0.15
+		RenderingServer.global_shader_parameter_set("g_relief", 1.0 if vp.scaling_3d_scale > 0.62 else 0.0)
 	elif _fast > 6.0 and vp.scaling_3d_scale < _best:
 		_fast = 0.0
 		vp.scaling_3d_scale = minf(vp.scaling_3d_scale * 1.1, _best)
+		if vp.scaling_3d_scale > 0.75:
+			RenderingServer.global_shader_parameter_set("g_relief", 1.0)

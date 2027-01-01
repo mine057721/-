@@ -8,6 +8,7 @@ global uniform vec3 g_sun;       // 햇빛 색과 세기
 global uniform vec3 g_sky;       // 위에서 오는 하늘빛
 global uniform vec3 g_gnd;       // 바닥에서 되튀는 빛
 global uniform vec3 g_fog;       // 먼 곳의 공기 색
+global uniform float g_relief;   // 1 이면 가까운 땅의 잎과 돌이 솟아 보이게 그린다 (느린 기기에서는 0)
 global uniform vec4 g_air;       // x 안개 짙기, y 해 쪽 번짐, z 밤(1)과 낮(0), w 시간
 
 uniform sampler2DArray light_near : repeat_disable, filter_linear_mipmap;   // 25.6m, 한 점이 5cm

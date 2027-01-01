@@ -2,6 +2,3 @@
 __pycache__/
 /build/
 *.tmp
-/mountain/seg/
-/mountain/world/
-/mountain/plants/

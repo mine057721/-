@@ -23,6 +23,24 @@ void vertex() {
 vec4 col(float i, vec2 uv, vec2 dx, vec2 dy) { return textureGrad(ground_a, vec3(uv, i), dx, dy); }
 vec2 nor(float i, vec2 uv, vec2 dx, vec2 dy) { return textureGrad(ground_n, vec3(uv, i), dx, dy).xy * 2.0 - 1.0; }
 
+// 낙엽과 잔돌이 정말 솟아 보이게 한다: 눈길을 따라 조금씩 내려가며 높이 그림(알파)과 처음 만나는 곳을 찾는다. 돌려주는 값은 옆으로 옮길 거리
+vec2 relief(vec2 p, vec2 dir, float amp, float ndv, float layer, mat2 M, float pixel) {
+	float n = floor(mix(15.0, 5.0, clamp(ndv * 1.6, 0.0, 1.0)));
+	float lod = clamp(log2(max(pixel, amp * length(dir) / n * 0.5) * 683.0), 0.0, 6.0);
+	float q0 = 1.0, e0 = 0.0, q = 1.0;
+	for (float i = 0.0; i <= n; i += 1.0) {
+		q = 1.0 - i / n;
+		float e = q - textureLod(ground_a, vec3(M * (p + dir * amp * (q - 0.6)), layer), lod).a;
+		if (e <= 0.0) {
+			q = mix(q0, q, e0 / max(e0 - e, 1e-4));
+			break;
+		}
+		q0 = q;
+		e0 = e;
+	}
+	return dir * amp * (q - 0.6);
+}
+
 void fragment() {
 	vec2 p = wp.xz, dx = dFdx(p), dy = dFdy(p);
 	vec3 v = normalize(CAMERA_POSITION_WORLD - wp), gn = normalize(wn), fn = normalize(cross(dFdx(wp), dFdy(wp)));
@@ -32,11 +50,46 @@ void fragment() {
 	dy *= bl;
 	vec3 m1 = texture(masks, p / 13.0).rgb, m2 = texture(masks, p.yx / 3.7 + 0.31).rgb;
 	const mat2 R = mat2(vec2(0.78, 0.6258), vec2(-0.6258, 0.78));
+	float mixk = (m1.g - 0.5) * 1.6 + (m2.g - 0.5) * 0.8, pin = smoothstep(0.30, 0.70, c2.x + (m2.b - 0.5) * 0.5);
+
+	// 가까운 땅은 가장 많이 덮은 것 하나의 높이로 솟아 보이게 한다
+	float ndv = max(dot(gn, v), 0.0), close = g_relief < 0.5 ? 0.0 : smoothstep(17.0, 8.0, distance(CAMERA_POSITION_WORLD, wp));
+	if (close > 0.0) {
+		float layer = 0.0, amp = mix(0.036, 0.018, step(0.5, pin));
+		mat2 M = mixk > 0.0 ? R * (1.0 / 1.62) : mat2(vec2(1.0 / 1.5, 0.0), vec2(0.0, 1.0 / 1.5));
+		vec2 o = vec2(mixk > 0.0 ? 0.37 : 0.0);
+		layer = pin > 0.5 ? 3.0 : 0.0;
+		amp *= smoothstep(0.55, 0.30, COLOR.r);
+		if (COLOR.r > 0.55) {
+			layer = 1.0;
+			amp = 0.014 * smoothstep(0.55, 0.75, COLOR.r);
+		}
+		amp *= smoothstep(0.50, 0.25, max(COLOR.g, c2.w));
+		if (COLOR.g > 0.5) {
+			layer = 2.0;
+			amp = 0.030 * smoothstep(0.50, 0.70, COLOR.g);
+			M = mat2(vec2(1.0 / 1.35, 0.0), vec2(0.0, 1.0 / 1.35));
+			o = vec2(0.0);
+		} else if (c2.w > 0.5) {
+			layer = 6.0;
+			amp = 0.014 * smoothstep(0.50, 0.70, c2.w);
+			M = R * (1.0 / 1.62);
+			o = vec2(0.37);
+		}
+		amp *= close * smoothstep(0.50, 0.25, max(c2.y, c2.z)) * smoothstep(0.74, 0.86, gn.y) * smoothstep(0.02, 0.10, ndv);
+		if (amp > 0.001) {
+			vec2 dir = v.xz / max(ndv, 0.10) - gn.xz, al = normalize(dir);
+			p += relief(p + inverse(M) * o, dir, amp, ndv, layer, M, min(length(dx), length(dy)));
+			// 솟은 잎은 비스듬히 봐도 덜 눌려 보인다. 그만큼 또렷하게 읽는다
+			float s = mix(1.0, clamp(ndv / 0.42, 0.22, 1.0), min(amp / 0.012, 1.0));
+			dx -= al * dot(dx, al) * (1.0 - s);
+			dy -= al * dot(dy, al) * (1.0 - s);
+		}
+	}
 	vec2 u1 = p / 1.5, d1x = dx / 1.5, d1y = dy / 1.5, u2 = (R * p) / 1.62 + 0.37, d2x = (R * dx) / 1.62, d2y = (R * dy) / 1.62;
-	float mixk = (m1.g - 0.5) * 1.6 + (m2.g - 0.5) * 0.8, stain = mix(0.72, 1.16, smoothstep(0.2, 0.8, m1.b * 0.6 + m2.g * 0.4));
+	float stain = mix(0.72, 1.16, smoothstep(0.2, 0.8, m1.b * 0.6 + m2.g * 0.4));
 
 	// 바닥은 낙엽이거나 솔잎. 같은 무늬가 되풀이돼 보이지 않게 두 방향으로 깔고 섞는다
-	float pin = smoothstep(0.30, 0.70, c2.x + (m2.b - 0.5) * 0.5);
 	vec4 c = vec4(0.0);
 	vec2 nn = vec2(0.0);
 	if (pin < 0.99) {
