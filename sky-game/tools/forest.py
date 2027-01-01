@@ -7,7 +7,7 @@ from multiprocessing import Pool
 from scipy.spatial import cKDTree
 import world as W, layout as L
 from world import smooth, gnoise, noise2, B, by_s
-from ground import BL, needle_k, dark_k
+from ground import BL, needle_k, dark_k, cover
 from plants import KINDS, unit
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "."; K = {k: i for i, k in enumerate(KINDS)}
@@ -190,6 +190,15 @@ def leaves():
     print("낙엽", n, flush=True)
 
 
+def litter():
+    """낙엽 더미: 낙엽이 덮인 땅에 깔되, 길에서 비스듬히 보이는(길에서 멀어지며 내려가는) 비탈일수록 많이. 납작한 바닥 그림만으로는 줄무늬처럼 보인다"""
+    x, z = along(260000, 13, 165); o = info(x, z); C, D = cover(o["x"], o["z"], o["y"], o["n"], o); k = (1 - C).prod(1) * (1 - D).prod(1); e = W.path_right(o["s"]) * np.sign(o["u"])[:, None]; fall = o["n"][:, 0] * e[:, 0] + o["n"][:, 2] * e[:, 1]; r = np.random.default_rng(166)
+    m = (r.random(len(k)) < k * (.22 + .78 * smooth(-.05, .30, fall)) * smooth(-.55, .10, gnoise(o["x"], o["z"], 2.1, 167)) * smooth(13, 10, o["au"])) & (o["au"] > o["hw"] + .22) & (o["free"] > .12) & (o["mr"] > 36) & cave_free(o, 2.4) & ledge(o); o = pick(o, m); a = thin(np.stack([o["x"], o["z"]], 1), .43, 168); o = pick(o, a); n = len(o["x"])
+    A = inst(np.stack([o["x"], o["y"], o["z"]], 1), basis(r.uniform(0, 6.283, n), r.uniform(.85, 1.2, n), o["n"]), np.stack([r.random(n), r.uniform(.82, 1.08, n), np.zeros(n), np.zeros(n)], 1)); j = r.integers(3, size=n)
+    for i in range(3): put(f"litter{i}", A[j == i], o["s"][j == i])
+    print("낙엽 더미", n, flush=True)
+
+
 # ================================================= 먼 숲
 def far_slopes(have, inbl, tr):
     """능선에서 건너다보이는 비탈: 드문드문한 먼 나무 사이를 키 작은 나무와 진달래로 채운다"""
@@ -218,7 +227,7 @@ if __name__ == "__main__":
         if k == "trees": gr = np.random.default_rng(1).uniform(.8, 1, len(a)); a[:, 15] = gr + 10 * (a[:, 15] > 28); c = np.random.default_rng(2).random(len(a)) < .035; a[c & (a[:, 14] < 4), 14] = K["cherry0"]
         elif k[:4] in ("sapl", "shru"): a[:, 15] = 1
         s = W.path_uv(a[:, 3].astype(float), a[:, 11].astype(float))[1]; keep[k] = a; INST[k] = [(a, W.seg_of(s))]
-    POOL = Pool(4); TP = trees(keep["trees"]); small(TP); rocks(); leaves(); POOL.close(); tot = np.zeros(17, int)
+    POOL = Pool(4); TP = trees(keep["trees"]); small(TP); rocks(); leaves(); litter(); POOL.close(); tot = np.zeros(17, int)
     for k in INST:                                   # 위쪽 칸은 하늘이 트여서, 길에 바짝 붙은 진달래가 눈앞을 가린다
         if k[:6] == "azalea":
             for i, (a, s) in enumerate(INST[k]): u, q = W.path_uv(a[:, 3].astype(float), a[:, 11].astype(float)); m = (s < 13) | (np.abs(u) > W.half(q) + 1.05); INST[k][i] = (a[m], s[m])

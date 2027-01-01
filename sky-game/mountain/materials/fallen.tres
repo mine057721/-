@@ -18,5 +18,5 @@ shader_parameter/sway = 0.0
 shader_parameter/bud = 0.0
 shader_parameter/ground = 0.0
 shader_parameter/edge = 0.0
-shader_parameter/tint = Vector3(1.15, 1.05, 0.92)
+shader_parameter/tint = Vector3(0.86, 0.79, 0.69)
 shader_parameter/open = Vector4(1, 8, 4, 10)

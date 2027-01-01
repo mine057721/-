@@ -73,7 +73,7 @@ for z in S.values():
         d, i = near.query(z[k][:, [3, 7, 11]]); h = (d < 1.6) | (z[k][:, 14] > .5); l = FL[i[h]]; z[k][h, 14] = 1 + np.round(l[:, 0].clip(0, 1) * 31) + l[:, 1].clip(.1, .98); n += h.sum()
 print("바위의 빛을 받는 풀꽃", n)
 # 작은 것들이 보이는 거리(m)와, 멀리서 대신 그릴 간단한 모양과 바꾸는 거리
-REACH = {"block": 115, "rock": 80, "azalea": 48, "violet": 34, "gold": 34, "star": 34, "reed": 46, "pulsa": 34, "deadfall": 42, "sapling": 42, "spice": 42, "spirea": 42, "chip": 38, "shrub": 36, "goldlawn": 72, "starlawn": 72, "violawn": 72, "erylawn": 72, "mixlawn": 72, "turf": 48, "mead": 48, "hay": 40, "sod": 32, "grass": 28, "erythro": 28, "stone": 24, "branch": 22, "fern": 22, "leaf": 13, "sprout": 12}
+REACH = {"block": 115, "rock": 80, "azalea": 48, "violet": 34, "gold": 34, "star": 34, "reed": 46, "pulsa": 34, "deadfall": 42, "sapling": 42, "spice": 42, "spirea": 42, "chip": 38, "shrub": 36, "goldlawn": 72, "starlawn": 72, "violawn": 72, "erylawn": 72, "mixlawn": 72, "turf": 48, "mead": 48, "hay": 40, "sod": 32, "grass": 28, "erythro": 28, "stone": 24, "branch": 22, "fern": 22, "litter": 17, "leaf": 13, "sprout": 12}
 SIMPLE = {"rock": 16, "block": 17, "azalea": 14, "sapling": 15, "shrub": 13, "reed": 14, "grass": 10, "turf": 13, "mead": 13, "hay": 12, "sod": 12, "goldlawn": 13, "starlawn": 13, "violawn": 13, "erylawn": 13, "mixlawn": 13, "stone": 8, "violet": 6.5, "gold": 6.5, "star": 6.5, "pulsa": 7.5, "erythro": 9}
 far_name = lambda k: (stem(k).replace("azalea", "az") + "far" + k[len(stem(k)):]) if stem(k) in SIMPLE else ""
 stem = lambda k: k.rstrip("0123456789"); names = sorted({k for z in S.values() for k in z if k != "trees"}, key=lambda k: (-REACH[stem(k)], k)); w = index["world"]

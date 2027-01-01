@@ -27,7 +27,7 @@ void fragment() {
 	vec2 p = wp.xz, dx = dFdx(p), dy = dFdy(p);
 	vec3 v = normalize(CAMERA_POSITION_WORLD - wp), gn = normalize(wn), fn = normalize(cross(dFdx(wp), dFdy(wp)));
 	fn *= sign(dot(fn, v));
-	float bl = mix(2.6, 1.0, smoothstep(0.05, 0.32, abs(dot(gn, v))));       // 스치듯 보이는 비탈에서 무늬가 길게 끌리지 않게 부드럽게 읽는다
+	float bl = mix(1.5, 1.0, smoothstep(0.03, 0.14, abs(dot(gn, v))));       // 스치듯 보이는 비탈에서 무늬가 길게 끌리지 않게 부드럽게 읽는다
 	dx *= bl;
 	dy *= bl;
 	vec3 m1 = texture(masks, p / 13.0).rgb, m2 = texture(masks, p.yx / 3.7 + 0.31).rgb;
@@ -40,10 +40,13 @@ void fragment() {
 	vec4 c = vec4(0.0);
 	vec2 nn = vec2(0.0);
 	if (pin < 0.99) {
-		vec4 l1 = col(0.0, u1, d1x, d1y), l2 = col(0.0, u2, d2x, d2y);
+		vec4 l1 = vec4(0.0), l2 = vec4(0.0);                        // 한쪽만 보이는 곳에서는 그쪽만 읽는다
+		if (mixk < 0.62) l1 = col(0.0, u1, d1x, d1y);
+		if (mixk > -0.62) l2 = col(0.0, u2, d2x, d2y);
 		float k = smoothstep(-0.12, 0.12, mixk + (l2.a - l1.a) * 0.5);
 		c = mix(l1, l2, k);
-		nn = mix(nor(0.0, u1, d1x, d1y), nor(0.0, u2, d2x, d2y), k);
+		if (k < 0.99) nn += nor(0.0, u1, d1x, d1y) * (1.0 - k);
+		if (k > 0.01) nn += nor(0.0, u2, d2x, d2y) * k;
 		c.rgb *= vec3(0.80, 0.765, 0.69) * stain;
 		c.rgb = mix(c.rgb, c.rgb * vec3(0.86, 0.90, 0.95), smoothstep(0.5, 0.8, m1.g) * 0.7);
 	}
@@ -65,11 +68,20 @@ void fragment() {
 	}
 	// 흙
 	if (COLOR.r > 0.01) {
-		vec2 u = u1 + m1.gb * 0.12;
-		vec4 s = col(1.0, u, d1x, d1y);
+		float k = smoothstep(-0.16, 0.16, mixk + (m2.r - 0.5) * 0.3);
+		vec4 s = vec4(0.0);
+		vec2 b = vec2(0.0);
+		if (k < 0.99) {
+			s += col(1.0, u1, d1x, d1y) * (1.0 - k);
+			b += nor(1.0, u1, d1x, d1y) * (1.0 - k);
+		}
+		if (k > 0.01) {
+			s += col(1.0, u2, d2x, d2y) * k;
+			b += nor(1.0, u2, d2x, d2y) * k;
+		}
 		float a = smoothstep(-0.16, 0.16, COLOR.r * 1.35 - 0.12 - c.a * 0.72 - (m2.b - 0.5) * 0.35);
 		c = mix(c, vec4(s.rgb * vec3(0.88, 0.77, 0.63) * mix(0.70, 1.08, m2.g), s.a), a);
-		nn = mix(nn, nor(1.0, u, d1x, d1y), a);
+		nn = mix(nn, b, a);
 	}
 	// 마사토
 	if (c2.w > 0.01) {

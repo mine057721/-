@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://mountain/shaders/bark.gdshader" id="1_2ajcb"]
+[ext_resource type="Texture2D" path="res://mountain/tex/oak_a.png" id="2_6pwnl"]
+[ext_resource type="Texture2D" path="res://mountain/tex/oak_n.png" id="3_0380e"]
+[ext_resource type="Texture2D" path="res://mountain/tex/map_b.png" id="4_kdiwt"]
+[ext_resource type="Texture2D" path="res://mountain/tex/masks.png" id="5_b1r2h"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_2ajcb")
+shader_parameter/map_b = ExtResource("4_kdiwt")
+shader_parameter/bark_a = ExtResource("2_6pwnl")
+shader_parameter/bark_n = ExtResource("3_0380e")
+shader_parameter/masks = ExtResource("5_b1r2h")
+shader_parameter/pine = 0.0
+shader_parameter/stretch = 0.5
+shader_parameter/tint = Vector3(0.56, 0.46, 0.38)

@@ -5,7 +5,7 @@
 uniform sampler2D tex : source_color, repeat_disable, filter_linear_mipmap;
 uniform float cut = 0.42;
 uniform float through = 0.4;      // 잎을 통과하는 빛
-uniform float fallen = 0.0;       // 1 이면 낙엽 낱장: INSTANCE_CUSTOM.x 가 잎 그림 번호
+uniform float fallen = 0.0;       // 1 이면 낙엽 낱장: INSTANCE_CUSTOM.x 가 잎 그림 번호. 2 면 낙엽 더미
 uniform float fade_from = 1000.0;
 uniform float fade_to = 1001.0;
 uniform float sway = 0.0;
@@ -33,7 +33,7 @@ void vertex() {
 	c = COLOR.rgb * INSTANCE_CUSTOM.y;
 	if (fallen > 0.5) {
 		float i = floor(INSTANCE_CUSTOM.x + 0.5);
-		UV = (UV * 0.98 + 0.01 + vec2(mod(i, 4.0), floor(i / 4.0))) / vec2(4.0, 2.0);
+		if (fallen < 1.5) UV = (UV * 0.98 + 0.01 + vec2(mod(i, 4.0), floor(i / 4.0))) / vec2(4.0, 2.0);
 		wn = wn.y < 0.0 ? -wn : wn;
 		vis = light_low_at(p.xz).rg;
 	} else if (ground > 0.5) {

@@ -129,7 +129,7 @@ func look(dt: float) -> void:
 	l = l.lerp(l * 0.5 + lights.at(p + d * 2.5) * 0.3 + lights.at(p + d * 6.0) * 0.2, out)
 	var b := l.x * 0.95 + (0.16 + 0.84 * l.y) * 0.90
 	var x := 0.62 / b                              # 보통 숲 그늘은 조금만, 빽빽한 숲과 굴에서는 훨씬 더 눈이 익는다
-	var want := clampf(pow(x, 1.1) * (1.0 + 1.1 * smoothstep(1.3, 2.8, x)), 0.95, lerpf(lerpf(4.0, 5.5, _mix), lerpf(7.0, 8.0, _mix), out))
+	var want := clampf(pow(x, 1.1) * (1.0 + 2.1 * smoothstep(1.3, 2.9, x)), 0.95, lerpf(lerpf(4.0, 5.5, _mix), lerpf(10.0, 12.0, _mix), out))
 	_eye = lerpf(want, _eye, exp(-dt * 1.4))
 
 

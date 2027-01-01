@@ -8,6 +8,7 @@ uniform sampler2D bark_n : repeat_enable, filter_linear_mipmap;
 uniform sampler2D masks : repeat_enable, filter_linear_mipmap;
 uniform float pine = 0.0;
 uniform float stretch = 0.5;
+uniform vec3 tint = vec3(1.0);    // 나무마다 다른 껍질 빛깔
 
 varying vec3 wp;
 varying vec3 wn;
@@ -31,7 +32,7 @@ void fragment() {
 	vec3 m = texture(masks, vec2(UV.x * 0.5, UV.y * 0.35) + cu.x * 5.0).rgb;
 	float up = pine * smoothstep(1.6, 6.0, hh + (m.g - 0.5) * 2.0);
 	a *= mix(vec3(1.0), vec3(1.75, 1.02, 0.66), up);
-	a = mix(a * COLOR.rgb, vec3(0.185, 0.158, 0.132), (1.0 - pine) * (1.0 - COLOR.a) * 0.6) * cu.y;
+	a = mix(a * COLOR.rgb, vec3(0.185, 0.158, 0.132), (1.0 - pine) * (1.0 - COLOR.a) * 0.6) * cu.y * tint;
 	vec3 n = bump(normalize(wn), wp, uv, texture(bark_n, uv).rgb, mix(0.25, 1.0, COLOR.a));
 	// 밑동: 해가 안 드는 쪽에 이끼, 흙이 튄 자국
 	float low = smoothstep(1.5, 0.0, hh + (m.b - 0.5) * 1.3);
@@ -39,7 +40,7 @@ void fragment() {
 	a = mix(a, vec3(0.055, 0.075, 0.022) * (0.6 + m.b), low * shade_side * smoothstep(0.35, 0.7, m.g) * 0.75);
 	a *= mix(1.0, 0.55, smoothstep(0.35, -0.05, hh));
 	// 회색 지의류
-	a = mix(a, vec3(0.30, 0.33, 0.28) * cu.y, (1.0 - pine) * smoothstep(0.66, 0.80, m.b) * 0.40 * COLOR.a);
+	a = mix(a, vec3(0.30, 0.33, 0.28) * cu.y * mix(vec3(1.0), tint, 0.6), (1.0 - pine) * smoothstep(0.66, 0.80, m.b) * 0.40 * COLOR.a);
 	vec3 L = light_at(shadow_foot(wp, hh));
 	float sky = mix(light_at(wp.xz + wn.xz * 0.35).g, 1.0, smoothstep(1.0, 9.0, hh) * 0.7) * mix(0.55, 1.0, smoothstep(0.0, 0.8, hh));
 	vec3 col = lit(a, n, mix(L.b, 1.0, smoothstep(5.0, 11.0, hh) * 0.6), sky);

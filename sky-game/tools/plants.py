@@ -502,6 +502,18 @@ def leaf(seed):
     return dict(k_v=v.astype("f4"), k_n=n.astype("f4"), k_uv=uv.astype("f4"), k_c=np.ones((len(v), 4), "f4"), k_i=f.astype("i4"))
 
 
+def litter(seed, n=24, R=.40):
+    """낙엽 더미 한 줌. 아래 것은 누웠고 위의 것은 서로 기대어 일어서 있다. 잎 한 장은 가운데 맥을 따라 접힌 삼각형 넷"""
+    r = np.random.default_rng(seed); V, N, U, C, I = [], [], [], [], []
+    for j in range(n):
+        k = j / n; tilt = r.uniform(.10, .38) if k < .5 else r.uniform(.30, .88); a, b, d = r.uniform(0, 6.283, 3); s = r.uniform(.098, .158); w = np.array([np.cos(a), 0, np.sin(a)]) * R * r.random() ** (.55 if k < .5 else .8)
+        up = unit(np.array([np.cos(b) * np.sin(tilt), np.cos(tilt), np.sin(b) * np.sin(tilt)])); x = unit(np.cross(np.array([np.cos(d), .3, np.sin(d)]), up)); y = np.cross(up, x); fold = r.uniform(-.10, .35); i = r.integers(8)
+        X, Y = np.meshgrid([-.47, .47], [-.27, 0, .27], indexing="ij"); X, Y = X.ravel(), Y.ravel(); v = (X[:, None] * x + Y[:, None] * y + (np.abs(Y) * fold + .10 * X * X)[:, None] * up) * s; v = v - [0, v[:, 1].min() * .78, 0] + w + [0, r.uniform(-.004, .010), 0]
+        f = np.array([[0, 1, 4], [0, 4, 3], [1, 2, 5], [1, 5, 4]]); q = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); q *= np.sign(q @ up)[:, None]; q = unit(q); h = unit(np.stack([q[0] + q[1], up, q[2] + q[3]])); I.append(f + 6 * j); V.append(v); N.append(np.tile(h, (2, 1)))
+        U.append(np.stack([(i % 4 + .5 + X * .98) / 4, (i // 4 + .5 + Y * .98) / 2], 1)); C.append(np.concatenate([np.tile((np.clip(.52 + v[:, 1:2] / .055, .52, 1.05) * r.uniform(.72, 1.08)), (1, 3)), np.ones((6, 1))], 1))
+    return dict(k_v=np.concatenate(V).astype("f4"), k_n=np.concatenate(N).astype("f4"), k_uv=np.concatenate(U).astype("f4"), k_c=np.concatenate(C).astype("f4"), k_i=np.concatenate(I).astype("i4"))
+
+
 def block(seed, n=30, shape=(1, .62, .8), wear=.10, faces=5, lod=0):
     """모난 돌덩이. 쪼개진 면이 그대로 남아 있다"""
     from scipy.spatial import ConvexHull
@@ -575,7 +587,7 @@ ROCKS = {
     "chip0": lambda: block(5, 20, (1, .6, .8), lod=1), "chip1": lambda: block(6, 20, (1, .42, .7), lod=1), "chip2": lambda: block(7, 20, (.9, .7, 1), lod=1), "chip3": lambda: block(8, 20, (1.2, .4, .8), lod=1),
     "block0": lambda: block(1), "block1": lambda: block(2, 26, (1, .48, .72)), "block2": lambda: block(3, 34, (.85, .7, 1)), "block3": lambda: block(4, 28, (1.2, .38, .85)),
 }
-LEAVES = {"leaf0": lambda: leaf(1), "leaf1": lambda: leaf(4), "leaf2": lambda: leaf(9)}
+LEAVES = {"leaf0": lambda: leaf(1), "leaf1": lambda: leaf(4), "leaf2": lambda: leaf(9), "litter0": lambda: litter(21), "litter1": lambda: litter(22), "litter2": lambda: litter(23, 30, .46)}
 
 if __name__ == "__main__":
     import sys, os

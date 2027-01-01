@@ -77,6 +77,7 @@ func materials() -> void:
 	material("hills", "hills")
 	# 나무
 	material("oak", "bark", {bark_a = tex.oak_a, bark_n = tex.oak_n, pine = 0.0})
+	material("fir_bark", "bark", {bark_a = tex.oak_a, bark_n = tex.oak_n, pine = 0.0, tint = Vector3(0.56, 0.46, 0.38)})      # 전나무 껍질은 어둡고 갈색이 돈다
 	material("pine", "bark", {bark_a = tex.pine_a, bark_n = tex.pine_n, pine = 1.0})
 	material("twig", "ribbon", {thick = 0.0010, fade_from = 29.0, fade_to = 34.0})
 	var pair := func(name: String, p: Dictionary) -> void:
@@ -103,7 +104,8 @@ func materials() -> void:
 	material("bush_flower", "card", fade("azalea", 0.80).merged({tex = tex.bloom_a, cut = 0.45, through = 0.50, ground = 1.0, sway = 0.004, edge = 1.0, tint = Vector3(0.98, 0.78, 0.82)}))
 	material("spring_flower", "card", fade("azalea", 0.80).merged({tex = tex.bloom_a, cut = 0.45, through = 0.50, ground = 1.0, sway = 0.004, edge = 1.0}))
 	material("fern_leaf", "card", fade("fern").merged({tex = tex.bloom_a, cut = 0.45, through = 0.50, ground = 1.0}))
-	material("fallen", "card", fade("leaf").merged({tex = tex.leaves_a, cut = 0.45, through = 0.1, fallen = 1.0, tint = Vector3(1.15, 1.05, 0.92)}))
+	material("fallen", "card", fade("leaf").merged({tex = tex.leaves_a, cut = 0.45, through = 0.1, fallen = 1.0, tint = Vector3(0.86, 0.79, 0.69)}))
+	material("litter", "card", fade("litter").merged({tex = tex.leaves_a, cut = 0.45, through = 0.1, fallen = 2.0, tint = Vector3(0.86, 0.79, 0.69)}))
 	material("rock", "rock", fade("rock", 0.85).merged({crag = 0.5}))
 	material("block", "rock", fade("block", 0.85).merged({crag = 0.85}))
 	material("chip", "rock", fade("chip", 0.75).merged({crag = 0.6}))
@@ -122,7 +124,7 @@ func dress(k: String) -> Dictionary:
 	match b:
 		"oak", "dwarf": return {t = "oak", r = "twig", k = "young"}
 		"pine", "rpine": return {t = "pine", r = "twig", k = "needle"}
-		"fir": return {t = "oak", r = "twig", k = "fir"}
+		"fir": return {t = "fir_bark", r = "twig", k = "fir"}
 		"cherry": return {t = "oak", r = "twig", k = "bloom"}
 		"snag": return {t = "oak", r = "twig"}
 		"sapling", "saplingfar", "shrub", "shrubfar": return {t = "oak", r = "shrub", k = "shrub_leaf"}
@@ -143,6 +145,7 @@ func dress(k: String) -> Dictionary:
 		"chip": return {t = "chip"}
 		"stone", "stonefar": return {t = "stone"}
 		"leaf": return {k = "fallen"}
+		"litter": return {k = "litter"}
 		"erythro", "erythrofar": return {r = "stem_erythro", k = "flower_erythro"}
 		"sprout": return {r = "stem_sprout", k = "flower_sprout"}
 	return {r = "stem_gold", k = "flower_gold"}       # 작은 꽃과 새싹

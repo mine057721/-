@@ -15,3 +15,4 @@ shader_parameter/bark_n = ExtResource("3_5x7q0")
 shader_parameter/masks = ExtResource("5_kwb1h")
 shader_parameter/pine = 1.0
 shader_parameter/stretch = 0.5
+shader_parameter/tint = Vector3(1, 1, 1)

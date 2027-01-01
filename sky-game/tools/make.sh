@@ -65,7 +65,7 @@ web)
   mkdir -p "$WORK/export"; "$GODOT" --headless --path "$GAME" --export-release Web "$WORK/export/index.html" 2>&1 | grep -E "ERROR|WARNING" || true
   RES=1280x900 shot "$WORK/start_" day,@1 night,@1,0,0,night
   "$PY" pack_web.py "$WORK/export" "$GAME/build/web" "$WORK/start_day.png" "$WORK/start_night.png" ;;
-*) sed -n '2,20s/^# \{0,1\}//p' "$0" ;;
+*) sed -n '2,20s/^# \{0,1\}//p' "$T/make.sh" ;;
 esac
 }
 main "$@"; exit
